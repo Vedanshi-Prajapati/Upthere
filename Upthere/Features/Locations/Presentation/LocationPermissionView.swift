@@ -9,8 +9,28 @@ struct LocationPermissionView: View {
         self.onSearchInstead = onSearchInstead
     }
 
+    private static let sampleDates: (start: Date, peak: Date, end: Date) = {
+        let calendar = Calendar.current
+        var comps = calendar.dateComponents([.year, .month, .day], from: Date())
+        comps.hour = 14
+        comps.minute = 15
+        let start = calendar.date(from: comps) ?? Date()
+        comps.minute = 45
+        let peak = calendar.date(from: comps) ?? Date()
+        comps.hour = 15
+        comps.minute = 30
+        let end = calendar.date(from: comps) ?? Date()
+        return (start, peak, end)
+    }()
+
     var body: some View {
-        ZStack {
+        let (sampleStart, samplePeak, sampleEnd) = Self.sampleDates
+        let startStr = sampleStart.formatted(date: .omitted, time: .shortened)
+        let endStr = sampleEnd.formatted(date: .omitted, time: .shortened)
+        let peakStr = samplePeak.formatted(date: .omitted, time: .shortened)
+        let probStr = (0.8).formatted(.percent)
+
+        return ZStack {
             AppTheme.backgroundGradient.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
@@ -62,11 +82,10 @@ struct LocationPermissionView: View {
                                 .foregroundStyle(Color(red: 0.45, green: 0.75, blue: 1.0))
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Rain Window · 2:15 PM – 3:30 PM")
+                                Text("Rain Window · \(startStr) – \(endStr)")
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(AppTheme.textPrimary)
-                                let probStr = (0.8).formatted(.percent)
-                                Text("Peak precipitation at 2:45 PM (\(probStr) probability)")
+                                Text("Peak precipitation at \(peakStr) (\(probStr) probability)")
                                     .font(.caption)
                                     .foregroundStyle(AppTheme.textSecondary)
                             }

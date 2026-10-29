@@ -478,7 +478,7 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपने वर्तमान स्थान के लिए सटीक स्थानीय स्थिति और पूर्वानुमानित InsightEngine समय प्राप्त करें।"
+            "value": "अपने वर्तमान स्थान के लिए सटीक स्थानीय स्थिति और समय पर पूर्वानुमान प्राप्त करें।"
           }
         }
       }
@@ -1933,7 +1933,7 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1 के आसपास अधिकतम बारिश, %2%% संभावना।"
+            "value": "%1$@ के आसपास अधिकतम बारिश, %2$lld%% संभावना।"
           }
         }
       }
@@ -2094,22 +2094,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ के आसपास बारिश की संभावना"
-          }
-        }
-      }
-    },
-    "%lld% chance of rain.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld% chance of rain."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% बारिश की संभावना।"
           }
         }
       }
@@ -2546,38 +2530,6 @@
         }
       }
     },
-    "Most favorable available window despite %lld% rain chance and %lld km/h wind.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Most favorable available window despite %lld% rain chance and %lld km/h wind."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% बारिश की संभावना और %lld km/h हवा के बावजूद सबसे अनुकूल उपलब्ध समय।"
-          }
-        }
-      }
-    },
-    "Comfortable ~%lld°, low precipitation probability (%lld%) and moderate wind (%lld km/h).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comfortable ~%lld°, low precipitation probability (%lld%) and moderate wind (%lld km/h)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आरामदायक ~%1°, कम बारिश की संभावना (%2%%) और मध्यम हवा (%3 km/h)।"
-          }
-        }
-      }
-    },
     "Skies clearing": {
       "localizations": {
         "en": {
@@ -2610,34 +2562,114 @@
         }
       }
     },
-    "Skies clearing around %@ as cloud cover drops from %lld% to %lld%.": {
+    "Rain Window · %@ – %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skies clearing around %@ as cloud cover drops from %lld% to %lld%."
+            "value": "Rain Window · %1$@ – %2$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1 के आसपास आसमान साफ हो रहा है क्योंकि बादल %2%% से घटकर %3%% हो रहे हैं।"
+            "value": "बारिश का समय · %1$@ – %2$@"
           }
         }
       }
     },
-    "Cloud cover increases significantly around %@, from %lld% to %lld%.": {
+    "Peak precipitation at %@ (%@ probability)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud cover increases significantly around %@, from %lld% to %lld%."
+            "value": "Peak precipitation at %1$@ (%2$@ probability)"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1 के आसपास बादलों में काफी वृद्धि, %2%% से %3%% तक।"
+            "value": "%1$@ पर अधिकतम बारिश (%2$@ संभावना)"
+          }
+        }
+      }
+    },
+    "%lld%% chance of rain.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% chance of rain."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%% बारिश की संभावना।"
+          }
+        }
+      }
+    },
+    "Most favorable available window despite %lld%% rain chance and %lld km/h wind.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most favorable available window despite %lld%% rain chance and %lld km/h wind."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%% बारिश की संभावना और %lld km/h हवा के बावजूद सबसे अनुकूल उपलब्ध समय।"
+          }
+        }
+      }
+    },
+    "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आरामदायक ~%1°, कम बारिश की संभावना (%2%%) और मध्यम हवा (%3$@ km/h)।"
+          }
+        }
+      }
+    },
+    "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के आसपास आसमान साफ हो रहा है क्योंकि बादल %2%% से घटकर %3%% हो रहे हैं।"
+          }
+        }
+      }
+    },
+    "Cloud cover increases significantly around %@, from %lld%% to %lld%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud cover increases significantly around %@, from %lld%% to %lld%%."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के आसपास बादलों में काफी वृद्धि, %2%% से %3%% तक।"
           }
         }
       }
