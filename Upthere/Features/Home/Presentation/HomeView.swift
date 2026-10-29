@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isHomeTabSelected) private var isHomeTabSelected
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.weatherFormatter) private var weatherFormatter
     @State private var hasAppeared = false
     var onNavigateToInsights: (() -> Void)?
 
@@ -57,7 +58,7 @@ struct HomeView: View {
             if let weather = viewModel.displayedWeather {
                 WeatherScrollContent(
                     weather: weather,
-                    insights: viewModel.homeInsights(for: weather),
+                    insights: viewModel.homeInsights(for: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit),
                     banner: bannerForState,
                     isCurrentLocation: viewModel.isCurrentLocation,
                     onNavigateToInsights: onNavigateToInsights,
@@ -96,6 +97,7 @@ struct HomeView: View {
     }
 
     private func handleAppBecameActive() {
+        viewModel.invalidateInsights()
         guard let weather = viewModel.displayedWeather else {
             Task { await viewModel.loadWeather() }
             return
@@ -126,7 +128,7 @@ private struct WeatherScrollContent: View {
     var onOpenSettings: (() -> Void)? = nil
 
     private var effectiveInsights: HomeViewModel.HomeInsights {
-        insights ?? HomeViewModel.HomeInsights(weather: weather)
+        insights ?? HomeViewModel.HomeInsights(weather: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit)
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

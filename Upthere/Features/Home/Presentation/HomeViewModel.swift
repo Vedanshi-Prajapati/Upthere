@@ -118,8 +118,14 @@ final class HomeViewModel {
         let rainInsight: RainWindowInsight?
         let warmingSummary: String
         let hasPrecipitationInNext24Hours: Bool
+        let computedAt: Date
+        let unit: TemperatureUnit
+        let weather: Weather
 
-        init(weather: Weather) {
+        init(weather: Weather, now: Date = Date(), unit: TemperatureUnit = .celsius) {
+            self.weather = weather
+            self.computedAt = now
+            self.unit = unit
             let hourly = weather.hourlyForecast
             if let rain = InsightEngine().rainWindow(from: hourly) {
                 let startStr = rain.startDate.formatted(.dateTime.hour())
@@ -139,7 +145,7 @@ final class HomeViewModel {
                     title = String(localized: "Showers likely")
                 }
 
-                let isNear = RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: rain)
+                let isNear = RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: rain, now: now)
                 self.rainInsight = RainWindowInsight(
                     title: title,
                     timeRange: timeRange,
@@ -158,7 +164,9 @@ final class HomeViewModel {
                hourly.count >= 2 {
                 let earlier = minHour.date <= maxHour.date ? minHour : maxHour
                 let later = minHour.date <= maxHour.date ? maxHour : minHour
-                let diff = Int(round(later.temperature - earlier.temperature))
+                let earlierTemp = unit.convert(earlier.temperature)
+                let laterTemp = unit.convert(later.temperature)
+                let diff = Int(round(laterTemp - earlierTemp))
                 if abs(diff) >= 1 {
                     let startH = earlier.date.formatted(.dateTime.hour())
                     let endH = later.date.formatted(.dateTime.hour())
@@ -174,13 +182,20 @@ final class HomeViewModel {
         }
     }
 
-    func homeInsights(for weather: Weather) -> HomeInsights {
-        if let current = currentInsights, currentLoadedWeather == weather {
+    func homeInsights(for weather: Weather, now: Date = Date(), unit: TemperatureUnit = .celsius) -> HomeInsights {
+        if let current = currentInsights,
+           current.weather == weather,
+           current.unit == unit,
+           abs(now.timeIntervalSince(current.computedAt)) < 300 {
             return current
         }
-        let computed = HomeInsights(weather: weather)
+        let computed = HomeInsights(weather: weather, now: now, unit: unit)
         self.currentInsights = computed
         return computed
+    }
+
+    func invalidateInsights() {
+        self.currentInsights = nil
     }
 
     func selectLocation(_ location: SavedLocation?) {

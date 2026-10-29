@@ -781,4 +781,82 @@ struct HomeViewModelTests {
         let second = vm.homeInsights(for: weather)
         #expect(first == second)
     }
+
+    @Test("HomeInsights recomputes when time passes and updates rain state")
+    func homeInsightsRecomputesWhenNowMovesForward() {
+        let t0 = Date(timeIntervalSince1970: 1700000000)
+        let hourly: [HourlyWeather] = [
+            HourlyWeather(
+                date: t0.addingTimeInterval(3600),
+                temperature: 20.0,
+                precipitationChance: 0.8,
+                precipitationAmount: 3.0,
+                symbolName: "cloud.rain.fill"
+            ),
+            HourlyWeather(
+                date: t0.addingTimeInterval(7200),
+                temperature: 19.0,
+                precipitationChance: 0.7,
+                precipitationAmount: 2.0,
+                symbolName: "cloud.rain.fill"
+            )
+        ]
+
+        let base = MockWeatherRepository.makeGhaziabadWeather()
+        let testWeather = Weather(
+            cityName: "TestRain",
+            locationSubtitle: "Region",
+            temperature: 20,
+            condition: "Rain",
+            highTemperature: 22,
+            lowTemperature: 18,
+            feelsLike: 20,
+            weatherSymbolName: "cloud.rain.fill",
+            description: "Rainy",
+            hourlyForecast: hourly,
+            dailyForecast: base.dailyForecast
+        )
+
+        let repo = MockWeatherRepository(mockWeather: testWeather)
+        let useCase = GetWeatherUseCase(repository: repo)
+        let vm = HomeViewModel(getWeatherUseCase: useCase)
+
+        let initialInsights = vm.homeInsights(for: testWeather, now: t0)
+        #expect(initialInsights.rainInsight?.isRainWithinTwoHours == true)
+
+        let futureNow = t0.addingTimeInterval(4 * 3600)
+        let updatedInsights = vm.homeInsights(for: testWeather, now: futureNow)
+
+        #expect(updatedInsights.rainInsight?.isRainWithinTwoHours == false)
+        #expect(initialInsights != updatedInsights)
+    }
+
+    @Test("HomeInsights recomputes when temperature unit changes")
+    func homeInsightsRecomputesOnUnitChange() {
+        let weather = MockWeatherRepository.makeGhaziabadWeather()
+        let repo = MockWeatherRepository(mockWeather: weather)
+        let useCase = GetWeatherUseCase(repository: repo)
+        let vm = HomeViewModel(getWeatherUseCase: useCase)
+
+        let cInsights = vm.homeInsights(for: weather, unit: .celsius)
+        let fInsights = vm.homeInsights(for: weather, unit: .fahrenheit)
+
+        #expect(cInsights.unit == .celsius)
+        #expect(fInsights.unit == .fahrenheit)
+        #expect(cInsights != fInsights)
+    }
+
+    @Test("invalidateInsights clears cached insights")
+    func invalidateInsightsClearsCache() {
+        let weather = MockWeatherRepository.makeGhaziabadWeather()
+        let repo = MockWeatherRepository(mockWeather: weather)
+        let useCase = GetWeatherUseCase(repository: repo)
+        let vm = HomeViewModel(getWeatherUseCase: useCase)
+
+        _ = vm.homeInsights(for: weather)
+        #expect(vm.currentInsights != nil)
+
+        vm.invalidateInsights()
+        #expect(vm.currentInsights == nil)
+    }
 }
