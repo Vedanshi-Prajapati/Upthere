@@ -88,11 +88,11 @@ graph TD
 
 ### Verified Test Coverage by Layer
 
-All **135 tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`):
+All **138 tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`):
 
 | Layer / Feature Suite | Test Count | Key Areas Covered |
 | :--- | :---: | :--- |
-| **HomeViewModel Tests** | **24** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts, async resolution, and HomeInsights derivation. |
+| **HomeViewModel Tests** | **27** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts, async resolution, and HomeInsights derivation. |
 | **Settings Tests** | **14** | `ToggleSevereAlertsIntent`, `SettingsViewModel` settings keys & bundle version, Spotlight toggle, `SavedLocationsManager` persistence, current location pinning, filtered reordering, duplicate detection, `FileLocationStore` migration, and `AppGroup` migration. |
 | **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, temperature formatting/conversions, forecast midnight timestamps, expired alerts, extended hourly metrics, rain window formatting, dynamic unit preferences view formatting. |
 | **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, Live Activity ContentState mapping. |
@@ -109,7 +109,7 @@ All **135 tests** across **18 test suites** pass deterministically using Apple's
 | **Sky Background Tests** | **3** | Dynamic sky scene classification, diurnal particle systems. |
 | **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute weather conditions. |
 | **Spotlight Tests** | **2** | `SpotlightService` identifier resolution, `LocationEntityQuery` entity fetching. |
-| **Total** | **135** | **100% Passing** |
+| **Total** | **138** | **100% Passing** |
 
 ---
 
