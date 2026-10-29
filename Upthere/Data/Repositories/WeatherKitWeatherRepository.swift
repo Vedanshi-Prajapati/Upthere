@@ -8,6 +8,7 @@ final class WeatherKitWeatherRepository: WeatherRepository {
     private let weatherService: WeatherService
     private let locationService: LocationService
     private let cacheManager: WeatherCacheManager
+    private let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "WeatherRepository")
 
     init(
         weatherService: WeatherService? = nil,
@@ -33,6 +34,7 @@ final class WeatherKitWeatherRepository: WeatherRepository {
             fallbackSubtitle = locationService.isReducedAccuracy ? "Approximate location" : "Current location"
             status = .live
         } catch {
+            logger.error("Failed to request current location, falling back to Ghaziabad: \(error.localizedDescription)")
             // Fall back strictly to Ghaziabad, Uttar Pradesh, India when device location cannot be obtained
             location = LocationService.fallbackCoordinate
             fallbackCity = LocationService.fallbackCityName
@@ -88,6 +90,7 @@ final class WeatherKitWeatherRepository: WeatherRepository {
             cacheManager.save(weather: mapped, key: cacheKey)
             return mapped
         } catch {
+            logger.error("WeatherKit fetch failed for \(cityName): \(error.localizedDescription)")
             let mappedError = mapWeatherKitError(error)
 
             // If a valid cache exists, return it with isCached = true
