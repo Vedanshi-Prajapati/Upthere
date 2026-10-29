@@ -132,10 +132,7 @@ public struct HourlyWeather: Equatable, Sendable, Identifiable, Codable {
         if let customTimeString {
             return customTimeString
         }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "ha"
-        return formatter.string(from: date).lowercased().replacingOccurrences(of: "m", with: "")
+        return date.formatted(.dateTime.hour())
     }
 
     public init(
@@ -637,10 +634,7 @@ extension WidgetSnapshot {
             if idx == 0 || itemHour == currentHour {
                 timeLabel = "Now"
             } else {
-                let df = DateFormatter()
-                df.locale = Locale(identifier: "en_US")
-                df.dateFormat = "ha"
-                timeLabel = df.string(from: h.date)
+                timeLabel = h.date.formatted(.dateTime.hour())
             }
             return WidgetHourlySnapshot(
                 id: h.id.uuidString,
@@ -772,22 +766,14 @@ public enum WeatherKitMapper {
             )
         }
 
-        let dayFormatter = DateFormatter()
-        dayFormatter.locale = Locale(identifier: "en_US")
-        dayFormatter.dateFormat = "EEE"
-
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US")
-        dateFormatter.dateFormat = "d MMM"
-
         let mappedDaily: [DailyWeather] = weather.dailyForecast.prefix(10).enumerated().map { index, day in
             let dayName: String
             if calendar.isDateInToday(day.date) {
                 dayName = "Today"
             } else {
-                dayName = dayFormatter.string(from: day.date)
+                dayName = day.date.formatted(.dateTime.weekday(.abbreviated))
             }
-            let dateString = dateFormatter.string(from: day.date)
+            let dateString = day.date.formatted(.dateTime.day().month(.abbreviated))
             let low = day.lowTemperature.converted(to: .celsius).value.rounded()
             let high = day.highTemperature.converted(to: .celsius).value.rounded()
             let symbol = day.symbolName.isEmpty ? "cloud.sun.fill" : day.symbolName
@@ -804,10 +790,8 @@ public enum WeatherKitMapper {
 
         var mappedAlert: WeatherAlert?
         if let alert = weather.weatherAlerts?.first, alert.metadata.expirationDate > Date() {
-            let untilFormatter = DateFormatter()
-            untilFormatter.locale = Locale(identifier: "en_US")
-            untilFormatter.dateFormat = "h:mm a"
-            let validUntilStr = "Until \(untilFormatter.string(from: alert.metadata.expirationDate))"
+            let untilStr = alert.metadata.expirationDate.formatted(date: .omitted, time: .shortened)
+            let validUntilStr = "Until \(untilStr)"
             mappedAlert = WeatherAlert(
                 source: alert.source,
                 title: alert.summary,
@@ -818,11 +802,8 @@ public enum WeatherKitMapper {
             )
         }
 
-        let sunTimeFormatter = DateFormatter()
-        sunTimeFormatter.locale = Locale(identifier: "en_US")
-        sunTimeFormatter.dateFormat = "h:mm a"
-        let sunriseStr = todayDaily?.sun.sunrise.map { sunTimeFormatter.string(from: $0) } ?? "6:00 AM"
-        let sunsetStr = todayDaily?.sun.sunset.map { sunTimeFormatter.string(from: $0) } ?? "6:00 PM"
+        let sunriseStr = todayDaily?.sun.sunrise.map { $0.formatted(date: .omitted, time: .shortened) } ?? "6:00 AM"
+        let sunsetStr = todayDaily?.sun.sunset.map { $0.formatted(date: .omitted, time: .shortened) } ?? "6:00 PM"
 
         let todayRainChance = max(0, min(100, Int(((todayDaily?.precipitationChance ?? 0) * 100).rounded())))
         let safeSymbol = current.symbolName.isEmpty ? "cloud.sun.fill" : current.symbolName
@@ -837,9 +818,7 @@ public enum WeatherKitMapper {
 
         var computedRainWindow: RainWindow? = nil
         let weatherDesc: String = {
-            let timeFmt = DateFormatter()
-            timeFmt.locale = Locale(identifier: "en_US")
-            timeFmt.dateFormat = "ha"
+            let timeFmt: (Date) -> String = { $0.formatted(.dateTime.hour()) }
 
             var sentenceParts: [String] = []
 
@@ -849,12 +828,12 @@ public enum WeatherKitMapper {
                 for hour in mappedHourly.dropFirst() {
                     let diff = hour.cloudCover - initialCover
                     if diff >= 0.35 {
-                        let changeTime = timeFmt.string(from: hour.date)
-                        sentenceParts.append("Cloud cover increasing around \(changeTime).")
+                        let changeTime = timeFmt(hour.date)
+                        sentenceParts.append(String(localized: "Cloud cover increasing around \(changeTime)."))
                         break
                     } else if diff <= -0.35 {
-                        let changeTime = timeFmt.string(from: hour.date)
-                        sentenceParts.append("Skies clearing around \(changeTime).")
+                        let changeTime = timeFmt(hour.date)
+                        sentenceParts.append(String(localized: "Skies clearing around \(changeTime)."))
                         break
                     }
                 }
@@ -865,33 +844,33 @@ public enum WeatherKitMapper {
             if let firstRain = rainyHours.first,
                let maxRain = rainyHours.max(by: { $0.precipitationChance < $1.precipitationChance }) {
                 let lastRain = rainyHours.last ?? firstRain
-                let sTime = timeFmt.string(from: firstRain.date)
-                let eTime = timeFmt.string(from: lastRain.date)
+                let sTime = timeFmt(firstRain.date)
+                let eTime = timeFmt(lastRain.date)
                 let prob = Int((maxRain.precipitationChance * 100).rounded())
                 if sTime == eTime {
-                    sentenceParts.append("Rain likely around \(sTime) (\(prob)% chance).")
+                    sentenceParts.append(String(localized: "Rain likely around \(sTime) (\(prob)% chance)."))
                 } else {
-                    sentenceParts.append("Rain expected between \(sTime) and \(eTime) (\(prob)% chance).")
+                    sentenceParts.append(String(localized: "Rain expected between \(sTime) and \(eTime) (\(prob)% chance)."))
                 }
                 computedRainWindow = RainWindow(
-                    title: "Rain likely around \(sTime)",
+                    title: String(localized: "Rain likely around \(sTime)"),
                     timeRange: "\(sTime) – \(eTime)",
-                    detail: "\(prob)% chance of rain."
+                    detail: String(localized: "\(prob)% chance of rain.")
                 )
             }
 
             // Wind
             if let maxWind = mappedHourly.max(by: { $0.windGust < $1.windGust }), maxWind.windGust >= 20 || maxWind.windSpeed >= 20 {
-                let windTime = timeFmt.string(from: maxWind.date)
+                let windTime = timeFmt(maxWind.date)
                 let gustVal = Int(maxWind.windGust.rounded())
-                sentenceParts.append("Wind gusts up to \(gustVal) km/h around \(windTime).")
+                sentenceParts.append(String(localized: "Wind gusts up to \(gustVal) km/h around \(windTime)."))
             } else if let firstWind = mappedHourly.first, firstWind.windSpeed > 0 {
                 let speedVal = Int(firstWind.windSpeed.rounded())
-                sentenceParts.append("Gentle winds around \(speedVal) km/h.")
+                sentenceParts.append(String(localized: "Gentle winds around \(speedVal) km/h."))
             }
 
             if sentenceParts.isEmpty {
-                return "\(conditionDesc) conditions throughout the day."
+                return String(localized: "\(conditionDesc) conditions throughout the day.")
             }
 
             return sentenceParts.joined(separator: " ")

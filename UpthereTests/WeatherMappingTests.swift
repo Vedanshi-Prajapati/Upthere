@@ -153,10 +153,7 @@ struct WeatherMappingTests {
         let result = engine.rainWindow(from: hourly)
         #expect(result != nil)
         if let rain = result {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US")
-            f.dateFormat = "ha"
-            let peakTime = f.string(from: rain.peakDate)
+            let peakTime = rain.peakDate.formatted(.dateTime.hour())
             let detail = "Peak precipitation around \(peakTime), \(Int((rain.peakProbability * 100).rounded()))% probability."
             #expect(!detail.contains("near Now"))
             #expect(detail.contains(peakTime))

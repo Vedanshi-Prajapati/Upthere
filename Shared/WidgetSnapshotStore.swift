@@ -298,10 +298,7 @@ public struct WeatherWidgetEntry: TimelineEntry, Sendable {
         }
 
         let computedStale = isStale ?? snapshot.isStale(asOf: date)
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "h:mm a"
-        let formattedTime = formatter.string(from: snapshot.updatedAt)
+        let formattedTime = snapshot.updatedAt.formatted(date: .omitted, time: .shortened)
         let staleText = "Updated \(formattedTime)"
 
         self.cityName = snapshot.city

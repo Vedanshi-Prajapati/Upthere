@@ -170,11 +170,8 @@ extension InsightsView {
         let outdoor: InsightEngine.BestOutdoorWindowResult
 
         private var chartSummary: String {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US")
-            f.dateFormat = "ha"
-            let s = f.string(from: outdoor.startDate).lowercased()
-            let e = f.string(from: outdoor.endDate).lowercased()
+            let s = outdoor.startDate.formatted(.dateTime.hour())
+            let e = outdoor.endDate.formatted(.dateTime.hour())
             return "Best outdoor window from \(s) to \(e) with average temperature of \(Int(outdoor.averageTemperature.rounded())) degrees"
         }
 
@@ -393,11 +390,8 @@ struct OutdoorSuitabilityChartDescriptor: AXChartDescriptorRepresentable {
     let summary: String
 
     func makeChartDescriptor() -> AXChartDescriptor {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US")
-        f.dateFormat = "ha"
-        let s = f.string(from: outdoor.startDate).lowercased()
-        let e = f.string(from: outdoor.endDate).lowercased()
+        let s = outdoor.startDate.formatted(.dateTime.hour())
+        let e = outdoor.endDate.formatted(.dateTime.hour())
         let xAxis = AXCategoricalDataAxisDescriptor(title: "Window", categoryOrder: [s, e])
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Temperature",

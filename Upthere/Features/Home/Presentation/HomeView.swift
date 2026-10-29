@@ -433,25 +433,21 @@ private struct WeatherScrollContent: View {
         guard let rain = InsightEngine().rainWindow(from: weather.hourlyForecast) else {
             return nil
         }
-        let timeFormatter = DateFormatter()
-        timeFormatter.locale = Locale(identifier: "en_US")
-        timeFormatter.dateFormat = "ha"
+        let startStr = rain.startDate.formatted(.dateTime.hour())
+        let endStr = rain.endDate.formatted(.dateTime.hour())
+        let timeRange = startStr == endStr ? String(localized: "Around \(startStr)") : "\(startStr) – \(endStr)"
 
-        let startStr = timeFormatter.string(from: rain.startDate)
-        let endStr = timeFormatter.string(from: rain.endDate)
-        let timeRange = startStr == endStr ? "Around \(startStr)" : "\(startStr) – \(endStr)"
-
-        let peakStr = timeFormatter.string(from: rain.peakDate)
+        let peakStr = rain.peakDate.formatted(.dateTime.hour())
         let peakPercent = Int((rain.peakProbability * 100).rounded())
-        let detail = "Peak precipitation around \(peakStr), \(peakPercent)% probability."
+        let detail = String(localized: "Peak precipitation around \(peakStr), \(peakPercent)% probability.")
 
         let title: String
         if rain.peakProbability >= 0.70 {
-            title = "Heavy rain expected"
+            title = String(localized: "Heavy rain expected")
         } else if rain.peakProbability >= 0.50 {
-            title = "Rain expected"
+            title = String(localized: "Rain expected")
         } else {
-            title = "Showers likely"
+            title = String(localized: "Showers likely")
         }
 
         return (title, timeRange, detail)
@@ -474,14 +470,14 @@ private struct WeatherScrollContent: View {
                                     .foregroundStyle(AppTheme.textSecondary)
                                     .accessibilityAddTraits(.isHeader)
                             }
-                            Text(rain.title)
+                            Text(LocalizedStringKey(rain.title))
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.textPrimary)
                             Text(rain.timeRange)
                                 .font(.title.weight(.light))
                                 .foregroundStyle(AppTheme.textPrimary)
                                 .tracking(-0.5)
-                            Text(rain.detail)
+                            Text(LocalizedStringKey(rain.detail))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.textSecondary)
                         }
@@ -591,19 +587,17 @@ private struct WeatherScrollContent: View {
                                 let later = minHour.date <= maxHour.date ? maxHour : minHour
                                 let diff = Int(round(later.temperature - earlier.temperature))
                                 if abs(diff) >= 1 {
-                                    let f = DateFormatter()
-                                    f.locale = Locale(identifier: "en_US")
-                                    f.dateFormat = "ha"
-                                    let startH = f.string(from: earlier.date).lowercased()
-                                    let endH = f.string(from: later.date).lowercased()
+                                    let startH = earlier.date.formatted(.dateTime.hour())
+                                    let endH = later.date.formatted(.dateTime.hour())
                                     let sign = diff > 0 ? "+" : ""
-                                    return "\(sign)\(diff)° change from \(startH) to \(endH)"
+                                    let changeVal = "\(sign)\(diff)°"
+                                    return String(localized: "\(changeVal) change from \(startH) to \(endH)")
                                 }
                             }
                             return weather.warmingInsight
                         }()
                         if !warmingText.isEmpty {
-                            Text(warmingText)
+                            Text(LocalizedStringKey(warmingText))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.textSecondary)
                         }
@@ -658,13 +652,13 @@ private struct MetricCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.textSecondary)
             Text(value)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(AppTheme.textPrimary)
-            Text(subtitle)
+            Text(LocalizedStringKey(subtitle))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.textSecondary)
         }
@@ -683,7 +677,7 @@ private struct TodayCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.textSecondary)
             Text(value)

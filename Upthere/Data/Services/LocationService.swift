@@ -431,10 +431,8 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     private func formatCurrentDateSubtitle() -> String {
         let prefix = isReducedAccuracy ? "Approximate location" : "Current location"
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "EEE d MMM, h:mm a"
-        return "\(prefix) · \(formatter.string(from: Date()))"
+        let formatted = Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        return "\(prefix) · \(formatted)"
     }
 
     // MARK: - Lifecycle

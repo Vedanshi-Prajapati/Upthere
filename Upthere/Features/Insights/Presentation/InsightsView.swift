@@ -195,10 +195,7 @@ struct InsightsView: View {
     private let insightEngine = InsightEngine()
 
     func formatHour(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "ha"
-        return formatter.string(from: date).lowercased().replacingOccurrences(of: "m", with: "")
+        date.formatted(.dateTime.hour())
     }
 
     func formatTimeRange(start: Date, end: Date) -> String {

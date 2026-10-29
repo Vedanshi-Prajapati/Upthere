@@ -13,17 +13,14 @@ struct PrecipitationSection: View {
             return rain
         }
         if let result = InsightEngine().rainWindow(from: weather.hourlyForecast) {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US")
-            f.dateFormat = "ha"
-            let startH = f.string(from: result.startDate).lowercased()
-            let endH = f.string(from: result.endDate).lowercased()
-            let peakH = f.string(from: result.peakDate).lowercased()
+            let startH = result.startDate.formatted(.dateTime.hour())
+            let endH = result.endDate.formatted(.dateTime.hour())
+            let peakH = result.peakDate.formatted(.dateTime.hour())
             let peakProb = Int((result.peakProbability * 100).rounded())
             return RainWindow(
-                title: "Rain Expected",
+                title: String(localized: "Rain expected"),
                 timeRange: "\(startH) – \(endH)",
-                detail: "Peak precipitation around \(peakH), \(peakProb)% probability."
+                detail: String(localized: "Peak precipitation around \(peakH), \(peakProb)% probability.")
             )
         }
         return nil
@@ -123,13 +120,13 @@ struct RainWindowCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(rain.title)
+                    Text(LocalizedStringKey(rain.title))
                         .font(.headline)
                         .foregroundStyle(AppTheme.textPrimary)
                     Text(rain.timeRange)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(rainBlue)
-                    Text(rain.detail)
+                    Text(LocalizedStringKey(rain.detail))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
