@@ -361,7 +361,7 @@ struct SettingsView: View {
 
     // MARK: - Helper Views
     private func sectionHeader(_ title: String) -> some View {
-        Text(title)
+        Text(LocalizedStringKey(title))
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(AppTheme.textSecondary)
             .padding(.leading, AppTheme.spacingXXSmall)

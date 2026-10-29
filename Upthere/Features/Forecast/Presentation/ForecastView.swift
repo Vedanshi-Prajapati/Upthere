@@ -113,7 +113,7 @@ struct ForecastView: View {
                 selectedTab = tab
             }
         } label: {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.subheadline.weight(selectedTab == tab ? .semibold : .medium))
                 .foregroundStyle(selectedTab == tab ? Color.white : AppTheme.textSecondary)
                 .frame(maxWidth: .infinity)
@@ -227,13 +227,13 @@ struct ForecastView: View {
 
     private func forecastMetricCell(title: String, value: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(AppFont.captionMedium)
                 .foregroundStyle(AppTheme.textSecondary)
             Text(value)
                 .font(AppFont.title3)
                 .foregroundStyle(AppTheme.textPrimary)
-            Text(subtitle)
+            Text(LocalizedStringKey(subtitle))
                 .font(AppFont.caption)
                 .foregroundStyle(AppTheme.textTertiary)
         }

@@ -112,7 +112,7 @@ struct LocationPermissionView: View {
         }
     }
 
-    private func benefitRow(icon: String, text: String) -> some View {
+    private func benefitRow(icon: String, text: LocalizedStringKey) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: icon)
                 .font(.subheadline)
