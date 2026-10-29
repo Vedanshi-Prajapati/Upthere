@@ -324,11 +324,34 @@ struct SettingsView: View {
             sectionHeader("About")
 
             groupedCard {
+                HStack(spacing: AppTheme.spacingMedium) {
+                    Image("AppLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(Color.white.opacity(0.15), lineWidth: 0.8)
+                        )
+                        .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("UpThere")
+                            .font(.headline)
+                            .foregroundStyle(AppTheme.textPrimary)
+                        Text("Version \(viewModel.appVersion)")
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.textSecondary)
+                    }
+                    Spacer()
+                }
+
+                divider
+
                 HStack(alignment: .center, spacing: AppTheme.spacingMedium) {
                     iconBadge(icon: "cloud.sun.fill", color: Color(red: 50/255, green: 155/255, blue: 245/255))
                     Text("Weather data provider")
-                        .font(.body)
-                        .foregroundStyle(AppTheme.textPrimary)
                     Spacer(minLength: 8)
                     Text(viewModel.weatherDataProvider)
                         .font(.subheadline)
@@ -340,19 +363,6 @@ struct SettingsView: View {
 
                 AttributionView()
                     .padding(.vertical, 4)
-
-                divider
-
-                HStack(spacing: AppTheme.spacingMedium) {
-                    iconBadge(icon: "info.circle.fill", color: .gray)
-                    Text("App version")
-                        .font(.body)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    Spacer()
-                    Text(viewModel.appVersion)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.textSecondary)
-                }
             }
         }
     }

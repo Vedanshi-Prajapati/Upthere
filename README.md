@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" width="100" height="100" alt="UpThere Logo" style="border-radius: 22px;">
+</p>
+
 # UpThere
 
 [![CI](https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml/badge.svg)](https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml)
