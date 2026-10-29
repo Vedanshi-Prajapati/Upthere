@@ -700,4 +700,85 @@ struct HomeViewModelTests {
         #expect(repo.fetchCallCount == fetchCountBefore, "Must not refetch weather when geocoding updates displayed name")
     }
 
+    // MARK: - HomeInsights Tests
+    @Test("HomeInsights computes rain insight and precipitation status correctly")
+    func homeInsightsRainAndPrecipitation() {
+        let weather = MockWeatherRepository.makeGhaziabadWeather()
+        let insights = HomeViewModel.HomeInsights(weather: weather)
+
+        #expect(insights.rainInsight != nil)
+        #expect(insights.rainInsight?.title == "Heavy rain expected")
+        #expect(insights.hasPrecipitationInNext24Hours == true)
+        #expect(!insights.warmingSummary.isEmpty)
+    }
+
+    @Test("HomeInsights handles dry weather with no rain window")
+    func homeInsightsDryWeather() {
+        let base = MockWeatherRepository.makeGhaziabadWeather()
+        let dryHourly = base.hourlyForecast.map { h in
+            HourlyWeather(
+                date: h.date,
+                temperature: 25.0,
+                feelsLike: 25.0,
+                precipitationChance: 0.0,
+                precipitationAmount: 0.0,
+                windSpeed: 5,
+                windGust: 8,
+                uvIndex: 2,
+                cloudCover: 0.1,
+                symbolName: "sun.max.fill",
+                isDaylight: true
+            )
+        }
+
+        let dryWeather = Weather(
+            cityName: "DryCity",
+            locationSubtitle: "Dry region",
+            temperature: 25,
+            condition: "Clear",
+            highTemperature: 28,
+            lowTemperature: 20,
+            feelsLike: 25,
+            weatherSymbolName: "sun.max.fill",
+            description: "Clear and sunny",
+            humidity: 30,
+            dewPoint: 10,
+            windSpeed: 5,
+            windDirection: "N",
+            precipitationChance: 0,
+            uvIndex: 2,
+            uvDescription: "Low",
+            visibility: 10,
+            visibilityDescription: "Clear",
+            pressure: 1013,
+            pressureTrend: "Steady",
+            alert: nil,
+            hourlyForecast: dryHourly,
+            dailyForecast: base.dailyForecast,
+            rainWindow: nil,
+            warmingInsight: "Stable temperatures expected",
+            chanceOfRain: 0,
+            sunrise: base.sunrise,
+            sunset: base.sunset,
+            fetchTimestamp: Date(),
+            isCached: false,
+            locationStatus: .live
+        )
+
+        let insights = HomeViewModel.HomeInsights(weather: dryWeather)
+        #expect(insights.rainInsight == nil)
+        #expect(insights.hasPrecipitationInNext24Hours == false)
+    }
+
+    @Test("HomeViewModel caches and reuses HomeInsights for the same weather")
+    func homeViewModelCachesInsights() {
+        let weather = MockWeatherRepository.makeGhaziabadWeather()
+        let repo = MockWeatherRepository(mockWeather: weather)
+        let useCase = GetWeatherUseCase(repository: repo)
+        let vm = HomeViewModel(getWeatherUseCase: useCase)
+
+        let first = vm.homeInsights(for: weather)
+        let second = vm.homeInsights(for: weather)
+        #expect(first == second)
+    }
 }

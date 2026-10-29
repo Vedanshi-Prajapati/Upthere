@@ -57,6 +57,7 @@ struct HomeView: View {
             if let weather = viewModel.displayedWeather {
                 WeatherScrollContent(
                     weather: weather,
+                    insights: viewModel.homeInsights(for: weather),
                     banner: bannerForState,
                     isCurrentLocation: viewModel.isCurrentLocation,
                     onNavigateToInsights: onNavigateToInsights,
@@ -117,11 +118,16 @@ struct HomeView: View {
 
 private struct WeatherScrollContent: View {
     let weather: Weather
+    var insights: HomeViewModel.HomeInsights? = nil
     let banner: HomeViewModel.BannerType?
     let isCurrentLocation: Bool
     var onNavigateToInsights: (() -> Void)?
     var onRetry: (() -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
+
+    private var effectiveInsights: HomeViewModel.HomeInsights {
+        insights ?? HomeViewModel.HomeInsights(weather: weather)
+    }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.weatherFormatter) private var weatherFormatter
@@ -429,33 +435,9 @@ private struct WeatherScrollContent: View {
     }
 
     // MARK: UpThere Insight Section
-    private var rainInsight: (title: String, timeRange: String, detail: String)? {
-        guard let rain = InsightEngine().rainWindow(from: weather.hourlyForecast) else {
-            return nil
-        }
-        let startStr = rain.startDate.formatted(.dateTime.hour())
-        let endStr = rain.endDate.formatted(.dateTime.hour())
-        let timeRange = startStr == endStr ? String(localized: "Around \(startStr)") : "\(startStr) – \(endStr)"
-
-        let peakStr = rain.peakDate.formatted(.dateTime.hour())
-        let peakPercent = Int((rain.peakProbability * 100).rounded())
-        let detail = String(localized: "Peak precipitation around \(peakStr), \(peakPercent)% probability.")
-
-        let title: String
-        if rain.peakProbability >= 0.70 {
-            title = String(localized: "Heavy rain expected")
-        } else if rain.peakProbability >= 0.50 {
-            title = String(localized: "Rain expected")
-        } else {
-            title = String(localized: "Showers likely")
-        }
-
-        return (title, timeRange, detail)
-    }
-
     private var insightSection: some View {
         Group {
-            if let rain = rainInsight {
+            if let rain = effectiveInsights.rainInsight {
                 VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
                     Button {
                         onNavigateToInsights?()
@@ -488,8 +470,7 @@ private struct WeatherScrollContent: View {
                     .accessibilityLabel("UpThere insight: \(rain.title), \(rain.timeRange). \(rain.detail)")
                     .accessibilityHint("Opens Insights tab")
 
-                    if let window = InsightEngine().rainWindow(from: weather.hourlyForecast),
-                       RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: window) {
+                    if rain.isRainWithinTwoHours {
                         TrackRainButton(
                             cityName: weather.cityName,
                             hourly: weather.hourlyForecast
@@ -532,8 +513,7 @@ private struct WeatherScrollContent: View {
                             .foregroundStyle(AppTheme.textPrimary)
                             .accessibilityAddTraits(.isHeader)
 
-                        let maxPrecip = weather.hourlyForecast.prefix(24).map(\.precipitationProbability).max() ?? 0
-                        if maxPrecip < 0.05 {
+                        if !effectiveInsights.hasPrecipitationInNext24Hours {
                             HStack(spacing: AppTheme.spacingSmall) {
                                 Image(systemName: "sun.max.fill")
                                     .foregroundStyle(AppTheme.alertAmber)
@@ -579,23 +559,7 @@ private struct WeatherScrollContent: View {
                         )
                         .accessibilityIdentifier("temperature_line_chart")
 
-                        let warmingText: String = {
-                            if let minHour = weather.hourlyForecast.min(by: { $0.temperature < $1.temperature }),
-                               let maxHour = weather.hourlyForecast.max(by: { $0.temperature < $1.temperature }),
-                               weather.hourlyForecast.count >= 2 {
-                                let earlier = minHour.date <= maxHour.date ? minHour : maxHour
-                                let later = minHour.date <= maxHour.date ? maxHour : minHour
-                                let diff = Int(round(later.temperature - earlier.temperature))
-                                if abs(diff) >= 1 {
-                                    let startH = earlier.date.formatted(.dateTime.hour())
-                                    let endH = later.date.formatted(.dateTime.hour())
-                                    let sign = diff > 0 ? "+" : ""
-                                    let changeVal = "\(sign)\(diff)°"
-                                    return String(localized: "\(changeVal) change from \(startH) to \(endH)")
-                                }
-                            }
-                            return weather.warmingInsight
-                        }()
+                        let warmingText = effectiveInsights.warmingSummary
                         if !warmingText.isEmpty {
                             Text(LocalizedStringKey(warmingText))
                                 .font(.footnote)

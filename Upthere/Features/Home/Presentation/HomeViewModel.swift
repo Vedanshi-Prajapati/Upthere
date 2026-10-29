@@ -25,6 +25,7 @@ final class HomeViewModel {
     private(set) var selectedLocation: SavedLocation?
     private(set) var isRefreshing: Bool = false
     private(set) var currentLoadedWeather: Weather?
+    private(set) var currentInsights: HomeInsights?
     private(set) var activeTask: Task<Void, Never>?
     var isCurrentLocation: Bool {
         selectedLocation == nil || selectedLocation?.isCurrentLocation == true
@@ -103,6 +104,83 @@ final class HomeViewModel {
         case .loading, .idle, .error:
             return nil
         }
+    }
+
+    // MARK: - Home Insights Value Type
+    struct HomeInsights: Equatable, Sendable {
+        struct RainWindowInsight: Equatable, Sendable {
+            let title: String
+            let timeRange: String
+            let detail: String
+            let isRainWithinTwoHours: Bool
+        }
+
+        let rainInsight: RainWindowInsight?
+        let warmingSummary: String
+        let hasPrecipitationInNext24Hours: Bool
+
+        init(weather: Weather) {
+            let hourly = weather.hourlyForecast
+            if let rain = InsightEngine().rainWindow(from: hourly) {
+                let startStr = rain.startDate.formatted(.dateTime.hour())
+                let endStr = rain.endDate.formatted(.dateTime.hour())
+                let timeRange = startStr == endStr ? String(localized: "Around \(startStr)") : "\(startStr) – \(endStr)"
+
+                let peakStr = rain.peakDate.formatted(.dateTime.hour())
+                let peakPercent = Int((rain.peakProbability * 100).rounded())
+                let detail = String(localized: "Peak precipitation around \(peakStr), \(peakPercent)% probability.")
+
+                let title: String
+                if rain.peakProbability >= 0.70 {
+                    title = String(localized: "Heavy rain expected")
+                } else if rain.peakProbability >= 0.50 {
+                    title = String(localized: "Rain expected")
+                } else {
+                    title = String(localized: "Showers likely")
+                }
+
+                let isNear = RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: rain)
+                self.rainInsight = RainWindowInsight(
+                    title: title,
+                    timeRange: timeRange,
+                    detail: detail,
+                    isRainWithinTwoHours: isNear
+                )
+            } else {
+                self.rainInsight = nil
+            }
+
+            let maxPrecip = hourly.prefix(24).map(\.precipitationProbability).max() ?? 0
+            self.hasPrecipitationInNext24Hours = maxPrecip >= 0.05
+
+            if let minHour = hourly.min(by: { $0.temperature < $1.temperature }),
+               let maxHour = hourly.max(by: { $0.temperature < $1.temperature }),
+               hourly.count >= 2 {
+                let earlier = minHour.date <= maxHour.date ? minHour : maxHour
+                let later = minHour.date <= maxHour.date ? maxHour : minHour
+                let diff = Int(round(later.temperature - earlier.temperature))
+                if abs(diff) >= 1 {
+                    let startH = earlier.date.formatted(.dateTime.hour())
+                    let endH = later.date.formatted(.dateTime.hour())
+                    let sign = diff > 0 ? "+" : ""
+                    let changeVal = "\(sign)\(diff)°"
+                    self.warmingSummary = String(localized: "\(changeVal) change from \(startH) to \(endH)")
+                } else {
+                    self.warmingSummary = weather.warmingInsight
+                }
+            } else {
+                self.warmingSummary = weather.warmingInsight
+            }
+        }
+    }
+
+    func homeInsights(for weather: Weather) -> HomeInsights {
+        if let current = currentInsights, currentLoadedWeather == weather {
+            return current
+        }
+        let computed = HomeInsights(weather: weather)
+        self.currentInsights = computed
+        return computed
     }
 
     func selectLocation(_ location: SavedLocation?) {
@@ -207,6 +285,7 @@ final class HomeViewModel {
             }
 
             self.currentLoadedWeather = weather
+            self.currentInsights = HomeInsights(weather: weather)
             self.isRefreshing = false
             self.state = .loaded(weather: weather, banner: banner)
 
