@@ -78,10 +78,16 @@ final class WeatherKitWeatherRepository: WeatherRepository {
         do {
             let spID = AppSignposts.shared.weatherSignposter.makeSignpostID()
             let spState = AppSignposts.shared.weatherSignposter.beginInterval("WeatherServiceNetworkCall", id: spID)
-            let rawWeather = try await weatherService.weather(for: location)
+            let (current, hourly, daily, alerts) = try await weatherService.weather(
+                for: location,
+                including: .current, .hourly, .daily, .alerts
+            )
             AppSignposts.shared.weatherSignposter.endInterval("WeatherServiceNetworkCall", spState)
             let mapped = WeatherKitMapper.mapToDomain(
-                weather: rawWeather,
+                current: current,
+                hourlyForecast: hourly,
+                dailyForecast: daily,
+                weatherAlerts: alerts,
                 cityName: cityName,
                 locationSubtitle: locationSubtitle,
                 coordinate: location.coordinate,

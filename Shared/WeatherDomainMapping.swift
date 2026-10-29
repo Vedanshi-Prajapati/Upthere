@@ -688,15 +688,35 @@ public enum WeatherKitMapper {
         coordinate: CLLocationCoordinate2D? = nil,
         locationStatus: LocationStatus = .live
     ) -> Weather {
-        let current = weather.currentWeather
+        mapToDomain(
+            current: weather.currentWeather,
+            hourlyForecast: weather.hourlyForecast,
+            dailyForecast: weather.dailyForecast,
+            weatherAlerts: weather.weatherAlerts,
+            cityName: cityName,
+            locationSubtitle: locationSubtitle,
+            coordinate: coordinate,
+            locationStatus: locationStatus
+        )
+    }
 
+    public static func mapToDomain(
+        current: CurrentWeather,
+        hourlyForecast: Forecast<HourWeather>,
+        dailyForecast: Forecast<DayWeather>,
+        weatherAlerts: [WeatherKit.WeatherAlert]?,
+        cityName: String,
+        locationSubtitle: String = "",
+        coordinate: CLLocationCoordinate2D? = nil,
+        locationStatus: LocationStatus = .live
+    ) -> Weather {
         let rawTemp = current.temperature.converted(to: .celsius).value
         let currentTemp = (rawTemp.isNaN || rawTemp.isInfinite) ? 20.0 : rawTemp.rounded()
 
         let rawFeelsLike = current.apparentTemperature.converted(to: .celsius).value
         let feelsLikeTemp = (rawFeelsLike.isNaN || rawFeelsLike.isInfinite) ? currentTemp : rawFeelsLike.rounded()
 
-        let todayDaily = weather.dailyForecast.first
+        let todayDaily = dailyForecast.first
         let rawHigh = todayDaily?.highTemperature.converted(to: .celsius).value ?? currentTemp
         let rawLow = todayDaily?.lowTemperature.converted(to: .celsius).value ?? currentTemp
 
@@ -738,7 +758,7 @@ public enum WeatherKitMapper {
         let calendar = Calendar.current
         let now = Date()
 
-        let filteredHours = weather.hourlyForecast.filter { $0.date >= now.addingTimeInterval(-1800) }
+        let filteredHours = hourlyForecast.filter { $0.date >= now.addingTimeInterval(-1800) }
         let mappedHourly: [HourlyWeather] = filteredHours.prefix(16).map { hour in
             let hourTemp = hour.temperature.converted(to: .celsius).value.rounded()
             let hourFeelsLike = hour.apparentTemperature.converted(to: .celsius).value.rounded()
@@ -766,7 +786,7 @@ public enum WeatherKitMapper {
             )
         }
 
-        let mappedDaily: [DailyWeather] = weather.dailyForecast.prefix(10).enumerated().map { index, day in
+        let mappedDaily: [DailyWeather] = dailyForecast.prefix(10).enumerated().map { index, day in
             let dayName: String
             if calendar.isDateInToday(day.date) {
                 dayName = "Today"
@@ -789,7 +809,7 @@ public enum WeatherKitMapper {
         }
 
         var mappedAlert: WeatherAlert?
-        if let alert = weather.weatherAlerts?.first, alert.metadata.expirationDate > Date() {
+        if let alert = weatherAlerts?.first, alert.metadata.expirationDate > Date() {
             let untilStr = alert.metadata.expirationDate.formatted(date: .omitted, time: .shortened)
             let validUntilStr = "Until \(untilStr)"
             mappedAlert = WeatherAlert(
