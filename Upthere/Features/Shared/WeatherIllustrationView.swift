@@ -125,19 +125,4 @@ struct WeatherIllustrationView: View {
         }
     }
 
-    private var accessibilityLabelText: String {
-        switch type {
-        case .clearDay: return "Sunny"
-        case .clearNight: return "Clear Night"
-        case .partlyCloudyDay: return "Partly Cloudy"
-        case .partlyCloudyNight: return "Partly Cloudy Night"
-        case .cloudy: return "Cloudy"
-        case .rainy: return "Rainy"
-        case .heavyRain: return "Heavy Rain"
-        case .thunderstorm: return "Thunderstorm"
-        case .snowy: return "Snowy"
-        case .windy: return "Windy"
-        case .foggy: return "Foggy"
-        }
-    }
 }

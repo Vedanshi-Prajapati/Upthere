@@ -724,16 +724,6 @@
         }
       }
     },
-    "Location unavailable": {
-      "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्थान अनुपलब्ध"
-          }
-        }
-      }
-    },
     "Locations": {
       "localizations": {
         "en": {
@@ -984,16 +974,6 @@
         }
       }
     },
-    "Open settings": {
-      "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सेटिंग्स खोलें"
-          }
-        }
-      }
-    },
     "Open Settings": {
       "localizations": {
         "en": {
@@ -1036,22 +1016,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "गंभीर मौसम चेतावनी विवरण खोलता है"
-          }
-        }
-      }
-    },
-    "Peak precipitation at 2:45 PM (%@ probability)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak precipitation at 2:45 PM (%@ probability)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दोपहर 2:45 पर अधिकतम बारिश (%@ संभावना)"
           }
         }
       }
@@ -1160,16 +1124,6 @@
         }
       }
     },
-    "Rain Window · 2:15 PM – 3:30 PM": {
-      "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बारिश का समय · 2:15 PM – 3:30 PM"
-          }
-        }
-      }
-    },
     "Read official attribution": {
       "localizations": {
         "en": {
@@ -1260,16 +1214,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "इसके बजाय कोई शहर खोजें"
-          }
-        }
-      }
-    },
-    "Search for a location": {
-      "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्थान खोजें"
           }
         }
       }
@@ -1800,16 +1744,6 @@
         }
       }
     },
-    "You can still search for a location manually,\nor turn on access in Settings › Privacy ›\nLocation Services.": {
-      "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आप अभी भी मैन्युअल रूप से स्थान खोज सकते हैं,\nया सेटिंग्स › गोपनीयता ›\nस्थान सेवाएँ में पहुँच सक्षम कर सकते हैं।"
-          }
-        }
-      }
-    },
     "Minute-by-minute precipitation tracking": {
       "localizations": {
         "en": {
@@ -1934,22 +1868,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ के आसपास अधिकतम बारिश, %2$lld%% संभावना।"
-          }
-        }
-      }
-    },
-    "Peak precipitation around %@, %@ probability.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak precipitation around %@, %@ probability."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1 के आसपास अधिकतम बारिश, %2 संभावना।"
           }
         }
       }
@@ -2654,22 +2572,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ के आसपास आसमान साफ हो रहा है क्योंकि बादल %2%% से घटकर %3%% हो रहे हैं।"
-          }
-        }
-      }
-    },
-    "Cloud cover increases significantly around %@, from %lld%% to %lld%.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cloud cover increases significantly around %@, from %lld%% to %lld%%."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ के आसपास बादलों में काफी वृद्धि, %2%% से %3%% तक।"
           }
         }
       }

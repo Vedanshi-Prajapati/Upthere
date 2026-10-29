@@ -1,7 +1,6 @@
 import Foundation
 import AppIntents
 import SwiftUI
-import CoreLocation
 
 /// AppIntent allowing users and Siri to check current weather conditions and forecast in UpThere
 struct CheckWeatherIntent: AppIntent {

@@ -1,11 +1,9 @@
 import SwiftUI
-import CoreLocation
 
 struct SettingsView: View {
     @Bindable private var viewModel: SettingsViewModel
     private let locationService: LocationService
     @State private var showLocationPermission = false
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var condition: String?
     var symbolName: String?

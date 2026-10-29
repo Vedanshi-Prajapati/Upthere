@@ -163,15 +163,4 @@ final class SettingsViewModel {
         }
     }
 
-    // MARK: - Helpers
-
-    func formatTemp(_ celsius: Double) -> String {
-        let val = temperatureUnit.convert(celsius)
-        return "\(Int(round(val)))°"
-    }
-
-    func formatWind(_ kmh: Double) -> String {
-        let val = windSpeedUnit.convert(kmh: kmh)
-        return "\(Int(round(val))) \(windSpeedUnit.rawValue)"
-    }
 }

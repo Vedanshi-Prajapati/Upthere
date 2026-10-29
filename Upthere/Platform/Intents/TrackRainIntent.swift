@@ -1,6 +1,5 @@
 import Foundation
 import AppIntents
-import CoreLocation
 
 /// AppIntent allowing users and Siri to start tracking rain in a Live Activity
 struct TrackRainIntent: AppIntent {
