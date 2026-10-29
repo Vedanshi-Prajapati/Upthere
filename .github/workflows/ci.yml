@@ -267,6 +267,83 @@ jobs:
           path: TestResults.xcresult
           if-no-files-found: ignore
 
+  ui-smoke-test:
+    name: UI Smoke Test
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache DerivedData & SPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Developer/Xcode/DerivedData
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-xcode-deriveddata-${{ hashFiles('**/*.swift', 'Upthere.xcodeproj/**') }}
+          restore-keys: |
+            ${{ runner.os }}-xcode-deriveddata-
+
+      - name: Print Xcode version
+        run: xcodebuild -version
+
+      - name: Ensure iOS simulator runtime
+        run: |
+          if ! xcrun simctl list runtimes | grep -q "iOS"; then
+            echo "No iOS simulator runtime found. Downloading iOS platform..."
+            xcodebuild -downloadPlatform iOS
+          fi
+
+      - name: Select iOS simulator
+        id: select-simulator
+        run: |
+          xcrun simctl list runtimes
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin).get('devices', {})
+          for rt,devs in sorted(d.items(), reverse=True):
+              if any(v in rt for v in ['iOS-27', 'iOS 27', 'iOS-26', 'iOS 26']):
+                  iphones = [x for x in devs if 'iPhone' in x.get('name', '') and x.get('isAvailable', False)]
+                  iphones.sort(key=lambda x: x.get('name', ''), reverse=True)
+                  if iphones:
+                      print(iphones[0]['udid']); sys.exit(0)
+          for rt,devs in sorted(d.items(), reverse=True):
+              if 'iOS' in rt:
+                  iphones = [x for x in devs if 'iPhone' in x.get('name', '') and x.get('isAvailable', False)]
+                  iphones.sort(key=lambda x: x.get('name', ''), reverse=True)
+                  if iphones:
+                      print(iphones[0]['udid']); sys.exit(0)
+          sys.exit(1)
+          ")
+          if [ -z "$DEVICE_ID" ]; then
+            echo "::error::No available iPhone simulator found for iOS 26 or iOS 27."
+            exit 1
+          fi
+          echo "Selected simulator UDID: $DEVICE_ID"
+          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
+          echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Run UI Smoke Test
+        run: |
+          rm -rf TestResults.xcresult
+          xcodebuild test \
+            -scheme Upthere \
+            -destination "id=${{ steps.select-simulator.outputs.device_id }}" \
+            -only-testing:UpthereUITests/UpthereUITests/testColdLaunchPerformance \
+            -resultBundlePath TestResults.xcresult \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload Test Results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-smoke-test-results
+          path: TestResults.xcresult
+          if-no-files-found: ignore
+
   archive:
     name: Archive App
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
