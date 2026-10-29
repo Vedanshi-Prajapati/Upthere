@@ -13,9 +13,11 @@ An iOS weather application built with SwiftUI, Apple WeatherKit, and determinist
 
 ### Interface & Adaptability
 
-| Dark Mode (Default) | Dynamic Type (Small) | Dynamic Type (Large) | WidgetKit |
+UpThere enforces a unified dark atmospheric appearance (`.preferredColorScheme(.dark)`) optimized for dynamic sky rendering and high-contrast meteorological legibility.
+
+| Dark Appearance | Dynamic Type (Small) | Dynamic Type (Large) | WidgetKit |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/home-dark.png" width="180" alt="Dark Mode"> | <img src="docs/screenshots/home-small.png" width="180" alt="Dynamic Type - Small Text"> | <img src="docs/screenshots/home-large.png" width="180" alt="Dynamic Type - Large Text"> | <img src="docs/screenshots/widget.png" width="180" alt="WidgetKit Medium Widget"> |
+| <img src="docs/screenshots/home-dark.png" width="180" alt="Dark Appearance"> | <img src="docs/screenshots/home-small.png" width="180" alt="Dynamic Type - Small Text"> | <img src="docs/screenshots/home-large.png" width="180" alt="Dynamic Type - Large Text"> | <img src="docs/screenshots/widget.png" width="180" alt="WidgetKit Medium Widget"> |
 
 ---
 
@@ -82,27 +84,28 @@ graph TD
 
 ### Verified Test Coverage by Layer
 
-All **120 tests** across **16 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`):
+All **135 tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`):
 
 | Layer / Feature Suite | Test Count | Key Areas Covered |
 | :--- | :---: | :--- |
-| **HomeViewModel Tests** | **21** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts & async resolution. |
+| **HomeViewModel Tests** | **24** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts, async resolution, and HomeInsights derivation. |
 | **Settings Tests** | **14** | `ToggleSevereAlertsIntent`, `SettingsViewModel` settings keys & bundle version, Spotlight toggle, `SavedLocationsManager` persistence, current location pinning, filtered reordering, duplicate detection, `FileLocationStore` migration, and `AppGroup` migration. |
 | **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, temperature formatting/conversions, forecast midnight timestamps, expired alerts, extended hourly metrics, rain window formatting, dynamic unit preferences view formatting. |
 | **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, Live Activity ContentState mapping. |
 | **IntentWeatherLoader Tests** | **9** | Intent location resolution (`nil`, `current`, custom city), network fetch with dual-key cache fallback, `WeatherUnavailableError`, dialog builder string formatting. |
+| **LocationService Tests** | **9** | Timeout within 4s, reverse-geocoding immutability, request generation counter, coordinate validation, and fallback geocoding. |
 | **WidgetSnapshot Tests** | **8** | Snapshot JSON round-trip, weather-to-snapshot mapping, fresh/stale/empty widget entries, timeline provider fresh fetch, stale fallback, and missing snapshot states. |
 | **InsightEngine Tests** | **6** | Weather patterns (rain window, best outdoor window, temperature trends, peak UV, cloud changes). |
 | **Notification Tests** | **6** | Severe weather deduplication, rain alert scheduling & rescheduling, cancellation on weather clear, toggle gating, permission request triggers, refresh-triggered rain scheduling. |
 | **WeatherRefreshCoordinator Tests** | **6** | Single-run side-effects coordinator, widget timeline reloading, Spotlight indexing bypass, error tolerance. |
 | **Cache Tests** | **5** | Cache key city isolation, `CheckWeatherIntent` cached fallback & unavailable error, `TrackRainIntent` cached fallback & unavailable error. |
-| **LocationService Tests** | **5** | Timeout within 4s, reverse-geocoding immutability, request generation counter. |
 | **LocationStatus Tests** | **5** | Banner derivation for `.denied`, `.timedOut`, `.savedCity`, `.live`, banner actions. |
 | **City Search Tests** | **5** | Typing debounce, request cancellation, duplicate regional filtering. |
 | **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast validation on dynamic sky canvases. |
 | **Sky Background Tests** | **3** | Dynamic sky scene classification, diurnal particle systems. |
+| **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute weather conditions. |
 | **Spotlight Tests** | **2** | `SpotlightService` identifier resolution, `LocationEntityQuery` entity fetching. |
-| **Total** | **120** | **100% Passing** |
+| **Total** | **135** | **100% Passing** |
 
 ---
 
