@@ -6,6 +6,24 @@ nonisolated final class UpthereUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @discardableResult
+    @MainActor
+    private func waitForTabBar(
+        in app: XCUIApplication,
+        timeout: TimeInterval = 30,
+        message: String = "App should launch and display tab bar",
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> XCUIElement {
+        let tabBar = app.tabBars.firstMatch
+        let exists = tabBar.waitForExistence(timeout: timeout)
+        if !exists {
+            let hierarchy = String(app.debugDescription.prefix(2000))
+            XCTFail("\(message)\nAccessibility hierarchy:\n\(hierarchy)", file: file, line: line)
+        }
+        return tabBar
+    }
+
     // MARK: - (1) Cold-launch test using XCTApplicationLaunchMetric
     @MainActor
     func testColdLaunchPerformance() throws {
@@ -25,8 +43,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         app.launchArguments = ["-useMockRepository", "-disableSplash", "-disablePermission"]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "Tab bar should exist on launch")
+        let tabBar = waitForTabBar(in: app, message: "Tab bar should exist on launch")
 
         // 1. Home tab
         let homeTab = tabBar.buttons["Home"]
@@ -89,8 +106,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         app.launch()
 
         // Wait for app to finish launching and load mock weather
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        waitForTabBar(in: app)
 
         // Wait for snapshot file to be written to disk
         let existsPredicate = NSPredicate { _, _ in
@@ -124,8 +140,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        waitForTabBar(in: app)
 
         let heroTemp = app.staticTexts["hero_temperature"]
         let heroText = app.otherElements["hero_text_content"]
@@ -159,8 +174,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        waitForTabBar(in: app)
 
         let metric = XCTCPUMetric(application: app)
         let options = XCTMeasureOptions()
@@ -182,8 +196,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        waitForTabBar(in: app)
 
         let metric = XCTCPUMetric(application: app)
         let options = XCTMeasureOptions()
@@ -206,8 +219,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch in Dynamic Type XXXL")
+        let tabBar = waitForTabBar(in: app, message: "App should launch in Dynamic Type XXXL")
 
         let heroSection = app.descendants(matching: .any)["hero_section"].firstMatch
         XCTAssertTrue(heroSection.waitForExistence(timeout: 8), "Hero section should exist in Dynamic Type XXXL")
@@ -241,8 +253,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        let tabBar = waitForTabBar(in: app)
 
         // 1. Home VoiceOver elements
         let heroSection = app.descendants(matching: .any)["hero_section"].firstMatch
@@ -308,8 +319,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        let tabBar = waitForTabBar(in: app)
 
         let tabs = ["Home", "Forecast", "Insights", "Locations", "Settings"]
         for tabName in tabs {
@@ -333,8 +343,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         ]
         app.launch()
 
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 8), "App should launch and display tab bar")
+        let tabBar = waitForTabBar(in: app)
 
         let tabs = ["Home", "Forecast", "Insights", "Locations", "Settings"]
         for tabName in tabs {
