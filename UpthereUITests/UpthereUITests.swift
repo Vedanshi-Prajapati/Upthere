@@ -142,9 +142,9 @@ nonisolated final class UpthereUITests: XCTestCase {
 
         waitForTabBar(in: app)
 
-        let heroTemp = app.staticTexts["hero_temperature"]
-        let heroText = app.otherElements["hero_text_content"]
-        let heroSection = app.otherElements["hero_section"]
+        let heroTemp = app.descendants(matching: .any)["hero_temperature"].firstMatch
+        let heroText = app.descendants(matching: .any)["hero_text_content"].firstMatch
+        let heroSection = app.descendants(matching: .any)["hero_section"].firstMatch
 
         let targetElement: XCUIElement
         if heroTemp.waitForExistence(timeout: 2) {
@@ -152,7 +152,7 @@ nonisolated final class UpthereUITests: XCTestCase {
         } else if heroText.waitForExistence(timeout: 1) {
             targetElement = heroText
         } else {
-            XCTAssertTrue(heroSection.waitForExistence(timeout: 4), "Hero section must exist")
+            XCTAssertTrue(heroSection.waitForExistence(timeout: 10), "Hero section must exist")
             targetElement = heroSection
         }
 

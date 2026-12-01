@@ -42,7 +42,7 @@ The project follows a clean, modular layer architecture separating Presentation,
 ```mermaid
 graph TD
     subgraph Presentation ["Presentation Layer (SwiftUI & ViewModels)"]
-        UI[SwiftUI Views: HomeView, ForecastView, InsightsView, SettingsView]
+        UI[SwiftUI Views: HomeView, ForecastView, InsightsView, LocationsView, SettingsView]
         VM[HomeViewModel, CitySearchViewModel, SettingsViewModel @Observable]
         UI -->|Binds to state| VM
     end
@@ -73,13 +73,15 @@ graph TD
     end
 
     subgraph Platform ["Platform & Extensions Layer"]
-        WID[WidgetKit Target & UpthereWidgets]
+        WID[WidgetKit, ControlWidget & Live Activities: UpthereWidgets]
         WSS[WidgetSnapshotStore]
         SI[SpotlightService & CSSearchableItem]
+        RAM[RainActivityManager]
         AI[App Intents: CheckWeatherIntent, TrackRainIntent]
         AG[AppGroup Shared Storage]
         RC -->|Writes snapshot| WSS
         RC -->|Indexes search| SI
+        RC -->|Updates Live Activity| RAM
         WID -->|Reads snapshot| WSS
         AI -->|Invokes loader| WR
         WSS -->|Shares via| AG
@@ -88,28 +90,29 @@ graph TD
 
 ### Verified Test Coverage by Layer
 
-All **138 tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`):
+All **138 unit tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 XCTest UI tests** in `UpthereUITests`:
 
 | Layer / Feature Suite | Test Count | Key Areas Covered |
 | :--- | :---: | :--- |
 | **HomeViewModel Tests** | **27** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts, async resolution, and HomeInsights derivation. |
-| **Settings Tests** | **14** | `ToggleSevereAlertsIntent`, `SettingsViewModel` settings keys & bundle version, Spotlight toggle, `SavedLocationsManager` persistence, current location pinning, filtered reordering, duplicate detection, `FileLocationStore` migration, and `AppGroup` migration. |
+| **Settings Tests** | **15** | `ToggleSevereAlertsIntent`, `SettingsViewModel` settings keys & bundle version, Spotlight toggle, `SavedLocationsManager` persistence, current location pinning, filtered reordering, duplicate detection, and `AppGroup` migration. |
+| **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, Live Activity `ContentState` mapping. |
 | **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, temperature formatting/conversions, forecast midnight timestamps, expired alerts, extended hourly metrics, rain window formatting, dynamic unit preferences view formatting. |
-| **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, Live Activity ContentState mapping. |
 | **IntentWeatherLoader Tests** | **9** | Intent location resolution (`nil`, `current`, custom city), network fetch with dual-key cache fallback, `WeatherUnavailableError`, dialog builder string formatting. |
-| **LocationService Tests** | **9** | Timeout within 4s, reverse-geocoding immutability, request generation counter, coordinate validation, and fallback geocoding. |
 | **WidgetSnapshot Tests** | **8** | Snapshot JSON round-trip, weather-to-snapshot mapping, fresh/stale/empty widget entries, timeline provider fresh fetch, stale fallback, and missing snapshot states. |
+| **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute weather conditions, `RouteProviding` integration. |
 | **InsightEngine Tests** | **6** | Weather patterns (rain window, best outdoor window, temperature trends, peak UV, cloud changes). |
 | **Notification Tests** | **6** | Severe weather deduplication, rain alert scheduling & rescheduling, cancellation on weather clear, toggle gating, permission request triggers, refresh-triggered rain scheduling. |
 | **WeatherRefreshCoordinator Tests** | **6** | Single-run side-effects coordinator, widget timeline reloading, Spotlight indexing bypass, error tolerance. |
 | **Cache Tests** | **5** | Cache key city isolation, `CheckWeatherIntent` cached fallback & unavailable error, `TrackRainIntent` cached fallback & unavailable error. |
-| **LocationStatus Tests** | **5** | Banner derivation for `.denied`, `.timedOut`, `.savedCity`, `.live`, banner actions. |
 | **City Search Tests** | **5** | Typing debounce, request cancellation, duplicate regional filtering. |
+| **LocationService Tests** | **5** | Timeout within 4s, reverse-geocoding immutability, request generation counter, coordinate validation, and fallback geocoding. |
+| **LocationStatus Tests** | **5** | Banner derivation for `.denied`, `.timedOut`, `.savedCity`, `.live`, banner actions. |
+| **Sky Background Tests** | **5** | Dynamic sky scene classification, diurnal particle systems. |
 | **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast validation on dynamic sky canvases. |
-| **Sky Background Tests** | **3** | Dynamic sky scene classification, diurnal particle systems. |
-| **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute weather conditions. |
+| **Location Store Tests** | **3** | `FileLocationStore` schema versioning, persistence round-trip, and legacy `UserDefaults` migration. |
 | **Spotlight Tests** | **2** | `SpotlightService` identifier resolution, `LocationEntityQuery` entity fetching. |
-| **Total** | **138** | **100% Passing** |
+| **Total** | **138** | **18 Suites — 100% Passing** |
 
 ---
 
@@ -119,7 +122,7 @@ All **138 tests** across **18 test suites** pass deterministically using Apple's
 - **Atmospheric Sky Engine**: Multi-layer background canvas reflecting real-time weather conditions, ambient lighting, and diurnal shifts with restrained particle motion for rain, snow, fog, and storms.
 - **Animated Vector Illustrations**: Custom SwiftUI path-based vector illustrations (`WeatherIllustrationView`) providing fluid visual feedback without static raster assets.
 - **Interactive Temperature Scrubbing**: Canvas-rendered hourly temperature curve (`TemperatureLineChart`) with monotonic cubic smoothing and touch scrubbing to inspect discrete hourly data points.
-- **Translucent Materials & Layers**: Cohesive visual hierarchy utilizing SwiftUI's `.ultraThinMaterial` on content cards, navigation elements, and tab bars alongside composited atmospheric backgrounds.
+- **Translucent Materials & Liquid Glass**: Cohesive visual hierarchy combining `.ultraThinMaterial` surfaces with native `.glass` / `.glassProminent` controls (`TrackRainButton`) alongside composited atmospheric backgrounds.
 
 ### 2. Forecast Intelligence (`InsightEngine`)
 - **Precipitation Windows**: Identifies rain onset, cessation, peak probability hour, and accumulated volume from hourly data slices.
@@ -133,9 +136,11 @@ All **138 tests** across **18 test suites** pass deterministically using Apple's
 - **Proximity Deduplication**: Enforces a 5 km minimum threshold (`CLLocation.distance`) to prevent duplicate city entries within the same metropolitan area.
 - **Observable Unit Preferences**: Reactive `@Observable` unit settings (`UnitPreferences`) for temperature (°C / °F), wind speed (km/h / mph / m/s / kn), and precipitation (mm / in) injected through the SwiftUI Environment.
 - **Graceful Fallbacks**: Deterministic fallback to coordinate presets (Ghaziabad) when location permissions are denied or unavailable.
+- **Bilingual Localization**: Full English and Hindi (`hi`) support across both the main app and widget extension via Xcode String Catalogs (`Upthere/Localizable.xcstrings` and `UpthereWidgets/Localizable.xcstrings`).
 
 ### 4. Native iOS Integrations
 - **WidgetKit**: Home Screen and Lock Screen widgets supporting `.systemSmall`, `.systemMedium`, `.systemLarge`, `.accessoryCircular`, `.accessoryRectangular`, and `.accessoryInline` families.
+- **Live Activities & Dynamic Island**: Lock Screen and Dynamic Island rain tracking (`RainStartActivityWidget` & `RainActivityManager`), toggled in-app via `TrackRainButton` or via Siri (`TrackRainIntent`).
 - **Control Center**: Quick weather launcher control and severe weather alert toggle control (`ControlWidget`).
 - **App Shortcuts & Siri**: Siri shortcuts (`UpthereShortcuts`) for checking current weather (`CheckWeatherIntent`), opening locations (`OpenLocationIntent`), toggling severe alerts (`ToggleSevereAlertsIntent`), and tracking rain (`TrackRainIntent`).
 - **CoreSpotlight Indexing**: Automatic indexing of current weather conditions and saved cities into iOS system search via `CSSearchableItem`, with user preference toggle and index management in Settings.
@@ -199,7 +204,7 @@ Data access is isolated behind the `WeatherRepository` protocol:
 
 ### Live Data vs. Mock Development
 - **Live WeatherKit Data**: Apple WeatherKit requires an active Apple Developer Program account, an explicit App ID with the WeatherKit capability enabled, and proper code signing. The entitlement is defined in `Upthere/Upthere.entitlements`.
-- **Offline / Simulator Testing**: To run the project without an active Apple Developer team or certificate, inject `MockWeatherRepository` into `AppContainer` (`Upthere/App/AppContainer.swift`), which provides full synthetic hourly and 10-day forecasts without external network calls.
+- **Offline / Simulator Testing**: Pass the `-useMockRepository` launch argument (configured in `AppContainer` at `Upthere/App/AppContainer.swift`) to run with `MockWeatherRepository` without external network calls or Apple Developer signing. Additional `DEBUG` launch flags include `-disableSplash`, `-disablePermission`, `-initialTab <home|forecast|insights|locations|settings>`, and `-skyScene <scene>`.
 
 ### Building & Testing via Terminal
 
@@ -213,13 +218,20 @@ xcodebuild build \
 ```
 
 #### Running Tests
-Executing tests requires a concrete simulator device. Run the test suite on any booted simulator:
+Executing tests requires a concrete simulator device. Run the unit or UI test suite on any booted simulator:
 
 ```bash
+# Unit tests (138 tests across 18 suites)
 xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \
   -only-testing:UpthereTests
+
+# UI tests (10 UI, accessibility, and performance tests)
+xcodebuild test \
+  -scheme Upthere \
+  -destination "platform=iOS Simulator,id=booted" \
+  -only-testing:UpthereUITests
 ```
 
 Or target the first available iPhone simulator dynamically without hardcoding a device name:
