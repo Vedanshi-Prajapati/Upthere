@@ -2,56 +2,102 @@
   <img src="docs/logo.png" width="100" height="100" alt="UpThere Logo" style="border-radius: 22px;">
 </p>
 
-# UpThere
-
-[![CI](https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml/badge.svg)](https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml)
-[![Swift](https://img.shields.io/badge/Swift-6.0-orange?logo=swift&logoColor=white)](https://swift.org)
-[![Platform](https://img.shields.io/badge/iOS-26.0%2B-blue?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
-[![UI Framework](https://img.shields.io/badge/SwiftUI-purple?logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
-
-An iOS weather application built with SwiftUI, Apple WeatherKit, and deterministic forecast intelligence algorithms.
+<h1 align="center">UpThere</h1>
 
 <p align="center">
-  <img src="docs/screenshots/home-dark.png" alt="UpThere Home Screen" width="360">
+  An iOS weather application built with SwiftUI, Apple WeatherKit, and deterministic forecast intelligence.
 </p>
 
-### Interface & Adaptability
-
-UpThere enforces a unified dark atmospheric appearance (`.preferredColorScheme(.dark)`) optimized for dynamic sky rendering and high-contrast meteorological legibility.
-
-| Dark Appearance | Dynamic Type (Small) | Dynamic Type (Large) | WidgetKit |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/home-dark.png" width="180" alt="Dark Appearance"> | <img src="docs/screenshots/home-small.png" width="180" alt="Dynamic Type - Small Text"> | <img src="docs/screenshots/home-large.png" width="180" alt="Dynamic Type - Large Text"> | <img src="docs/screenshots/widget.png" width="180" alt="WidgetKit Medium Widget"> |
+<p align="center">
+  <a href="https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml"><img src="https://github.com/Vedanshi-Prajapati/Upthere/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://swift.org"><img src="https://img.shields.io/badge/Swift-6.0-orange?logo=swift&logoColor=white" alt="Swift 6.0"></a>
+  <a href="https://developer.apple.com/ios/"><img src="https://img.shields.io/badge/iOS-26.0%2B-blue?logo=apple&logoColor=white" alt="iOS 26.0+"></a>
+  <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://img.shields.io/badge/SwiftUI-Liquid%20Glass-purple?logo=swift&logoColor=white" alt="SwiftUI"></a>
+  <img src="https://img.shields.io/badge/Localization-EN%20%7C%20HI-teal" alt="English and Hindi">
+  <img src="https://img.shields.io/badge/Tests-138%20Unit%20%C2%B7%2010%20UI-brightgreen" alt="Tests">
+</p>
 
 ---
 
 ## Overview
 
-Most weather applications present raw meteorological metrics—barometric pressures, percentages, and millibar measurements—leaving the user to interpret what those numbers mean for their daily schedule. UpThere bridges this gap by transforming hourly forecast telemetry into clear, actionable context: identifying exact precipitation windows, assessing outdoor activity suitability, tracking temperature swings, and flagging peak UV periods. Designed natively for iOS 26, the app pairs this analytical engine with dynamic atmospheric sky rendering, custom vector illustrations, and platform integrations across widgets, Control Center, Siri Shortcuts, and Spotlight.
+Most weather apps show raw numbers—pressures, percentages, and hourly tables—and leave you to figure out what they mean for your day. **UpThere** turns hourly telemetry into plain-language, deterministic insights: pinpointing when rain starts and stops, scoring the best window to go outside, flagging UV peaks, and tracking temperature swings.
+
+Built natively for **iOS 26+** with **Swift 6** strict concurrency (`SWIFT_STRICT_CONCURRENCY = complete`), UpThere pairs on-device forecast algorithms with a dynamic atmospheric sky canvas, custom SwiftUI vector weather illustrations, bilingual localization (English & Hindi), and deep system integration across Widgets, Live Activities, Control Center, Siri Shortcuts, and Spotlight.
 
 > [!NOTE]
-> **iOS 26+ Deployment Target as a Deliberate Choice**
-> UpThere exclusively targets iOS 26.0+ as a deliberate design and architectural decision. By eschewing backward-compatibility branching and runtime OS version checks (`if #available(...)`), the codebase fully leverages modern Swift 6 concurrency (`SWIFT_STRICT_CONCURRENCY = complete`), native `@Observable` state observation, modern SwiftUI materials, standard MapKit address search representations, WidgetKit interactive timeline extensions, and App Intents without legacy compatibility shims.
+> **Why iOS 26.0+ Only?**
+> Targeting iOS 26.0+ exclusively removes runtime availability branching (`if #available(...)`) so the codebase can rely cleanly on Swift 6 concurrency, `@Observable` state models, `.glass` / `.glassProminent` Liquid Glass controls, modern MapKit address representations, Control Center widgets, Live Activities, and App Intents.
+
+---
+
+## Screenshots
+
+UpThere uses a unified dark atmospheric appearance (`.preferredColorScheme(.dark)`) tuned for sky rendering and WCAG AA contrast across every screen and Dynamic Type scale.
+
+### Core Screens
+
+| Home | Forecast | Insights | Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home-dark.png" width="180" alt="Home Screen"> | <img src="docs/screenshots/forecast.png" width="180" alt="Forecast Screen"> | <img src="docs/screenshots/insights.png" width="180" alt="Insights Screen"> | <img src="docs/screenshots/settings.png" width="180" alt="Settings Screen"> |
+
+### Adaptability & WidgetKit
+
+| Dynamic Type (Extra Small) | Dynamic Type (Accessibility XL) | WidgetKit (Medium) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home-small.png" width="180" alt="Dynamic Type Extra Small"> | <img src="docs/screenshots/home-large.png" width="180" alt="Dynamic Type Accessibility XL"> | <img src="docs/screenshots/widget.png" width="280" alt="WidgetKit Medium Widget"> |
+
+---
+
+## Key Features
+
+### Weather Experience & Accessibility
+- **Atmospheric Sky Engine**: Multi-layer `SkyBackgroundView` canvas with diurnal lighting and particle motion for clear skies, clouds, fog, haze, rain, thunderstorms, and snow (`SkyScene`, `SkyParticleGenerator`).
+- **Vector Weather Illustrations**: Pure SwiftUI path-based illustrations (`WeatherIllustrationView`) for crisp scaling at any size without raster assets.
+- **Interactive Temperature Curve**: Monotonic cubic-smoothed `TemperatureLineChart` with touch scrubbing to inspect exact hourly temperatures.
+- **Translucent Materials & Liquid Glass**: Combines `.ultraThinMaterial` cards (`AppTheme`) with native `.glass` / `.glassProminent` controls (`TrackRainButton`), respecting Reduce Motion and Reduce Transparency.
+
+### Deterministic Forecast Intelligence (`InsightEngine`)
+All insights are computed deterministically on-device from `[HourlyWeather]` slices—no cloud inference or ML black boxes:
+- `rainWindow`: Computes rain onset, cessation, peak probability hour, and accumulated precipitation.
+- `bestOutdoorWindow`: Scores sliding 3-hour windows by penalizing rain probability (up to -80 pts), temperature deviation from 18–25°C, wind above 20 km/h, and UV above 7.
+- `temperatureTrend`: Tracks diurnal highs, lows, and peak inflection windows.
+- `strongestWind`, `peakUV`, and `cloudChange`: Surfaces gust peaks, UV boundaries, and clearing or incoming fronts.
+- **Extended Outlooks**: 24-hour continuous hourly forecast and 10-day daily outlook with range bars and precipitation charts.
+
+### Locations, Preferences & Localization
+- **City Search & Management**: Debounced `MKLocalSearch` powered city lookup (`CitySearchService`), saved list reordering, swipe deletion, and pinned live location.
+- **Proximity Deduplication**: 5 km distance threshold (`CLLocation.distance`) prevents duplicate entries for the same metro area.
+- **Reactive Units**: `@Observable` `UnitPreferences` for temperature (`°C` / `°F`), wind speed (`km/h` / `mph` / `m/s` / `kn`), and precipitation (`mm` / `in`) injected via the SwiftUI Environment.
+- **Bilingual Localization**: Complete **English** and **Hindi (`hi`)** translations across both the app (`Upthere/Localizable.xcstrings`) and widget extension (`UpthereWidgets/Localizable.xcstrings`).
+- **Graceful Fallbacks**: Falls back deterministically to Ghaziabad when location permission is denied or times out, with non-blocking status banners.
+
+### Native iOS Integrations
+- **WidgetKit**: Home Screen and Lock Screen widgets across `.systemSmall`, `.systemMedium`, `.systemLarge`, `.accessoryCircular`, `.accessoryRectangular`, and `.accessoryInline`.
+- **Live Activities & Dynamic Island**: Rain onset countdown and intensity tracking (`RainStartActivityWidget`, `RainActivityManager`), toggled via `TrackRainButton` or Siri.
+- **Control Center**: Quick weather launcher and severe weather alert toggle (`ControlWidget`).
+- **App Shortcuts & Siri**: `CheckWeatherIntent`, `OpenLocationIntent`, `ToggleSevereAlertsIntent`, and `TrackRainIntent` (`UpthereShortcuts`).
+- **CoreSpotlight**: Indexes current weather and saved cities into iOS Search via `CSSearchableItem`, toggleable in Settings.
 
 ---
 
 ## Architecture
 
-The project follows a clean, modular layer architecture separating Presentation, Domain business logic, Data repositories, and Platform integration.
+UpThere separates **Presentation**, **Domain**, **Data**, and **Platform & Extensions** layers with protocol-driven boundaries and `@MainActor` isolation on UI state.
 
 ```mermaid
 graph TD
     subgraph Presentation ["Presentation Layer (SwiftUI & ViewModels)"]
-        UI[SwiftUI Views: HomeView, ForecastView, InsightsView, LocationsView, SettingsView]
-        VM[HomeViewModel, CitySearchViewModel, SettingsViewModel @Observable]
+        UI[Views: HomeView, ForecastView, InsightsView, LocationsView, SettingsView]
+        VM[ViewModels: HomeViewModel, CitySearchViewModel, SettingsViewModel @Observable]
         UI -->|Binds to state| VM
     end
 
-    subgraph Domain ["Domain Layer (Business Logic & Entities)"]
+    subgraph Domain ["Domain Layer (Business Logic & Models)"]
         UC[GetWeatherUseCase]
         RC[WeatherRefreshCoordinator @MainActor]
         IE[InsightEngine & RainActivityStateCalculator]
-        DM[Domain Models: Weather, HourlyWeather, LocationStatus]
+        DM[Models: Weather, HourlyWeather, LocationStatus, SavedLocation]
         VM -->|Executes| UC
         VM -->|Delegates refresh side effects| RC
         VM -->|Evaluates forecast metrics| IE
@@ -61,7 +107,7 @@ graph TD
         RP[WeatherRepository Protocol]
         WR[WeatherKitWeatherRepository]
         MR[MockWeatherRepository]
-        LS[LocationService & LocationStore]
+        LS[LocationService & FileLocationStore]
         LM[SavedLocationsManager]
         CM[WeatherCacheManager]
         UC -->|Queries interface| RP
@@ -77,7 +123,7 @@ graph TD
         WSS[WidgetSnapshotStore]
         SI[SpotlightService & CSSearchableItem]
         RAM[RainActivityManager]
-        AI[App Intents: CheckWeatherIntent, TrackRainIntent]
+        AI[App Intents: CheckWeather, OpenLocation, ToggleSevereAlerts, TrackRain]
         AG[AppGroup Shared Storage]
         RC -->|Writes snapshot| WSS
         RC -->|Indexes search| SI
@@ -88,172 +134,135 @@ graph TD
     end
 ```
 
-### Verified Test Coverage by Layer
+### Project Structure
 
-All **138 unit tests** across **18 test suites** pass deterministically using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 XCTest UI tests** in `UpthereUITests`:
+```text
+Upthere/
+├── Upthere/
+│   ├── App/                 # AppContainer, AppTheme, UnitPreferences, WeatherFormatter
+│   ├── Domain/              # InsightEngine, CommutePlanner, UseCases, RefreshCoordinator, Models
+│   ├── Data/                # WeatherKit & Mock repositories, LocationService, LocationStore, Cache, Notifications
+│   ├── Features/            # Home, Forecast, Insights, Locations, Settings, Shared UI & Sky Canvas
+│   └── Platform/            # App Intents, Shortcuts, SpotlightService, Signposts
+├── Shared/                  # AppGroup, WeatherDomainMapping, WidgetSnapshotStore, Live Activity attributes
+├── UpthereWidgets/          # Home/Lock widgets, Control Center controls, Rain Live Activity UI
+├── UpthereTests/            # 18 Swift Testing suites (138 unit tests) + Support test doubles
+├── UpthereUITests/          # 10 XCTest UI, accessibility, Dynamic Type, and performance tests
+├── scripts/                 # Contrast auditing and simulator screenshot helpers
+└── .github/                 # CI workflow (ci.yml) and simulator selector script
+```
 
-| Layer / Feature Suite | Test Count | Key Areas Covered |
+### Technical Highlights
+- **Repository Abstraction**: Production code talks to `WeatherRepository`; `MockWeatherRepository` enables deterministic offline development and testing without WeatherKit signing.
+- **State & Concurrency**: `@Observable` ViewModels on `@MainActor`, `AsyncStream<CLLocation>` bridging CoreLocation delegates, and structured `Task` cancellation for rapid refreshes and city switches.
+- **Cache & Persistence**: `WeatherCacheManager` keeps JSON snapshots fresh for 30 minutes and readable as stale offline fallbacks for up to 24 hours; `FileLocationStore` stores saved locations in `Application Support/Upthere/` with schema versioning and `UserDefaults` migration.
+
+---
+
+## Testing & CI
+
+### Verified Test Coverage
+
+All **138 unit tests across 18 suites** pass using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 UI/performance/accessibility tests** in `UpthereUITests`.
+
+| Suite | Tests | Key Areas Covered |
 | :--- | :---: | :--- |
-| **HomeViewModel Tests** | **27** | Launch states, permission revoking, offline fallbacks, city selection, stale response dropping, rapid debouncing, refresh failure retention, geocoding timeouts, async resolution, and HomeInsights derivation. |
-| **Settings Tests** | **15** | `ToggleSevereAlertsIntent`, `SettingsViewModel` settings keys & bundle version, Spotlight toggle, `SavedLocationsManager` persistence, current location pinning, filtered reordering, duplicate detection, and `AppGroup` migration. |
-| **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, Live Activity `ContentState` mapping. |
-| **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, temperature formatting/conversions, forecast midnight timestamps, expired alerts, extended hourly metrics, rain window formatting, dynamic unit preferences view formatting. |
-| **IntentWeatherLoader Tests** | **9** | Intent location resolution (`nil`, `current`, custom city), network fetch with dual-key cache fallback, `WeatherUnavailableError`, dialog builder string formatting. |
-| **WidgetSnapshot Tests** | **8** | Snapshot JSON round-trip, weather-to-snapshot mapping, fresh/stale/empty widget entries, timeline provider fresh fetch, stale fallback, and missing snapshot states. |
-| **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute weather conditions, `RouteProviding` integration. |
-| **InsightEngine Tests** | **6** | Weather patterns (rain window, best outdoor window, temperature trends, peak UV, cloud changes). |
-| **Notification Tests** | **6** | Severe weather deduplication, rain alert scheduling & rescheduling, cancellation on weather clear, toggle gating, permission request triggers, refresh-triggered rain scheduling. |
-| **WeatherRefreshCoordinator Tests** | **6** | Single-run side-effects coordinator, widget timeline reloading, Spotlight indexing bypass, error tolerance. |
-| **Cache Tests** | **5** | Cache key city isolation, `CheckWeatherIntent` cached fallback & unavailable error, `TrackRainIntent` cached fallback & unavailable error. |
-| **City Search Tests** | **5** | Typing debounce, request cancellation, duplicate regional filtering. |
-| **LocationService Tests** | **5** | Timeout within 4s, reverse-geocoding immutability, request generation counter, coordinate validation, and fallback geocoding. |
-| **LocationStatus Tests** | **5** | Banner derivation for `.denied`, `.timedOut`, `.savedCity`, `.live`, banner actions. |
-| **Sky Background Tests** | **5** | Dynamic sky scene classification, diurnal particle systems. |
-| **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast validation on dynamic sky canvases. |
+| **HomeViewModel Tests** | **27** | Launch states, permission revocation, offline fallbacks, city selection, stale response dropping, debouncing, refresh retention, geocoding timeouts, and `HomeInsights` staleness. |
+| **Settings Tests** | **15** | `ToggleSevereAlertsIntent`, `SettingsViewModel` preferences & bundle version, Spotlight toggle, `SavedLocationsManager` pinning/reordering/dedup, and `AppGroup` migration. |
+| **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, and Live Activity `ContentState` mapping. |
+| **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, unit conversions, midnight timestamps, expired alerts, and `WeatherFormatter`. |
+| **IntentWeatherLoader Tests** | **9** | Intent location resolution (`nil`, `current`, custom city), dual-key cache fallback, `WeatherUnavailableError`, and dialog snippets. |
+| **WidgetSnapshot Tests** | **8** | Snapshot JSON round-trip, fresh/stale/empty widget timeline entries, and missing snapshot handling. |
+| **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute conditions, and `RouteProviding` integration. |
+| **InsightEngine Tests** | **6** | Rain windows, outdoor comfort scoring, temperature trends, peak UV, and cloud change detection. |
+| **Notification Tests** | **6** | Severe alert deduplication, rain alert scheduling/cancellation, toggle gating, and refresh triggers. |
+| **WeatherRefreshCoordinator Tests** | **6** | Single-run side effects, widget timeline reloads, Spotlight indexing bypass, and error tolerance. |
+| **Cache Tests** | **5** | City-isolated cache keys and cached fallbacks for `CheckWeatherIntent` and `TrackRainIntent`. |
+| **City Search Tests** | **5** | Input debouncing, in-flight cancellation, and regional duplicate filtering. |
+| **LocationService Tests** | **5** | 4-second timeout enforcement, reverse-geocoding immutability, request generation counters, and coordinate validation. |
+| **LocationStatus Tests** | **5** | Banner copy and actions for `.denied`, `.timedOut`, `.savedCity`, and `.live`. |
+| **Sky Background Tests** | **5** | Dynamic sky scene classification and diurnal particle generation. |
+| **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast checks across dynamic sky canvases. |
 | **Location Store Tests** | **3** | `FileLocationStore` schema versioning, persistence round-trip, and legacy `UserDefaults` migration. |
-| **Spotlight Tests** | **2** | `SpotlightService` identifier resolution, `LocationEntityQuery` entity fetching. |
-| **Total** | **138** | **18 Suites — 100% Passing** |
+| **Spotlight Tests** | **2** | `SpotlightService` identifier resolution and `LocationEntityQuery` fetching. |
+| **Total Unit Tests** | **138** | **18 Suites — 100% Passing** |
+
+**UI Tests (`UpthereUITests` — 10 tests):** Cold launch performance (`XCTApplicationLaunchMetric`), 5-tab navigation, widget snapshot disk output, hero frame layout, idle Clear & Rain CPU benchmarks (`XCTCPUMetric`), Dynamic Type XXXL rendering, VoiceOver label coverage, and sky background presence across all tabs.
+
+### Continuous Integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on `xcode-27` runners:
+- **On PRs to `main`**: SwiftLint, Unit tests (`SWIFT_TREAT_WARNINGS_AS_ERRORS=YES`), Release builds (app + widgets), and a cold-launch UI Smoke Test.
+- **On Push to `main`**: All PR checks plus the full 10-test `UpthereUITests` suite and Release archive verification (`xcodebuild archive`).
+- **Nightly (`schedule`)**: Full `UpthereUITests` suite on a separate concurrency group so scheduled runs never cancel push builds.
 
 ---
 
-## Key Features
-
-### 1. Weather Experience
-- **Atmospheric Sky Engine**: Multi-layer background canvas reflecting real-time weather conditions, ambient lighting, and diurnal shifts with restrained particle motion for rain, snow, fog, and storms.
-- **Animated Vector Illustrations**: Custom SwiftUI path-based vector illustrations (`WeatherIllustrationView`) providing fluid visual feedback without static raster assets.
-- **Interactive Temperature Scrubbing**: Canvas-rendered hourly temperature curve (`TemperatureLineChart`) with monotonic cubic smoothing and touch scrubbing to inspect discrete hourly data points.
-- **Translucent Materials & Liquid Glass**: Cohesive visual hierarchy combining `.ultraThinMaterial` surfaces with native `.glass` / `.glassProminent` controls (`TrackRainButton`) alongside composited atmospheric backgrounds.
-
-### 2. Forecast Intelligence (`InsightEngine`)
-- **Precipitation Windows**: Identifies rain onset, cessation, peak probability hour, and accumulated volume from hourly data slices.
-- **Outdoor Suitability Scoring**: Multi-factor heuristic evaluating temperature comfort bands (18–25°C), precipitation penalties, wind velocity, and UV exposure to score the best time for outdoor activities.
-- **Diurnal Temperature Trends**: Identifies daily highs, lows, and rapid swings between sequential hours.
-- **Extended Forecasts**: 24-hour continuous timeline and 10-day outlook with high/low range bars and precipitation probabilities.
-
-### 3. Location and Personalization
-- **City Search**: Fast, debounced city search powered by Apple MapKit (`MKLocalSearch`) utilizing iOS 26 location and address representations.
-- **Multi-City Management**: Saved locations list with reordering, swipe deletion, and automatic pinning of the device's current location.
-- **Proximity Deduplication**: Enforces a 5 km minimum threshold (`CLLocation.distance`) to prevent duplicate city entries within the same metropolitan area.
-- **Observable Unit Preferences**: Reactive `@Observable` unit settings (`UnitPreferences`) for temperature (°C / °F), wind speed (km/h / mph / m/s / kn), and precipitation (mm / in) injected through the SwiftUI Environment.
-- **Graceful Fallbacks**: Deterministic fallback to coordinate presets (Ghaziabad) when location permissions are denied or unavailable.
-- **Bilingual Localization**: Full English and Hindi (`hi`) support across both the main app and widget extension via Xcode String Catalogs (`Upthere/Localizable.xcstrings` and `UpthereWidgets/Localizable.xcstrings`).
-
-### 4. Native iOS Integrations
-- **WidgetKit**: Home Screen and Lock Screen widgets supporting `.systemSmall`, `.systemMedium`, `.systemLarge`, `.accessoryCircular`, `.accessoryRectangular`, and `.accessoryInline` families.
-- **Live Activities & Dynamic Island**: Lock Screen and Dynamic Island rain tracking (`RainStartActivityWidget` & `RainActivityManager`), toggled in-app via `TrackRainButton` or via Siri (`TrackRainIntent`).
-- **Control Center**: Quick weather launcher control and severe weather alert toggle control (`ControlWidget`).
-- **App Shortcuts & Siri**: Siri shortcuts (`UpthereShortcuts`) for checking current weather (`CheckWeatherIntent`), opening locations (`OpenLocationIntent`), toggling severe alerts (`ToggleSevereAlertsIntent`), and tracking rain (`TrackRainIntent`).
-- **CoreSpotlight Indexing**: Automatic indexing of current weather conditions and saved cities into iOS system search via `CSSearchableItem`, with user preference toggle and index management in Settings.
-
----
-
-## Technical Highlights
-
-### Deterministic Insight Engine (`InsightEngine`)
-Rather than relying on server-side processing or machine learning models, forecast insights are computed entirely on-device using pure Swift algorithms. The `InsightEngine` inspects `[HourlyWeather]` slices across six deterministic functions:
-- `rainWindow`: Scans hourly probabilities to compute start, peak, and end timestamps along with total precipitation volume.
-- `bestOutdoorWindow`: Implements a scoring function penalizing rain probability (up to -80 pts), deviation from optimal comfort temperatures (18–25°C), high winds (>20 km/h), and extreme UV (>7) across sliding 3-hour windows.
-- `temperatureTrend`: Calculates daily swings and inflection point timestamps.
-- `strongestWind`: Evaluates sustained speeds against peak gust windows.
-- `peakUV`: Pinpoints midday solar intensity boundaries.
-- `cloudChange`: Measures delta rates across cloud coverage arrays to detect incoming fronts or clearing skies.
-
-### Repository Abstraction & Testing Architecture
-Data access is isolated behind the `WeatherRepository` protocol:
-- **`WeatherKitWeatherRepository`**: Wraps Apple's `WeatherService`, handles geocoding coordinate resolution, maps system errors into strongly-typed `WeatherServiceError` cases, and caches responses.
-- **`MockWeatherRepository`**: Provides fully deterministic mock fixtures and simulated network latency for testing and simulator development without active Apple Developer certificates.
-
-### State Management & Concurrency
-- **Observation Framework**: ViewModels utilize Swift's `@Observable` macro for property-level view invalidation and reduced view re-renders compared to `ObservableObject`.
-- **Actor Isolation**: All UI-facing view models and container factories are isolated to `@MainActor`.
-- **AsyncStream Location Updates**: `LocationService` bridges CoreLocation delegate callbacks into an asynchronous sequence (`AsyncStream<CLLocation>`), allowing view models to reactively consume location changes without tight delegate coupling.
-- **Request Cancellation**: In-flight fetch tasks are managed via structured `Task` references, automatically cancelling superseded requests on city change or rapid refresh.
-
-### Cache Strategy & Storage
-- **`WeatherCacheManager`**: Stores timestamped JSON payloads in `UserDefaults` using sanitized city and coordinate keys. Cache records maintain freshness for 30 minutes and allow stale reads up to 24 hours to support offline launches.
-- **`FileLocationStore`**: Stores saved location metadata as JSON directly in `Application Support/Upthere/`, ensuring persistence independent of cache flushes, with an automated migration routine for legacy `UserDefaults` stores.
-
----
-
-## Quick Start
+## Getting Started
 
 ### Prerequisites
-- macOS 15.0+
-- Xcode 26.0+
-- iOS 26.0+ Simulator or physical device
+- **macOS**: macOS 15.0+ (verified on macOS 27.0)
+- **Xcode**: Xcode 27.0+ (project format `objectVersion = 110`, `CreatedOnToolsVersion = 27.0`)
+- **Simulator / Device**: iOS 26.0+ Simulator or physical device
 
-### Building the Project
-
-1. **Clone the repository:**
+### Opening in Xcode
+1. Clone and open the project:
    ```bash
    git clone https://github.com/Vedanshi-Prajapati/Upthere.git
    cd Upthere
-   ```
-
-2. **Open the project in Xcode:**
-   ```bash
    open Upthere.xcodeproj
    ```
+2. Select the `Upthere` scheme and an iOS 26.0+ / 27.0+ Simulator.
+3. Press `Cmd + R` to build and run.
 
-3. **Select Scheme and Destination:**
-   - Select the `Upthere` scheme.
-   - Choose an iOS 26.0+ Simulator (such as `iPhone 16`).
-
-4. **Run:**
-   - Press `Cmd + R` to build and launch.
-
-### Live Data vs. Mock Development
-- **Live WeatherKit Data**: Apple WeatherKit requires an active Apple Developer Program account, an explicit App ID with the WeatherKit capability enabled, and proper code signing. The entitlement is defined in `Upthere/Upthere.entitlements`.
-- **Offline / Simulator Testing**: Pass the `-useMockRepository` launch argument (configured in `AppContainer` at `Upthere/App/AppContainer.swift`) to run with `MockWeatherRepository` without external network calls or Apple Developer signing. Additional `DEBUG` launch flags include `-disableSplash`, `-disablePermission`, `-initialTab <home|forecast|insights|locations|settings>`, and `-skyScene <scene>`.
+### Live WeatherKit vs. Offline Mock Mode
+- **Live WeatherKit Data**: Requires an active Apple Developer account and bundle provisioning with the `com.apple.developer.weatherkit` entitlement (`Upthere/Upthere.entitlements`).
+- **Offline / Simulator Mode**: No code changes or developer signing needed—pass `-useMockRepository` (handled in `Upthere/App/AppContainer.swift`) to use `MockWeatherRepository`. Supported `DEBUG` launch flags:
+  - `-useMockRepository` — load deterministic synthetic weather
+  - `-disableSplash` — skip the splash screen transition
+  - `-disablePermission` — suppress the initial location permission sheet
+  - `-initialTab <home|forecast|insights|locations|settings>` — launch directly on a tab
+  - `-skyScene <clearDay|clearNight|partlyCloudyDay|partlyCloudyNight|cloudy|fog|haze|rain|thunderstorm|snow>` — override the background sky scene
 
 ### Building & Testing via Terminal
 
-#### Building
-To build from the terminal without binding to a specific simulator installed on your machine:
-
 ```bash
+# Build for generic iOS Simulator
 xcodebuild build \
   -scheme Upthere \
   -destination 'generic/platform=iOS Simulator'
-```
 
-#### Running Tests
-Executing tests requires a concrete simulator device. Run the unit or UI test suite on any booted simulator:
-
-```bash
-# Unit tests (138 tests across 18 suites)
+# Run all 138 unit tests on the booted simulator
 xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \
   -only-testing:UpthereTests
 
-# UI tests (10 UI, accessibility, and performance tests)
+# Run all 10 UI tests on the booted simulator
 xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \
   -only-testing:UpthereUITests
 ```
 
-Or target the first available iPhone simulator dynamically without hardcoding a device name:
+To target an available iPhone simulator automatically without booting one first:
 
 ```bash
-DEVICE_ID=$(xcrun simctl list devices available | grep -m 1 "iPhone" | grep -E -o '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+DEVICE_ID=$(python3 .github/scripts/select_simulator.py)
 xcodebuild test \
   -scheme Upthere \
   -destination "id=$DEVICE_ID" \
   -only-testing:UpthereTests
 ```
 
-> **Note:** To list all installed simulator runtimes and devices on your machine, run `xcrun simctl list devices available`.
-
 ---
 
 ## Limitations
 
-- **Notification Scheduling**: Weather notifications (rain onset alerts and severe weather alerts) are scheduled and rescheduled only during active app refresh cycles (e.g. user pull-to-refresh or foreground launch). The app does not currently implement background app refresh (`BGAppRefreshTask`) to periodically query WeatherKit while suspended.
-- **WeatherKit Entitlement Requirement**: Fetching real-time meteorological data requires a paid Apple Developer account and signed bundle provisioning with the `com.apple.developer.weatherkit` entitlement.
-- **Forecast Horizon**: The application displays up to 24 hourly intervals and a 10-day daily forecast based on the maximum forecast windows provided by Apple's WeatherService.
-- **Geocoding Availability**: City name resolution, MapKit city searches, and reverse geocoding rely on Apple network services (`MKLocalSearch` and `CLGeocoder`).
+- **Notification Scheduling**: Rain onset and severe weather notifications are scheduled during active app refresh cycles (foreground launch or pull-to-refresh); `BGAppRefreshTask` background polling is not currently implemented.
+- **WeatherKit Entitlement**: Real-time meteorological fetching requires an Apple Developer account provisioned with `com.apple.developer.weatherkit`.
+- **Forecast Horizon**: Displays up to 24 hourly intervals and a 10-day daily outlook based on Apple `WeatherService` limits.
+- **Geocoding Availability**: City search and reverse geocoding rely on Apple network services (`MKLocalSearch` and `CLGeocoder`).
 
 ---
 
