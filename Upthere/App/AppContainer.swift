@@ -14,6 +14,7 @@ final class AppContainer {
 
     let settingsViewModel: SettingsViewModel
     let homeViewModel: HomeViewModel
+    let backgroundRefreshManager: BackgroundWeatherRefreshManager
 
     init(
         unitPreferences: UnitPreferences? = nil,
@@ -108,6 +109,12 @@ final class AppContainer {
                 }
                 #endif
             }
+        )
+
+        self.backgroundRefreshManager = BackgroundWeatherRefreshManager(
+            getWeatherUseCase: useCase,
+            refreshCoordinator: coordinator,
+            locationsManager: locManager
         )
     }
 

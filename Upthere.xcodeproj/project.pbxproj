@@ -462,6 +462,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Shared/Upthere-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = UpThere;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Get hyperlocal conditions and predictive InsightEngine timing for your current location.";
@@ -501,6 +502,7 @@
 				DEVELOPMENT_TEAM = KS9FU7AL7J;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Shared/Upthere-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = UpThere;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Get hyperlocal conditions and predictive InsightEngine timing for your current location.";

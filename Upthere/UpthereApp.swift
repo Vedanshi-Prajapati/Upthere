@@ -4,6 +4,7 @@ import CoreSpotlight
 @main
 struct UpthereApp: App {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var container = AppContainer()
     @State private var showSplash = true
 
@@ -81,6 +82,7 @@ struct UpthereApp: App {
                 .preferredColorScheme(.dark)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: showSplash)
                 .task {
+                    container.backgroundRefreshManager.register()
                     guard showSplash && !disableSplash else { return }
                     if reduceMotion {
                         showSplash = false
@@ -108,6 +110,11 @@ struct UpthereApp: App {
                     } else {
                         let newLoc = SavedLocation(cityName: cityName, regionName: "", condition: "--")
                         container.homeViewModel.selectLocation(newLoc)
+                    }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .background {
+                        container.backgroundRefreshManager.scheduleNextRefresh()
                     }
                 }
             }
