@@ -4,27 +4,18 @@
     "": {
       "shouldTranslate": false
     },
-    "(%@)": {
+    "%@": {
       "shouldTranslate": false
     },
-    "[ALERT]": {
+    "%@ Weather Alert": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "[चेतावनी]"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "[ALERT]"
+            "value": "%@ मौसम चेतावनी"
           }
         }
       }
-    },
-    "%@": {
-      "shouldTranslate": false
     },
     "%@ chance": {
       "localizations": {
@@ -42,6 +33,38 @@
         }
       }
     },
+    "%@ change from %@ to %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ change from %@ to %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 से %3 तक %1 बदलाव"
+          }
+        }
+      }
+    },
+    "%@ conditions throughout the day.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ conditions throughout the day."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दिन भर %@ की स्थिति रहेगी।"
+          }
+        }
+      }
+    },
     "%@ forecast": {
       "localizations": {
         "hi": {
@@ -52,15 +75,16 @@
         }
       }
     },
-    "%@ Weather Alert": {
+    "%@%@": {
       "localizations": {
-        "hi": {
+        "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%@ मौसम चेतावनी"
+            "state": "new",
+            "value": "%1$@%2$@"
           }
         }
-      }
+      },
+      "shouldTranslate": false
     },
     "%@, %@": {
       "localizations": {
@@ -100,17 +124,6 @@
         }
       }
     },
-    "%@%@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@%2$@"
-          }
-        }
-      },
-      "shouldTranslate": false
-    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -124,21 +137,53 @@
         }
       }
     },
-    "•": {
-      "shouldTranslate": false
-    },
-    "Add city": {
+    "%lld min · %@ · %lld%% max rain": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add city"
+            "value": "%1$lld min · %2$@ · %3$lld%% max rain"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "शहर जोड़ें"
+            "value": "%1$lld मि · %2$@ · अधिकतम %3$lld%% बारिश"
+          }
+        }
+      }
+    },
+    "%lld%% chance of rain.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% chance of rain."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%% बारिश की संभावना।"
+          }
+        }
+      }
+    },
+    "(%@)": {
+      "shouldTranslate": false
+    },
+    "About": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "के बारे में"
           }
         }
       }
@@ -149,6 +194,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add City"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शहर जोड़ें"
+          }
+        }
+      }
+    },
+    "Add city": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add city"
           }
         },
         "hi": {
@@ -205,6 +266,22 @@
         }
       }
     },
+    "Around %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Around %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के आसपास"
+          }
+        }
+      }
+    },
     "Best outdoor activity timeline": {
       "localizations": {
         "hi": {
@@ -215,12 +292,34 @@
         }
       }
     },
-    "Check current weather conditions, temperature, and rain chances in UpThere.": {
+    "Best outdoor conditions": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best outdoor conditions"
+          }
+        },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "UpThere में वर्तमान मौसम की स्थिति, तापमान और बारिश की संभावना देखें।"
+            "value": "सर्वोत्तम बाहरी स्थिति"
+          }
+        }
+      }
+    },
+    "Breezy along your route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breezy along your route"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके मार्ग पर तेज़ हवाएँ"
           }
         }
       }
@@ -235,12 +334,70 @@
         }
       }
     },
+    "Check current weather conditions, temperature, and rain chances in UpThere.": {
+      "localizations": {
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UpThere में वर्तमान मौसम की स्थिति, तापमान और बारिश की संभावना देखें।"
+          }
+        }
+      }
+    },
     "Check weather in ${location}": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
             "value": "${location} में मौसम देखें"
+          }
+        }
+      }
+    },
+    "Checking route weather...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking route weather..."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मार्ग का मौसम जाँच रहे हैं..."
+          }
+        }
+      }
+    },
+    "Choose a city with valid coordinates to plan your commute.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city with valid coordinates to plan your commute."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यात्रा योजना बनाने के लिए मान्य निर्देशांक वाला शहर चुनें।"
+          }
+        }
+      }
+    },
+    "Choose destination": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose destination"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गंतव्य चुनें"
           }
         }
       }
@@ -261,6 +418,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "बारिश ट्रैक करने के लिए शहर या स्थान"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साफ़"
           }
         }
       }
@@ -291,6 +464,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "बादल आवरण पूर्वानुमान मिनी चार्ट"
+          }
+        }
+      }
+    },
+    "Cloud cover increasing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud cover increasing"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बादल बढ़ रहे हैं"
+          }
+        }
+      }
+    },
+    "Cloud cover increasing around %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud cover increasing around %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के आसपास बादल बढ़ रहे हैं।"
+          }
+        }
+      }
+    },
+    "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आरामदायक ~%1°, कम बारिश की संभावना (%2%%) और मध्यम हवा (%3$@ km/h)।"
+          }
+        }
+      }
+    },
+    "Commute planner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commute planner"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यात्रा योजनाकार"
           }
         }
       }
@@ -359,6 +596,22 @@
         }
       }
     },
+    "Daily": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दैनिक"
+          }
+        }
+      }
+    },
     "Daily chance of rain": {
       "localizations": {
         "hi": {
@@ -375,6 +628,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "डेटा स्रोत"
+          }
+        }
+      }
+    },
+    "Departure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departure"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रस्थान"
+          }
+        }
+      }
+    },
+    "Dew point %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dew point %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ओस बिंदु %@"
           }
         }
       }
@@ -425,6 +710,38 @@
         }
       }
     },
+    "Expected sustained wind: %@\nPeak gusts: up to %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected sustained wind: %@\nPeak gusts: up to %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपेक्षित निरंतर हवा: %1\nचरम झोंके: %2 तक"
+          }
+        }
+      }
+    },
+    "Expected sustained wind: %@\nPeak gusts: up to %@ around %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected sustained wind: %@\nPeak gusts: up to %@ around %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपेक्षित निरंतर हवा: %1\nचरम झोंके: %3 के आसपास %2 तक"
+          }
+        }
+      }
+    },
     "Expected temperature swing of %lld° between %@ and %@.": {
       "localizations": {
         "en": {
@@ -437,6 +754,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$@ और %3$@ के बीच %1$lld° के तापमान परिवर्तन की उम्मीद।"
+          }
+        }
+      }
+    },
+    "Feels like %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feels like %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "महसूस होता है %@"
           }
         }
       }
@@ -469,6 +802,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "पूर्वानुमान"
+          }
+        }
+      }
+    },
+    "Gentle winds around %lld km/h.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle winds around %lld km/h."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld km/h के आसपास हल्की हवाएं।"
           }
         }
       }
@@ -509,6 +858,54 @@
         }
       }
     },
+    "Heavy rain expected": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy rain expected"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भारी बारिश की संभावना"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अधिकतम"
+          }
+        }
+      }
+    },
+    "Highest UV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest UV"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उच्चतम यूवी"
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "en": {
@@ -525,12 +922,44 @@
         }
       }
     },
+    "Hourly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hourly"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रति घंटा"
+          }
+        }
+      }
+    },
     "Hourly chance of rain": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
             "value": "प्रति घंटा बारिश की संभावना"
+          }
+        }
+      }
+    },
+    "Hourly forecast data is unavailable for this route.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hourly forecast data is unavailable for this route."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस मार्ग के लिए प्रति घंटा पूर्वानुमान उपलब्ध नहीं है।"
           }
         }
       }
@@ -561,6 +990,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "तापमान कैसे बदलेगा?"
+          }
+        }
+      }
+    },
+    "Humidity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humidity"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नमी"
           }
         }
       }
@@ -630,6 +1075,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "कुंजी"
+          }
+        }
+      }
+    },
+    "Light rain possible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light rain possible"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हल्की बारिश की संभावना"
           }
         }
       }
@@ -740,6 +1201,54 @@
         }
       }
     },
+    "Low": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "न्यूनतम"
+          }
+        }
+      }
+    },
+    "Minute-by-minute precipitation tracking": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minute-by-minute precipitation tracking"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रति-मिनट बारिश की ट्रैकिंग"
+          }
+        }
+      }
+    },
+    "Most favorable available window despite %lld%% rain chance and %lld km/h wind.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most favorable available window despite %lld%% rain chance and %lld km/h wind."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%% बारिश की संभावना और %lld km/h हवा के बावजूद सबसे अनुकूल उपलब्ध समय।"
+          }
+        }
+      }
+    },
     "Next 24 h range": {
       "localizations": {
         "en": {
@@ -752,6 +1261,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "अगले 24 घंटे की सीमा"
+          }
+        }
+      }
+    },
+    "Next hour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next hour"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगला घंटा"
           }
         }
       }
@@ -1020,6 +1545,54 @@
         }
       }
     },
+    "Peak gust & temperature swing forecasts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak gust & temperature swing forecasts"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेज़ हवाओं और तापमान में उतार-चढ़ाव का पूर्वानुमान"
+          }
+        }
+      }
+    },
+    "Peak precipitation around %@, %lld%% probability.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak precipitation around %@, %lld%% probability."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के आसपास अधिकतम बारिश, %2$lld%% संभावना।"
+          }
+        }
+      }
+    },
+    "Peak precipitation at %@ (%@ probability)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak precipitation at %1$@ (%2$@ probability)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर अधिकतम बारिश (%2$@ संभावना)"
+          }
+        }
+      }
+    },
     "Peak: %@ (%@)": {
       "localizations": {
         "en": {
@@ -1032,6 +1605,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "चरम: %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Pick a destination to preview weather along your drive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a destination to preview weather along your drive."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपनी ड्राइव के दौरान मौसम देखने के लिए गंतव्य चुनें।"
           }
         }
       }
@@ -1108,6 +1697,54 @@
         }
       }
     },
+    "Pressure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressure"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दबाव"
+          }
+        }
+      }
+    },
+    "Privacy-first: used only to fetch WeatherKit telemetry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy-first: used only to fetch WeatherKit telemetry"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गोपनीयता पहले: केवल WeatherKit डेटा के लिए उपयोग"
+          }
+        }
+      }
+    },
+    "Rain Window · %@ – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain Window · %1$@ – %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारिश का समय · %1$@ – %2$@"
+          }
+        }
+      }
+    },
     "Rain alerts": {
       "localizations": {
         "en": {
@@ -1120,6 +1757,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "बारिश अलर्ट"
+          }
+        }
+      }
+    },
+    "Rain expected": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain expected"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारिश की संभावना"
+          }
+        }
+      }
+    },
+    "Rain expected between %@ and %@ (%lld%% chance).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain expected between %@ and %@ (%lld%% chance)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 और %2 के बीच बारिश की संभावना (%3%% संभावना)।"
+          }
+        }
+      }
+    },
+    "Rain expected on route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain expected on route"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मार्ग में बारिश की संभावना"
+          }
+        }
+      }
+    },
+    "Rain likely around %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain likely around %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के आसपास बारिश की संभावना"
+          }
+        }
+      }
+    },
+    "Rain likely around %@ (%lld%% chance).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain likely around %@ (%lld%% chance)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1 के आसपास बारिश की संभावना (%2%% संभावना)।"
+          }
+        }
+      }
+    },
+    "Rain window": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain window"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारिश का समय"
           }
         }
       }
@@ -1156,6 +1889,38 @@
         }
       }
     },
+    "Route & commute": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route & commute"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मार्ग और यात्रा"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खोज"
+          }
+        }
+      }
+    },
     "Search and save cities to track their weather and quickly switch between them.": {
       "localizations": {
         "en": {
@@ -1182,14 +1947,8 @@
         }
       }
     },
-    "Search for a city": {
+    "Search for a City": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search for a city"
-          }
-        },
         "hi": {
           "stringUnit": {
             "state": "translated",
@@ -1198,8 +1957,14 @@
         }
       }
     },
-    "Search for a City": {
+    "Search for a city": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a city"
+          }
+        },
         "hi": {
           "stringUnit": {
             "state": "translated",
@@ -1328,6 +2093,22 @@
         }
       }
     },
+    "Showers likely": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showers likely"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बौछारें पड़ने की संभावना"
+          }
+        }
+      }
+    },
     "Showing cached forecast from %@": {
       "localizations": {
         "en": {
@@ -1340,6 +2121,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ से कैश्ड पूर्वानुमान दिखाया जा रहा है"
+          }
+        }
+      }
+    },
+    "Skies clearing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skies clearing"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आसमान साफ हो रहा है"
+          }
+        }
+      }
+    },
+    "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के आसपास आसमान साफ हो रहा है क्योंकि बादल %2%% से घटकर %3%% हो रहे हैं।"
+          }
+        }
+      }
+    },
+    "Skies clearing around %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skies clearing around %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के आसपास आसमान साफ हो रहा है।"
+          }
+        }
+      }
+    },
+    "Smooth commute conditions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smooth commute conditions"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुगम यात्रा की स्थिति"
           }
         }
       }
@@ -1360,6 +2205,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "आगामी बारिश के लिए लॉक स्क्रीन और डायनामिक आइलैंड लाइव गतिविधि प्रारंभ करता है"
+          }
+        }
+      }
+    },
+    "Sunrise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunrise"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सूर्योदय"
+          }
+        }
+      }
+    },
+    "Sunset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunset"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सूर्यास्त"
           }
         }
       }
@@ -1390,12 +2267,44 @@
         }
       }
     },
+    "Temperature": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तापमान"
+          }
+        }
+      }
+    },
     "Temperature forecast chart": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
             "value": "तापमान पूर्वानुमान चार्ट"
+          }
+        }
+      }
+    },
+    "Temperature range": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature range"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तापमान सीमा"
           }
         }
       }
@@ -1456,7 +2365,7 @@
         }
       }
     },
-    "Track rain": {
+    "Track Rain": {
       "localizations": {
         "hi": {
           "stringUnit": {
@@ -1466,7 +2375,7 @@
         }
       }
     },
-    "Track Rain": {
+    "Track rain": {
       "localizations": {
         "hi": {
           "stringUnit": {
@@ -1552,12 +2461,60 @@
         }
       }
     },
-    "Updating forecast...": {
+    "UV Index": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV Index"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यूवी इंडेक्स"
+          }
+        }
+      }
+    },
+    "UV Index: %lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV Index: %lld · %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यूवी इंडेक्स: %lld · %@"
+          }
+        }
+      }
+    },
+    "UV index": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV index"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यूवी इंडेक्स"
+          }
+        }
+      }
+    },
+    "UV index forecast mini chart": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पूर्वानुमान अपडेट किया जा रहा है..."
+            "value": "यूवी इंडेक्स पूर्वानुमान मिनी चार्ट"
           }
         }
       }
@@ -1620,28 +2577,44 @@
         }
       }
     },
-    "UV index forecast mini chart": {
+    "Updating forecast...": {
       "localizations": {
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यूवी इंडेक्स पूर्वानुमान मिनी चार्ट"
+            "value": "पूर्वानुमान अपडेट किया जा रहा है..."
           }
         }
       }
     },
-    "UV Index: %lld · %@": {
+    "Version %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "UV Index: %lld · %@"
+            "value": "Version %@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यूवी इंडेक्स: %lld · %@"
+            "value": "संस्करण %@"
+          }
+        }
+      }
+    },
+    "Visibility": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visibility"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दृश्यता"
           }
         }
       }
@@ -1652,6 +2625,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "नवीनतम पूर्वानुमान प्राप्त नहीं किया जा सका।\nअपना कनेक्शन जांचें और पुनः प्रयास करें।"
+          }
+        }
+      }
+    },
+    "Weather": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मौसम"
           }
         }
       }
@@ -1668,6 +2657,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "मौसम चेतावनी"
+          }
+        }
+      }
+    },
+    "Weather changing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather changing"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मौसम में बदलाव"
           }
         }
       }
@@ -1718,6 +2723,54 @@
         }
       }
     },
+    "Wind": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हवा"
+          }
+        }
+      }
+    },
+    "Wind conditions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind conditions"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हवा की स्थिति"
+          }
+        }
+      }
+    },
+    "Wind gusts up to %lld km/h around %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind gusts up to %lld km/h around %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2 के आसपास %1 km/h तक तेज़ हवाएं।"
+          }
+        }
+      }
+    },
     "Wind speed trend mini chart": {
       "localizations": {
         "hi": {
@@ -1744,853 +2797,24 @@
         }
       }
     },
-    "Minute-by-minute precipitation tracking": {
+    "[ALERT]": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minute-by-minute precipitation tracking"
-          }
-        },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्रति-मिनट बारिश की ट्रैकिंग"
+            "value": "[चेतावनी]"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ALERT]"
           }
         }
       }
     },
-    "Peak gust & temperature swing forecasts": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak gust & temperature swing forecasts"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तेज़ हवाओं और तापमान में उतार-चढ़ाव का पूर्वानुमान"
-          }
-        }
-      }
-    },
-    "Privacy-first: used only to fetch WeatherKit telemetry": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy-first: used only to fetch WeatherKit telemetry"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "गोपनीयता पहले: केवल WeatherKit डेटा के लिए उपयोग"
-          }
-        }
-      }
-    },
-    "Heavy rain expected": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heavy rain expected"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "भारी बारिश की संभावना"
-          }
-        }
-      }
-    },
-    "Rain expected": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain expected"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बारिश की संभावना"
-          }
-        }
-      }
-    },
-    "Showers likely": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Showers likely"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बौछारें पड़ने की संभावना"
-          }
-        }
-      }
-    },
-    "Around %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Around %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ के आसपास"
-          }
-        }
-      }
-    },
-    "Peak precipitation around %@, %lld%% probability.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak precipitation around %@, %lld%% probability."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ के आसपास अधिकतम बारिश, %2$lld%% संभावना।"
-          }
-        }
-      }
-    },
-    "%@ change from %@ to %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ change from %@ to %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2 से %3 तक %1 बदलाव"
-          }
-        }
-      }
-    },
-    "Cloud cover increasing around %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cloud cover increasing around %@."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ के आसपास बादल बढ़ रहे हैं।"
-          }
-        }
-      }
-    },
-    "Skies clearing around %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skies clearing around %@."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ के आसपास आसमान साफ हो रहा है।"
-          }
-        }
-      }
-    },
-    "Rain likely around %@ (%lld%% chance).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain likely around %@ (%lld%% chance)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1 के आसपास बारिश की संभावना (%2%% संभावना)।"
-          }
-        }
-      }
-    },
-    "Rain expected between %@ and %@ (%lld%% chance).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain expected between %@ and %@ (%lld%% chance)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1 और %2 के बीच बारिश की संभावना (%3%% संभावना)।"
-          }
-        }
-      }
-    },
-    "Wind gusts up to %lld km/h around %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind gusts up to %lld km/h around %@."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2 के आसपास %1 km/h तक तेज़ हवाएं।"
-          }
-        }
-      }
-    },
-    "Gentle winds around %lld km/h.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gentle winds around %lld km/h."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld km/h के आसपास हल्की हवाएं।"
-          }
-        }
-      }
-    },
-    "%@ conditions throughout the day.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ conditions throughout the day."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दिन भर %@ की स्थिति रहेगी।"
-          }
-        }
-      }
-    },
-    "Rain likely around %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain likely around %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ के आसपास बारिश की संभावना"
-          }
-        }
-      }
-    },
-    "Humidity": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Humidity"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नमी"
-          }
-        }
-      }
-    },
-    "Wind": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हवा"
-          }
-        }
-      }
-    },
-    "UV index": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UV index"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यूवी इंडेक्स"
-          }
-        }
-      }
-    },
-    "UV Index": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UV Index"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यूवी इंडेक्स"
-          }
-        }
-      }
-    },
-    "Visibility": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visibility"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दृश्यता"
-          }
-        }
-      }
-    },
-    "Pressure": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pressure"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दबाव"
-          }
-        }
-      }
-    },
-    "Dew point %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dew point %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ओस बिंदु %@"
-          }
-        }
-      }
-    },
-    "Next hour": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next hour"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अगला घंटा"
-          }
-        }
-      }
-    },
-    "Temperature": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperature"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तापमान"
-          }
-        }
-      }
-    },
-    "Feels like %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feels like %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "महसूस होता है %@"
-          }
-        }
-      }
-    },
-    "Hourly": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hourly"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "प्रति घंटा"
-          }
-        }
-      }
-    },
-    "Daily": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daily"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दैनिक"
-          }
-        }
-      }
-    },
-    "Weather": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weather"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मौसम"
-          }
-        }
-      }
-    },
-    "Search": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "खोज"
-          }
-        }
-      }
-    },
-    "About": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "के बारे में"
-          }
-        }
-      }
-    },
-    "High": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अधिकतम"
-          }
-        }
-      }
-    },
-    "Low": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "न्यूनतम"
-          }
-        }
-      }
-    },
-    "Sunrise": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sunrise"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सूर्योदय"
-          }
-        }
-      }
-    },
-    "Sunset": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sunset"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सूर्यास्त"
-          }
-        }
-      }
-    },
-    "Rain window": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain window"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बारिश का समय"
-          }
-        }
-      }
-    },
-    "Temperature range": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temperature range"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तापमान सीमा"
-          }
-        }
-      }
-    },
-    "Wind conditions": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind conditions"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हवा की स्थिति"
-          }
-        }
-      }
-    },
-    "Best outdoor conditions": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Best outdoor conditions"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सर्वोत्तम बाहरी स्थिति"
-          }
-        }
-      }
-    },
-    "Weather changing": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weather changing"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मौसम में बदलाव"
-          }
-        }
-      }
-    },
-    "Highest UV": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Highest UV"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "उच्चतम यूवी"
-          }
-        }
-      }
-    },
-    "Expected sustained wind: %@\nPeak gusts: up to %@ around %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expected sustained wind: %@\nPeak gusts: up to %@ around %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अपेक्षित निरंतर हवा: %1\nचरम झोंके: %3 के आसपास %2 तक"
-          }
-        }
-      }
-    },
-    "Expected sustained wind: %@\nPeak gusts: up to %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expected sustained wind: %@\nPeak gusts: up to %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अपेक्षित निरंतर हवा: %1\nचरम झोंके: %2 तक"
-          }
-        }
-      }
-    },
-    "Skies clearing": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skies clearing"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आसमान साफ हो रहा है"
-          }
-        }
-      }
-    },
-    "Cloud cover increasing": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cloud cover increasing"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बादल बढ़ रहे हैं"
-          }
-        }
-      }
-    },
-    "Rain Window · %@ – %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rain Window · %1$@ – %2$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बारिश का समय · %1$@ – %2$@"
-          }
-        }
-      }
-    },
-    "Peak precipitation at %@ (%@ probability)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak precipitation at %1$@ (%2$@ probability)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ पर अधिकतम बारिश (%2$@ संभावना)"
-          }
-        }
-      }
-    },
-    "%lld%% chance of rain.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% chance of rain."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%%% बारिश की संभावना।"
-          }
-        }
-      }
-    },
-    "Most favorable available window despite %lld%% rain chance and %lld km/h wind.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Most favorable available window despite %lld%% rain chance and %lld km/h wind."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%%% बारिश की संभावना और %lld km/h हवा के बावजूद सबसे अनुकूल उपलब्ध समय।"
-          }
-        }
-      }
-    },
-    "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comfortable ~%lld°, low precipitation probability (%lld%%) and moderate wind (%lld km/h)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आरामदायक ~%1°, कम बारिश की संभावना (%2%%) और मध्यम हवा (%3$@ km/h)।"
-          }
-        }
-      }
-    },
-    "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skies clearing around %@ as cloud cover drops from %lld%% to %lld%%."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ के आसपास आसमान साफ हो रहा है क्योंकि बादल %2%% से घटकर %3%% हो रहे हैं।"
-          }
-        }
-      }
-    },
-    "Version %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version %@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "संस्करण %@"
-          }
-        }
-      }
+    "•": {
+      "shouldTranslate": false
     }
   },
   "version": "1.0"

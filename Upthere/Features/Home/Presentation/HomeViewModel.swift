@@ -32,7 +32,8 @@ final class HomeViewModel {
     }
 
     let locationService: LocationService
-    private let getWeatherUseCase: any GetWeatherUseCaseProtocol
+    let weatherUseCase: any GetWeatherUseCaseProtocol
+    private var getWeatherUseCase: any GetWeatherUseCaseProtocol { weatherUseCase }
     private let cacheManager: WeatherCacheManager
     let locationsManager: SavedLocationsManager
     private let refreshCoordinator: (any WeatherRefreshCoordinating)?
@@ -51,7 +52,7 @@ final class HomeViewModel {
         defaults: UserDefaults = AppGroup.defaults,
         openSettingsAction: (() -> Void)? = nil
     ) {
-        self.getWeatherUseCase = getWeatherUseCase
+        self.weatherUseCase = getWeatherUseCase
         self.cacheManager = cacheManager ?? WeatherCacheManager(defaults: defaults)
         let locManager = locationsManager ?? SavedLocationsManager(defaults: defaults)
         self.locationsManager = locManager

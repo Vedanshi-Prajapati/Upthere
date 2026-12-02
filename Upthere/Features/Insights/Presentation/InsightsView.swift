@@ -2,11 +2,20 @@ import SwiftUI
 
 struct InsightsView: View {
     @State var viewModel: HomeViewModel
+    @State private var commuteViewModel: CommutePlannerViewModel
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.weatherFormatter) var weatherFormatter
 
-    init(viewModel: HomeViewModel) {
+    init(
+        viewModel: HomeViewModel,
+        commuteViewModel: CommutePlannerViewModel? = nil
+    ) {
         self._viewModel = State(initialValue: viewModel)
+        let fallbackCommute = CommutePlannerViewModel(
+            getWeatherUseCase: viewModel.weatherUseCase,
+            locationService: viewModel.locationService
+        )
+        self._commuteViewModel = State(initialValue: commuteViewModel ?? fallbackCommute)
     }
 
     var body: some View {
@@ -22,6 +31,7 @@ struct InsightsView: View {
                         header
                         alertSection(weather: weather)
                         insightsSection(weather: weather)
+                        commuteSection(weather: weather)
                         footer
                         AttributionView()
                             .padding(.top, 16)
@@ -244,6 +254,23 @@ struct InsightsView: View {
                 weatherChangingCard(cloud: cloud, hourly: hourly)
             }
         }
+    }
+
+    private func commuteSection(weather: Weather) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Route & commute")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(AppTheme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 20)
+
+            CommutePlannerCard(
+                viewModel: commuteViewModel,
+                originWeather: weather,
+                savedCities: viewModel.locationsManager.savedLocations
+            )
+        }
+        .padding(.top, 20)
     }
 
     // MARK: - Footer
