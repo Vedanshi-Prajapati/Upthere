@@ -14,7 +14,8 @@
   <a href="https://developer.apple.com/ios/"><img src="https://img.shields.io/badge/iOS-26.0%2B-blue?logo=apple&logoColor=white" alt="iOS 26.0+"></a>
   <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://img.shields.io/badge/SwiftUI-Liquid%20Glass-purple?logo=swift&logoColor=white" alt="SwiftUI"></a>
   <img src="https://img.shields.io/badge/Localization-EN%20%7C%20HI-teal" alt="English and Hindi">
-  <img src="https://img.shields.io/badge/Tests-138%20Unit%20%C2%B7%2010%20UI-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-146%20Unit%20%C2%B7%2010%20UI-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/SwiftLint-0%20Violations-brightgreen" alt="SwiftLint">
 </p>
 
 ---
@@ -63,6 +64,7 @@ All insights are computed deterministically on-device from `[HourlyWeather]` sli
 - `bestOutdoorWindow`: Scores sliding 3-hour windows by penalizing rain probability (up to -80 pts), temperature deviation from 18–25°C, wind above 20 km/h, and UV above 7.
 - `temperatureTrend`: Tracks diurnal highs, lows, and peak inflection windows.
 - `strongestWind`, `peakUV`, and `cloudChange`: Surfaces gust peaks, UV boundaries, and clearing or incoming fronts.
+- **Commute Weather Planner**: `CommutePlanner` (`MapKitRouteProvider`, `CommuteWeatherEvaluator`, `CommutePlannerCard`) in `InsightsView` computes multi-leg travel ETAs and evaluates route-segment rain, wind, and temperature conditions for saved destinations.
 - **Extended Outlooks**: 24-hour continuous hourly forecast and 10-day daily outlook with range bars and precipitation charts.
 
 ### Locations, Preferences & Localization
@@ -77,6 +79,7 @@ All insights are computed deterministically on-device from `[HourlyWeather]` sli
 - **Live Activities & Dynamic Island**: Rain onset countdown and intensity tracking (`RainStartActivityWidget`, `RainActivityManager`), toggled via `TrackRainButton` or Siri.
 - **Control Center**: Quick weather launcher and severe weather alert toggle (`ControlWidget`).
 - **App Shortcuts & Siri**: `CheckWeatherIntent`, `OpenLocationIntent`, `ToggleSevereAlertsIntent`, and `TrackRainIntent` (`UpthereShortcuts`).
+- **Background Refresh (`BGAppRefreshTask`)**: `BackgroundWeatherRefreshManager` schedules periodic background refreshes (`$(PRODUCT_BUNDLE_IDENTIFIER).weatherRefresh` in `Shared/Upthere-Info.plist`) to update cached forecasts, widgets, Spotlight entries, Live Activities, and rain/severe notifications.
 - **CoreSpotlight**: Indexes current weather and saved cities into iOS Search via `CSSearchableItem`, toggleable in Settings.
 
 ---
@@ -144,9 +147,9 @@ Upthere/
 │   ├── Data/                # WeatherKit & Mock repositories, LocationService, LocationStore, Cache, Notifications
 │   ├── Features/            # Home, Forecast, Insights, Locations, Settings, Shared UI & Sky Canvas
 │   └── Platform/            # App Intents, Shortcuts, SpotlightService, Signposts
-├── Shared/                  # AppGroup, WeatherDomainMapping, WidgetSnapshotStore, Live Activity attributes
+├── Shared/                  # AppGroup, WeatherModels, WeatherDomainMapping, WeatherKitMapping, Upthere-Info.plist, WidgetSnapshotStore, Live Activity attributes
 ├── UpthereWidgets/          # Home/Lock widgets, Control Center controls, Rain Live Activity UI
-├── UpthereTests/            # 18 Swift Testing suites (138 unit tests) + Support test doubles
+├── UpthereTests/            # 22 Swift Testing suites (146 unit tests) + Support test doubles
 ├── UpthereUITests/          # 10 XCTest UI, accessibility, Dynamic Type, and performance tests
 ├── scripts/                 # Contrast auditing and simulator screenshot helpers
 └── .github/                 # CI workflow (ci.yml) and simulator selector script
@@ -163,17 +166,19 @@ Upthere/
 
 ### Verified Test Coverage
 
-All **138 unit tests across 18 suites** pass using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 UI/performance/accessibility tests** in `UpthereUITests`.
+All **146 unit tests across 22 suites** pass using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 UI/performance/accessibility tests** in `UpthereUITests` and **0 SwiftLint violations** across 126 Swift files.
 
 | Suite | Tests | Key Areas Covered |
 | :--- | :---: | :--- |
-| **HomeViewModel Tests** | **27** | Launch states, permission revocation, offline fallbacks, city selection, stale response dropping, debouncing, refresh retention, geocoding timeouts, and `HomeInsights` staleness. |
 | **Settings Tests** | **15** | `ToggleSevereAlertsIntent`, `SettingsViewModel` preferences & bundle version, Spotlight toggle, `SavedLocationsManager` pinning/reordering/dedup, and `AppGroup` migration. |
+| **HomeViewModel Concurrency & Caching Tests** | **12** | Request ordering, city switching during fetches, refresh retention, debouncing, tab switch cache hits, stale response dropping, and delayed geocoding updates. |
 | **Rain Activity State Tests** | **10** | Rain onset/cessation/intensity calculations, sliding windows, and Live Activity `ContentState` mapping. |
 | **WeatherMapping Tests** | **10** | Decoding failures, partial forecasts, condition codes, unit conversions, midnight timestamps, expired alerts, and `WeatherFormatter`. |
+| **HomeViewModel Tests** | **9** | First-launch location states, Ghaziabad permission fallback, permission revocation recovery, offline caches, API timeouts, and authorization errors. |
 | **IntentWeatherLoader Tests** | **9** | Intent location resolution (`nil`, `current`, custom city), dual-key cache fallback, `WeatherUnavailableError`, and dialog snippets. |
 | **WidgetSnapshot Tests** | **8** | Snapshot JSON round-trip, fresh/stale/empty widget timeline entries, and missing snapshot handling. |
 | **CommutePlanner Tests** | **6** | Departure window scoring, precipitation penalties, commute conditions, and `RouteProviding` integration. |
+| **HomeInsights Tests** | **6** | Rain windows, dry-day states, `HomeInsights` caching, time-based recomputation, unit changes, and invalidation. |
 | **InsightEngine Tests** | **6** | Rain windows, outdoor comfort scoring, temperature trends, peak UV, and cloud change detection. |
 | **Notification Tests** | **6** | Severe alert deduplication, rain alert scheduling/cancellation, toggle gating, and refresh triggers. |
 | **WeatherRefreshCoordinator Tests** | **6** | Single-run side effects, widget timeline reloads, Spotlight indexing bypass, and error tolerance. |
@@ -183,9 +188,11 @@ All **138 unit tests across 18 suites** pass using Apple's Swift Testing framewo
 | **LocationStatus Tests** | **5** | Banner copy and actions for `.denied`, `.timedOut`, `.savedCity`, and `.live`. |
 | **Sky Background Tests** | **5** | Dynamic sky scene classification and diurnal particle generation. |
 | **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast checks across dynamic sky canvases. |
+| **BackgroundRefresh Tests** | **4** | `BGAppRefreshTask` scheduling/registration, selected vs. current location fetching, coordinator refresh, and retry rescheduling on failure. |
+| **CommutePlannerViewModel Tests** | **4** | Multi-leg `CommuteWeatherEvaluator` verdicts, destination route evaluation, route errors, and selection clearing. |
 | **Location Store Tests** | **3** | `FileLocationStore` schema versioning, persistence round-trip, and legacy `UserDefaults` migration. |
 | **Spotlight Tests** | **2** | `SpotlightService` identifier resolution and `LocationEntityQuery` fetching. |
-| **Total Unit Tests** | **138** | **18 Suites — 100% Passing** |
+| **Total Unit Tests** | **146** | **22 Suites — 100% Passing** |
 
 **UI Tests (`UpthereUITests` — 10 tests):** Cold launch performance (`XCTApplicationLaunchMetric`), 5-tab navigation, widget snapshot disk output, hero frame layout, idle Clear & Rain CPU benchmarks (`XCTCPUMetric`), Dynamic Type XXXL rendering, VoiceOver label coverage, and sky background presence across all tabs.
 
@@ -232,7 +239,7 @@ xcodebuild build \
   -scheme Upthere \
   -destination 'generic/platform=iOS Simulator'
 
-# Run all 138 unit tests on the booted simulator
+# Run all 146 unit tests on the booted simulator
 xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \
@@ -243,6 +250,9 @@ xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \
   -only-testing:UpthereUITests
+
+# Run SwiftLint
+swiftlint lint --no-cache
 ```
 
 To target an available iPhone simulator automatically without booting one first:
@@ -259,7 +269,7 @@ xcodebuild test \
 
 ## Limitations
 
-- **Notification Scheduling**: Rain onset and severe weather notifications are scheduled during active app refresh cycles (foreground launch or pull-to-refresh); `BGAppRefreshTask` background polling is not currently implemented.
+- **Background Refresh Cadence**: `BackgroundWeatherRefreshManager` schedules periodic `BGAppRefreshTask` runs (`30`-minute earliest begin interval), while actual wakeups are governed by iOS system heuristics (usage patterns, battery level, and Low Power Mode).
 - **WeatherKit Entitlement**: Real-time meteorological fetching requires an Apple Developer account provisioned with `com.apple.developer.weatherkit`.
 - **Forecast Horizon**: Displays up to 24 hourly intervals and a 10-day daily outlook based on Apple `WeatherService` limits.
 - **Geocoding Availability**: City search and reverse geocoding rely on Apple network services (`MKLocalSearch` and `CLGeocoder`).
