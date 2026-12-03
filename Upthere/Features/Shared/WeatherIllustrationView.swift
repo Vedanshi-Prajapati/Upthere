@@ -24,7 +24,8 @@ enum WeatherIllustrationType: String, Equatable, Sendable {
         if cond.contains("thunder") || cond.contains("storm") || cond.contains("lightning") || sym.contains("bolt") {
             return .thunderstorm
         }
-        if cond.contains("snow") || cond.contains("blizzard") || cond.contains("sleet") || cond.contains("flurr") || cond.contains("hail") || sym.contains("snow") {
+        if cond.contains("snow") || cond.contains("blizzard") || cond.contains("sleet")
+            || cond.contains("flurr") || cond.contains("hail") || sym.contains("snow") {
             return .snowy
         }
         if cond.contains("heavy rain") || sym.contains("heavyrain") {

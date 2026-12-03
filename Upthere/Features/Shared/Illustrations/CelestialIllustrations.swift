@@ -149,7 +149,12 @@ struct ClearNightIllustration: View {
                         )
                     )
                     .frame(width: size * 0.64, height: size * 0.64)
-                    .shadow(color: Color(red: 0.65, green: 0.80, blue: 1.0).opacity(0.55), radius: size * 0.03, x: -size * 0.01, y: size * 0.02)
+                    .shadow(
+                        color: Color(red: 0.65, green: 0.80, blue: 1.0).opacity(0.55),
+                        radius: size * 0.03,
+                        x: -size * 0.01,
+                        y: size * 0.02
+                    )
 
                 // Outer crescent specular edge
                 CrescentMoonShape()

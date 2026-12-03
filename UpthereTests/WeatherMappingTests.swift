@@ -146,8 +146,14 @@ struct WeatherMappingTests {
         let engine = InsightEngine()
         let baseDate = Date(timeIntervalSince1970: 1700000000)
         let hourly: [HourlyWeather] = [
-            HourlyWeather(date: baseDate, temperature: 20, precipitationChance: 0.80, precipitationAmount: 3.5, symbolName: "cloud.rain.fill"),
-            HourlyWeather(date: baseDate.addingTimeInterval(3600), temperature: 19, precipitationChance: 0.60, precipitationAmount: 1.5, symbolName: "cloud.drizzle.fill")
+            HourlyWeather(
+                date: baseDate, temperature: 20, precipitationChance: 0.80,
+                precipitationAmount: 3.5, symbolName: "cloud.rain.fill"
+            ),
+            HourlyWeather(
+                date: baseDate.addingTimeInterval(3600), temperature: 19,
+                precipitationChance: 0.60, precipitationAmount: 1.5, symbolName: "cloud.drizzle.fill"
+            )
         ]
 
         let result = engine.rainWindow(from: hourly)

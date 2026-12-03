@@ -117,87 +117,89 @@ struct InsightsView: View {
             }
 
             if let alert = weather.alert {
-                WeatherCard(
-                    cornerRadius: AppTheme.radiusCard,
-                    padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
-                    borderColor: AppTheme.alertAmber.opacity(0.3)
-                ) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        // Badge
-                        HStack(spacing: 6) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.alertAmber)
-                            Text(alert.severity != nil ? "\(alert.severity?.capitalized ?? "") Weather Alert" : "Official weather alert")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(AppTheme.textSecondary)
-                        }
-
-                        // Title
-                        Text(alert.title)
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-
-                        // Description
-                        if let details = alert.details, !details.isEmpty {
-                            Text(details)
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.textSecondary)
-                                .lineSpacing(3)
-                        }
-
-                        // Source
-                        let sourceText = alert.source.isEmpty ? "Meteorological Agency" : alert.source
-                        Text("Issued by \(sourceText) · \(alert.validUntil)")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.textTertiary)
-                            .lineSpacing(2)
-
-                        Rectangle()
-                            .fill(Color.white.opacity(0.10))
-                            .frame(height: 1)
-
-                        // Attribution link
-                        HStack {
-                            Text("Read official attribution")
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(AppTheme.textTertiary)
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
+                activeAlertCard(alert)
             } else {
-                // No active alerts state card
-                WeatherCard(
-                    cornerRadius: AppTheme.radiusCard,
-                    padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
-                ) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "checkmark.shield.fill")
-                            .font(.title3)
-                            .foregroundStyle(Color.green.opacity(0.85))
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("No active weather alerts")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            Text("No severe weather warnings are currently in effect for this region.")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.textSecondary)
-                        }
-                        Spacer()
-                    }
-                }
-                .padding(.horizontal, 20)
+                noActiveAlertsCard
             }
         }
         .padding(.bottom, 28)
+    }
+
+    private func activeAlertCard(_ alert: WeatherAlert) -> some View {
+        WeatherCard(
+            cornerRadius: AppTheme.radiusCard,
+            padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+            borderColor: AppTheme.alertAmber.opacity(0.3)
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.alertAmber)
+                    Text(alert.severity != nil ? "\(alert.severity?.capitalized ?? "") Weather Alert" : "Official weather alert")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.textSecondary)
+                }
+
+                Text(alert.title)
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+
+                if let details = alert.details, !details.isEmpty {
+                    Text(details)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .lineSpacing(3)
+                }
+
+                let sourceText = alert.source.isEmpty ? "Meteorological Agency" : alert.source
+                Text("Issued by \(sourceText) · \(alert.validUntil)")
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.textTertiary)
+                    .lineSpacing(2)
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.10))
+                    .frame(height: 1)
+
+                HStack {
+                    Text("Read official attribution")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.textTertiary)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private var noActiveAlertsCard: some View {
+        WeatherCard(
+            cornerRadius: AppTheme.radiusCard,
+            padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
+        ) {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.green.opacity(0.85))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("No active weather alerts")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("No severe weather warnings are currently in effect for this region.")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.textSecondary)
+                }
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 20)
     }
 
     // MARK: - UpThere Insights
@@ -276,7 +278,10 @@ struct InsightsView: View {
     // MARK: - Footer
 
     private var footer: some View {
-        Text("Insights are UpThere's interpretation of forecast data and may change as forecasts update. For official warnings, refer to your national weather service.")
+        Text(
+            "Insights are UpThere's interpretation of forecast data and may change as forecasts update. "
+                + "For official warnings, refer to your national weather service."
+        )
             .font(.caption)
             .foregroundStyle(AppTheme.textTertiary)
             .lineSpacing(3)

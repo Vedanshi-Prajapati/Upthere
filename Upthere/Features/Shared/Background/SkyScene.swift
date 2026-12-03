@@ -66,12 +66,14 @@ public enum SkyScene: Equatable, Hashable, Sendable {
         let cond = condition.lowercased()
 
         // 1. Thunderstorm / Storms
-        if cond.contains("thunder") || cond.contains("lightning") || cond.contains("storm") || cond.contains("tornado") || cond.contains("hurricane") {
+        if cond.contains("thunder") || cond.contains("lightning") || cond.contains("storm")
+            || cond.contains("tornado") || cond.contains("hurricane") {
             return .thunderstorm
         }
 
         // 2. Snow / Winter Weather
-        if cond.contains("snow") || cond.contains("blizzard") || cond.contains("flurr") || cond.contains("sleet") || cond.contains("hail") || cond.contains("wintry") || cond.contains("frigid") {
+        if cond.contains("snow") || cond.contains("blizzard") || cond.contains("flurr")
+            || cond.contains("sleet") || cond.contains("hail") || cond.contains("wintry") || cond.contains("frigid") {
             return .snow
         }
 
@@ -101,7 +103,8 @@ public enum SkyScene: Equatable, Hashable, Sendable {
         }
 
         // 8. Partly / Mostly Cloudy / Breezy
-        if cond.contains("partly") || cond.contains("mostly") || cond.contains("scattered") || cond.contains("cloud") || cond.contains("wind") || cond.contains("breez") {
+        if cond.contains("partly") || cond.contains("mostly") || cond.contains("scattered")
+            || cond.contains("cloud") || cond.contains("wind") || cond.contains("breez") {
             return .partlyCloudy(isDaylight: isDaylight)
         }
 

@@ -253,40 +253,54 @@ final class HomeViewModel {
         await task.value
     }
 
+    private func fetchTargetWeather(force: Bool, locationToLoad: SavedLocation?) async throws -> Weather {
+        if let selected = locationToLoad,
+           !selected.isCurrentLocation,
+           let lat = selected.latitude,
+           let lon = selected.longitude {
+            let clLocation = CLLocation(latitude: lat, longitude: lon)
+            let subtitle = selected.regionName.isEmpty ? "Selected city" : selected.regionName
+            let fetched = try await getWeatherUseCase.execute(
+                for: clLocation,
+                cityName: selected.cityName,
+                subtitle: subtitle,
+                locationStatus: .savedCity
+            )
+            return fetched.withStatus(.savedCity)
+        }
+
+        let userLoc: CLLocation?
+        if locationService.isAuthorized {
+            do {
+                userLoc = try await locationService.requestCurrentLocation(force: force)
+            } catch {
+                logger.error("Failed to obtain current location for refresh: \(error.localizedDescription)")
+                userLoc = nil
+            }
+        } else {
+            userLoc = nil
+        }
+
+        if let loc = userLoc {
+            let matchedCity = locationService.matchSavedOrPresetCity(for: loc, savedLocations: locationsManager.locations)
+            let fallbackCity = matchedCity ?? "Current Location"
+            let initialSubtitle = locationService.isReducedAccuracy ? "Approximate location" : "Current location"
+            let fetched = try await getWeatherUseCase.execute(
+                for: loc,
+                cityName: fallbackCity,
+                subtitle: initialSubtitle,
+                locationStatus: .live
+            )
+            return fetched.withStatus(.live)
+        }
+        return try await getWeatherUseCase.execute()
+    }
+
     private func performLoad(force: Bool, requestId: UUID, targetLocation: SavedLocation? = nil) async {
         let previousWeather = self.currentLoadedWeather
 
         do {
-            let weather: Weather
-            let locationToLoad = targetLocation ?? selectedLocation
-            if let selected = locationToLoad, !selected.isCurrentLocation, let lat = selected.latitude, let lon = selected.longitude {
-                let clLocation = CLLocation(latitude: lat, longitude: lon)
-                let subtitle = selected.regionName.isEmpty ? "Selected city" : selected.regionName
-                let fetched = try await getWeatherUseCase.execute(for: clLocation, cityName: selected.cityName, subtitle: subtitle, locationStatus: .savedCity)
-                weather = fetched.withStatus(.savedCity)
-            } else {
-                let userLoc: CLLocation?
-                if locationService.isAuthorized {
-                    do {
-                        userLoc = try await locationService.requestCurrentLocation(force: force)
-                    } catch {
-                        logger.error("Failed to obtain current location for refresh: \(error.localizedDescription)")
-                        userLoc = nil
-                    }
-                } else {
-                    userLoc = nil
-                }
-
-                if let loc = userLoc {
-                    let fallbackCity = locationService.matchSavedOrPresetCity(for: loc, savedLocations: locationsManager.locations) ?? "Current Location"
-                    let initialSubtitle = locationService.isReducedAccuracy ? "Approximate location" : "Current location"
-
-                    let fetched = try await getWeatherUseCase.execute(for: loc, cityName: fallbackCity, subtitle: initialSubtitle, locationStatus: .live)
-                    weather = fetched.withStatus(.live)
-                } else {
-                    weather = try await getWeatherUseCase.execute()
-                }
-            }
+            let weather = try await fetchTargetWeather(force: force, locationToLoad: targetLocation ?? selectedLocation)
 
             guard !Task.isCancelled, self.latestRequestId == requestId else {
                 return
@@ -346,18 +360,10 @@ final class HomeViewModel {
         let coordinate: (lat: Double, lon: Double)?
         if let selected = selectedLocation {
             cityName = selected.cityName
-            if let lat = selected.latitude, let lon = selected.longitude {
-                coordinate = (lat: lat, lon: lon)
-            } else {
-                coordinate = nil
-            }
+            coordinate = selected.latitude.flatMap { lat in selected.longitude.map { (lat: lat, lon: $0) } }
         } else {
             cityName = locationService.currentCityName
-            if let loc = locationService.currentLocation {
-                coordinate = (lat: loc.coordinate.latitude, lon: loc.coordinate.longitude)
-            } else {
-                coordinate = nil
-            }
+            coordinate = locationService.currentLocation.map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
         return cacheManager.cacheKey(for: cityName, coordinate: coordinate)
     }

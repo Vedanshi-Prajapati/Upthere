@@ -126,45 +126,138 @@ final class MockWeatherRepository: WeatherRepository, @unchecked Sendable {
         )
     }
 
-    static func makeGhaziabadWeather(status: LocationStatus = .live) -> Weather {
-        let baseDate = Date()
+    private struct MockHourSpec {
+        let offset: Int
+        let temp: Double
+        let feels: Double
+        let rain: Double
+        let amount: Double
+        let wind: Double
+        let gust: Double
+        let uv: Int
+        let cloud: Double
+        let symbol: String
+        let daylight: Bool
+    }
+
+    private static let ghaziabadHourSpecs: [MockHourSpec] = [
+        .init(
+            offset: 0, temp: 28, feels: 30, rain: 0.05, amount: 0.0,
+            wind: 10, gust: 14, uv: 3, cloud: 0.30, symbol: "cloud.sun.fill", daylight: true
+        ),
+        .init(
+            offset: 1, temp: 29, feels: 31, rain: 0.05, amount: 0.0,
+            wind: 11, gust: 15, uv: 5, cloud: 0.35, symbol: "sun.max.fill", daylight: true
+        ),
+        .init(
+            offset: 2, temp: 31, feels: 33, rain: 0.07, amount: 0.0,
+            wind: 13, gust: 17, uv: 7, cloud: 0.40, symbol: "sun.max.fill", daylight: true
+        ),
+        .init(
+            offset: 3, temp: 32, feels: 34, rain: 0.10, amount: 0.0,
+            wind: 14, gust: 18, uv: 9, cloud: 0.45, symbol: "cloud.sun.fill", daylight: true
+        ),
+        .init(
+            offset: 4, temp: 33, feels: 36, rain: 0.15, amount: 0.0,
+            wind: 16, gust: 22, uv: 11, cloud: 0.50, symbol: "cloud.sun.fill", daylight: true
+        ),
+        .init(
+            offset: 5, temp: 35, feels: 38, rain: 0.20, amount: 0.0,
+            wind: 18, gust: 25, uv: 10, cloud: 0.60, symbol: "cloud.fill", daylight: true
+        ),
+        .init(
+            offset: 6, temp: 34, feels: 37, rain: 0.30, amount: 0.2,
+            wind: 20, gust: 28, uv: 8, cloud: 0.70, symbol: "cloud.fill", daylight: true
+        ),
+        .init(
+            offset: 7, temp: 33, feels: 36, rain: 0.42, amount: 1.5,
+            wind: 22, gust: 30, uv: 5, cloud: 0.85, symbol: "cloud.bolt.rain.fill", daylight: true
+        ),
+        .init(
+            offset: 8, temp: 31, feels: 34, rain: 0.65, amount: 4.0,
+            wind: 25, gust: 35, uv: 2, cloud: 0.95, symbol: "cloud.rain.fill", daylight: true
+        ),
+        .init(
+            offset: 9, temp: 30, feels: 33, rain: 0.70, amount: 5.5,
+            wind: 24, gust: 34, uv: 1, cloud: 0.95, symbol: "cloud.rain.fill", daylight: true
+        ),
+        .init(
+            offset: 10, temp: 29, feels: 31, rain: 0.60, amount: 3.0,
+            wind: 20, gust: 28, uv: 0, cloud: 0.90, symbol: "cloud.rain.fill", daylight: false
+        ),
+        .init(
+            offset: 11, temp: 28, feels: 30, rain: 0.38, amount: 0.8,
+            wind: 16, gust: 22, uv: 0, cloud: 0.80, symbol: "cloud.drizzle.fill", daylight: false
+        ),
+        .init(
+            offset: 12, temp: 28, feels: 29, rain: 0.18, amount: 0.0,
+            wind: 13, gust: 18, uv: 0, cloud: 0.70, symbol: "cloud.fill", daylight: false
+        ),
+        .init(
+            offset: 13, temp: 27, feels: 28, rain: 0.12, amount: 0.0,
+            wind: 11, gust: 15, uv: 0, cloud: 0.55, symbol: "cloud.fill", daylight: false
+        ),
+        .init(
+            offset: 14, temp: 27, feels: 28, rain: 0.08, amount: 0.0,
+            wind: 10, gust: 13, uv: 0, cloud: 0.40, symbol: "moon.fill", daylight: false
+        ),
+        .init(
+            offset: 15, temp: 26, feels: 27, rain: 0.05, amount: 0.0,
+            wind: 8, gust: 11, uv: 0, cloud: 0.30, symbol: "moon.stars.fill", daylight: false
+        )
+    ]
+
+    private static func makeGhaziabadHourlyForecast(from baseDate: Date = Date()) -> [HourlyWeather] {
         let calendar = Calendar.current
-
-        func hourDate(_ offset: Int) -> Date {
-            calendar.date(byAdding: .hour, value: offset, to: baseDate) ?? baseDate.addingTimeInterval(Double(offset) * 3600)
+        return ghaziabadHourSpecs.map { spec in
+            let date = calendar.date(byAdding: .hour, value: spec.offset, to: baseDate)
+                ?? baseDate.addingTimeInterval(Double(spec.offset) * 3600)
+            return HourlyWeather(
+                date: date,
+                temperature: spec.temp,
+                feelsLike: spec.feels,
+                precipitationChance: spec.rain,
+                precipitationAmount: spec.amount,
+                windSpeed: spec.wind,
+                windGust: spec.gust,
+                uvIndex: spec.uv,
+                cloudCover: spec.cloud,
+                symbolName: spec.symbol,
+                isDaylight: spec.daylight
+            )
         }
+    }
 
-        let hourly: [HourlyWeather] = [
-            HourlyWeather(date: hourDate(0),  temperature: 28, feelsLike: 30, precipitationChance: 0.05, precipitationAmount: 0.0, windSpeed: 10, windGust: 14, uvIndex: 3,  cloudCover: 0.30, symbolName: "cloud.sun.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(1),  temperature: 29, feelsLike: 31, precipitationChance: 0.05, precipitationAmount: 0.0, windSpeed: 11, windGust: 15, uvIndex: 5,  cloudCover: 0.35, symbolName: "sun.max.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(2),  temperature: 31, feelsLike: 33, precipitationChance: 0.07, precipitationAmount: 0.0, windSpeed: 13, windGust: 17, uvIndex: 7,  cloudCover: 0.40, symbolName: "sun.max.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(3),  temperature: 32, feelsLike: 34, precipitationChance: 0.10, precipitationAmount: 0.0, windSpeed: 14, windGust: 18, uvIndex: 9,  cloudCover: 0.45, symbolName: "cloud.sun.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(4),  temperature: 33, feelsLike: 36, precipitationChance: 0.15, precipitationAmount: 0.0, windSpeed: 16, windGust: 22, uvIndex: 11, cloudCover: 0.50, symbolName: "cloud.sun.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(5),  temperature: 35, feelsLike: 38, precipitationChance: 0.20, precipitationAmount: 0.0, windSpeed: 18, windGust: 25, uvIndex: 10, cloudCover: 0.60, symbolName: "cloud.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(6),  temperature: 34, feelsLike: 37, precipitationChance: 0.30, precipitationAmount: 0.2, windSpeed: 20, windGust: 28, uvIndex: 8,  cloudCover: 0.70, symbolName: "cloud.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(7),  temperature: 33, feelsLike: 36, precipitationChance: 0.42, precipitationAmount: 1.5, windSpeed: 22, windGust: 30, uvIndex: 5,  cloudCover: 0.85, symbolName: "cloud.bolt.rain.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(8),  temperature: 31, feelsLike: 34, precipitationChance: 0.65, precipitationAmount: 4.0, windSpeed: 25, windGust: 35, uvIndex: 2,  cloudCover: 0.95, symbolName: "cloud.rain.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(9),  temperature: 30, feelsLike: 33, precipitationChance: 0.70, precipitationAmount: 5.5, windSpeed: 24, windGust: 34, uvIndex: 1,  cloudCover: 0.95, symbolName: "cloud.rain.fill", isDaylight: true),
-            HourlyWeather(date: hourDate(10), temperature: 29, feelsLike: 31, precipitationChance: 0.60, precipitationAmount: 3.0, windSpeed: 20, windGust: 28, uvIndex: 0,  cloudCover: 0.90, symbolName: "cloud.rain.fill", isDaylight: false),
-            HourlyWeather(date: hourDate(11), temperature: 28, feelsLike: 30, precipitationChance: 0.38, precipitationAmount: 0.8, windSpeed: 16, windGust: 22, uvIndex: 0,  cloudCover: 0.80, symbolName: "cloud.drizzle.fill", isDaylight: false),
-            HourlyWeather(date: hourDate(12), temperature: 28, feelsLike: 29, precipitationChance: 0.18, precipitationAmount: 0.0, windSpeed: 13, windGust: 18, uvIndex: 0,  cloudCover: 0.70, symbolName: "cloud.fill", isDaylight: false),
-            HourlyWeather(date: hourDate(13), temperature: 27, feelsLike: 28, precipitationChance: 0.12, precipitationAmount: 0.0, windSpeed: 11, windGust: 15, uvIndex: 0,  cloudCover: 0.55, symbolName: "cloud.fill", isDaylight: false),
-            HourlyWeather(date: hourDate(14), temperature: 27, feelsLike: 28, precipitationChance: 0.08, precipitationAmount: 0.0, windSpeed: 10, windGust: 13, uvIndex: 0,  cloudCover: 0.40, symbolName: "moon.fill", isDaylight: false),
-            HourlyWeather(date: hourDate(15), temperature: 26, feelsLike: 27, precipitationChance: 0.05, precipitationAmount: 0.0, windSpeed: 8,  windGust: 11, uvIndex: 0,  cloudCover: 0.30, symbolName: "moon.stars.fill", isDaylight: false)
-        ]
-
-        let daily: [DailyWeather] = [
-            .init(dayName: "Today", date: "6 Oct", symbolName: "cloud.bolt.rain.fill", precipitationProbability: 0.70, lowTemperature: 25, highTemperature: 35),
+    private static func makeGhaziabadDailyForecast() -> [DailyWeather] {
+        [
+            .init(
+                dayName: "Today", date: "6 Oct", symbolName: "cloud.bolt.rain.fill",
+                precipitationProbability: 0.70, lowTemperature: 25, highTemperature: 35
+            ),
             .init(dayName: "Wed", date: "7 Oct", symbolName: "cloud.sun.fill", lowTemperature: 24, highTemperature: 34),
             .init(dayName: "Thu", date: "8 Oct", symbolName: "sun.max.fill", lowTemperature: 23, highTemperature: 33),
             .init(dayName: "Fri", date: "9 Oct", symbolName: "sun.max.fill", lowTemperature: 23, highTemperature: 34),
             .init(dayName: "Sat", date: "10 Oct", symbolName: "cloud.sun.fill", lowTemperature: 24, highTemperature: 33),
-            .init(dayName: "Sun", date: "11 Oct", symbolName: "cloud.fill", precipitationProbability: 0.30, lowTemperature: 24, highTemperature: 31),
-            .init(dayName: "Mon", date: "12 Oct", symbolName: "cloud.rain.fill", precipitationProbability: 0.65, lowTemperature: 23, highTemperature: 29),
-            .init(dayName: "Tue", date: "13 Oct", symbolName: "cloud.sun.rain.fill", precipitationProbability: 0.20, lowTemperature: 22, highTemperature: 31),
+            .init(
+                dayName: "Sun", date: "11 Oct", symbolName: "cloud.fill",
+                precipitationProbability: 0.30, lowTemperature: 24, highTemperature: 31
+            ),
+            .init(
+                dayName: "Mon", date: "12 Oct", symbolName: "cloud.rain.fill",
+                precipitationProbability: 0.65, lowTemperature: 23, highTemperature: 29
+            ),
+            .init(
+                dayName: "Tue", date: "13 Oct", symbolName: "cloud.sun.rain.fill",
+                precipitationProbability: 0.20, lowTemperature: 22, highTemperature: 31
+            ),
             .init(dayName: "Wed", date: "14 Oct", symbolName: "cloud.sun.fill", lowTemperature: 22, highTemperature: 32),
             .init(dayName: "Thu", date: "15 Oct", symbolName: "sun.max.fill", lowTemperature: 23, highTemperature: 33)
         ]
+    }
+
+    static func makeGhaziabadWeather(status: LocationStatus = .live) -> Weather {
+        let hourly = makeGhaziabadHourlyForecast()
+        let daily = makeGhaziabadDailyForecast()
 
         return Weather(
             cityName: "Ghaziabad",

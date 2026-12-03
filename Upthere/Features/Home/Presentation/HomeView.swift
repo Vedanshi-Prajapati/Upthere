@@ -118,7 +118,7 @@ struct HomeView: View {
 
 // MARK: - WeatherScrollContent
 
-private struct WeatherScrollContent: View {
+struct WeatherScrollContent: View {
     let weather: Weather
     var insights: HomeViewModel.HomeInsights? = nil
     let banner: HomeViewModel.BannerType?
@@ -127,12 +127,12 @@ private struct WeatherScrollContent: View {
     var onRetry: (() -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
-    private var effectiveInsights: HomeViewModel.HomeInsights {
+    var effectiveInsights: HomeViewModel.HomeInsights {
         insights ?? HomeViewModel.HomeInsights(weather: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit)
     }
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.weatherFormatter) private var weatherFormatter
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.weatherFormatter) var weatherFormatter
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -220,26 +220,29 @@ private struct WeatherScrollContent: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            if case .locationFallback(_, let action) = banner {
-                switch action {
-                case .openSettings:
-                    if let onOpenSettings = onOpenSettings {
-                        onOpenSettings()
-                    } else if let url = URL(string: UIApplication.openSettingsURLString),
-                              UIApplication.shared.canOpenURL(url) {
-                        UIApplication.shared.open(url)
-                    }
-                case .retry:
-                    onRetry?()
-                case nil:
-                    break
-                }
-            }
+            handleBannerTap(banner)
         }
         .padding(.bottom, AppTheme.spacingMedium)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("home_banner_action")
         .accessibilitySortPriority(11)
+    }
+
+    private func handleBannerTap(_ banner: HomeViewModel.BannerType) {
+        guard case .locationFallback(_, let action) = banner else { return }
+        switch action {
+        case .openSettings:
+            if let onOpenSettings {
+                onOpenSettings()
+            } else if let url = URL(string: UIApplication.openSettingsURLString),
+                      UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+            }
+        case .retry:
+            onRetry?()
+        case nil:
+            break
+        }
     }
 
     // MARK: Header
@@ -295,7 +298,7 @@ private struct WeatherScrollContent: View {
         .accessibilityIdentifier("hero_section")
     }
 
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     private var heroTextContent: some View {
@@ -337,385 +340,12 @@ private struct WeatherScrollContent: View {
             .padding(.bottom, AppTheme.spacingXLarge)
     }
 
-    // MARK: Alert
-    private func alertSection(_ alert: WeatherAlert) -> some View {
-        Button {
-            onNavigateToInsights?()
-        } label: {
-            WeatherCard(padding: AppTheme.spacingLarge, borderColor: AppTheme.alertAmber.opacity(0.6)) {
-                HStack(alignment: .top, spacing: AppTheme.spacingMedium) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(AppTheme.alertAmber)
-                        .font(.headline)
-                        .padding(.top, 2)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 4) {
-                            if differentiateWithoutColor {
-                                Text("[ALERT]")
-                                    .font(AppFont.captionSemibold)
-                                    .foregroundStyle(AppTheme.alertAmber)
-                            }
-                            Text("Official alert · \(alert.source)")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.alertAmber)
-                        }
-                        Text(alert.title)
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(alert.validUntil)
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.textSecondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(AppTheme.textTertiary)
-                        .font(.subheadline.weight(.medium))
-                        .padding(.top, 2)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .padding(.bottom, AppTheme.spacingXLarge)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("home_alert_button")
-        .accessibilityLabel("Severe weather alert: \(alert.title). \(alert.validUntil)")
-        .accessibilityHint("Opens severe weather alert details")
-    }
-
     // MARK: Divider
     private var divider: some View {
         Rectangle()
             .fill(AppTheme.separator)
             .frame(height: 1)
             .padding(.bottom, AppTheme.spacingXLarge)
-    }
-
-    // MARK: Metrics Grid
-    private var metricsGrid: some View {
-        let dew = weatherFormatter.temp(weather.dewPoint)
-        let wind = weatherFormatter.wind(weather.windSpeed)
-        let vis = weatherFormatter.visibility(weather.visibility)
-        let press = weatherFormatter.pressure(weather.pressure)
-
-        let rows: [(String, String, String, String, String, String)] = [
-            ("Humidity", "\(weather.humidity)%", "Dew point \(dew)",
-             "Wind", wind, weather.windDirection),
-            ("Precipitation", "\(weather.precipitationChance)%", "Next hour",
-             "UV index", "\(weather.uvIndex)", weather.uvDescription),
-            ("Visibility", vis, weather.visibilityDescription,
-             "Pressure", press, weather.pressureTrend),
-        ]
-
-        return WeatherCard(padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)) {
-            VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 0) {
-                            MetricCell(title: row.0, value: row.1, subtitle: row.2)
-                            Rectangle().fill(AppTheme.cardBorderLight).frame(height: 1)
-                            MetricCell(title: row.3, value: row.4, subtitle: row.5)
-                        }
-                    } else {
-                        HStack(alignment: .top, spacing: 0) {
-                            MetricCell(title: row.0, value: row.1, subtitle: row.2)
-                            Rectangle()
-                                .fill(AppTheme.cardBorderLight)
-                                .frame(width: 1)
-                            MetricCell(title: row.3, value: row.4, subtitle: row.5)
-                        }
-                    }
-                    if rows.firstIndex(where: { $0.0 == row.0 }) != rows.count - 1 {
-                        Rectangle()
-                            .fill(AppTheme.cardBorderLight)
-                            .frame(height: 1)
-                    }
-                }
-            }
-        }
-        .padding(.bottom, AppTheme.spacingXLarge)
-    }
-
-    // MARK: UpThere Insight Section
-    private var insightSection: some View {
-        Group {
-            if let rain = effectiveInsights.rainInsight {
-                VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                    Button {
-                        onNavigateToInsights?()
-                    } label: {
-                        VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
-                            HStack(spacing: AppTheme.spacingXSmall) {
-                                Image(systemName: "sparkles")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(AppTheme.textSecondary)
-                                Text("UpThere insight")
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(AppTheme.textSecondary)
-                                    .accessibilityAddTraits(.isHeader)
-                            }
-                            Text(LocalizedStringKey(rain.title))
-                                .font(.headline)
-                                .foregroundStyle(AppTheme.textPrimary)
-                            Text(rain.timeRange)
-                                .font(.title.weight(.light))
-                                .foregroundStyle(AppTheme.textPrimary)
-                                .tracking(-0.5)
-                            Text(LocalizedStringKey(rain.detail))
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("home_insight_button")
-                    .accessibilityLabel("UpThere insight: \(rain.title), \(rain.timeRange). \(rain.detail)")
-                    .accessibilityHint("Opens Insights tab")
-
-                    if rain.isRainWithinTwoHours {
-                        TrackRainButton(
-                            cityName: weather.cityName,
-                            hourly: weather.hourlyForecast
-                        )
-                    }
-                }
-                .padding(.bottom, AppTheme.spacingLarge)
-            } else if weather.precipitationChance < 10 {
-                // Dry day — show a clear summary instead of empty grey dashes
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .symbolRenderingMode(.multicolor)
-                        .symbolVariant(.fill)
-                        .foregroundStyle(AppTheme.textPrimary)
-                        .font(.title3)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("No rain expected today")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Text("Enjoy the dry weather.")
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.textSecondary)
-                    }
-                }
-                .padding(.bottom, AppTheme.spacingLarge)
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    // MARK: Precipitation Bar Chart
-    private var precipitationChart: some View {
-        Group {
-            if !weather.hourlyForecast.isEmpty {
-                WeatherCard(padding: AppTheme.spacingLarge) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                        Text("Precipitation probability")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-
-                        if !effectiveInsights.hasPrecipitationInNext24Hours {
-                            HStack(spacing: AppTheme.spacingSmall) {
-                                Image(systemName: "sun.max.fill")
-                                    .foregroundStyle(AppTheme.alertAmber)
-                                Text("No rain expected in the next 24 hours")
-                                    .font(.footnote)
-                                    .foregroundStyle(AppTheme.textSecondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .frame(height: 44)
-                        } else {
-                            PrecipitationBarChart(hourly: weather.hourlyForecast)
-                                .frame(height: 64)
-                                .accessibilityIdentifier("home_precipitation_chart")
-                        }
-                    }
-                }
-                .padding(.bottom, AppTheme.spacingXLarge)
-            }
-        }
-    }
-
-    // MARK: Temperature Line Chart
-    private var temperatureChart: some View {
-        Group {
-            if !weather.hourlyForecast.isEmpty {
-                WeatherCard(padding: AppTheme.spacingLarge) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-                        VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
-                            Text("How will temperature change?")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            Text("Drag across the chart to see each hour.")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.textSecondary)
-                        }
-
-                        TemperatureLineChart(
-                            hourly: weather.hourlyForecast,
-                            currentTemperature: weather.temperature,
-                            high: weather.highTemperature,
-                            low: weather.lowTemperature
-                        )
-                        .accessibilityIdentifier("temperature_line_chart")
-
-                        let warmingText = effectiveInsights.warmingSummary
-                        if !warmingText.isEmpty {
-                            Text(LocalizedStringKey(warmingText))
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.textSecondary)
-                        }
-                    }
-                }
-                .padding(.bottom, AppTheme.spacingXLarge)
-            }
-        }
-    }
-
-    // MARK: Today Section
-    private var todaySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Today")
-                .font(AppFont.headline)
-                .foregroundStyle(AppTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            WeatherCard(padding: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)) {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 0) {
-                        TodayCell(label: "Chance of rain", value: "\(weather.chanceOfRain)%")
-                        Rectangle().fill(AppTheme.cardBorderLight).frame(height: 1)
-                        TodayCell(label: "Sunrise", value: weather.sunrise.isEmpty ? "6:00 AM" : weather.sunrise)
-                        Rectangle().fill(AppTheme.cardBorderLight).frame(height: 1)
-                        TodayCell(label: "Sunset", value: weather.sunset.isEmpty ? "6:00 PM" : weather.sunset)
-                    }
-                } else {
-                    HStack(alignment: .top, spacing: 0) {
-                        TodayCell(label: "Chance of rain", value: "\(weather.chanceOfRain)%")
-                        Rectangle()
-                            .fill(AppTheme.cardBorderLight)
-                            .frame(width: 1)
-                        TodayCell(label: "Sunrise", value: weather.sunrise.isEmpty ? "6:00 AM" : weather.sunrise)
-                        Rectangle()
-                            .fill(AppTheme.cardBorderLight)
-                            .frame(width: 1)
-                        TodayCell(label: "Sunset", value: weather.sunset.isEmpty ? "6:00 PM" : weather.sunset)
-                    }
-                }
-            }
-        }
-    }
-}
-
-// MARK: - MetricCell
-
-private struct MetricCell: View {
-    let title: String
-    let value: String
-    let subtitle: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
-            Text(LocalizedStringKey(title))
-                .font(.footnote)
-                .foregroundStyle(AppTheme.textSecondary)
-            Text(value)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(AppTheme.textPrimary)
-            Text(LocalizedStringKey(subtitle))
-                .font(.footnote)
-                .foregroundStyle(AppTheme.textSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
-        .padding(.horizontal, AppTheme.spacingLarge)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - TodayCell
-
-private struct TodayCell: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
-            Text(LocalizedStringKey(label))
-                .font(.footnote)
-                .foregroundStyle(AppTheme.textSecondary)
-            Text(value)
-                .font(.headline)
-                .foregroundStyle(AppTheme.textPrimary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
-        .padding(.horizontal, AppTheme.spacingLarge)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - PrecipitationBarChart
-
-private struct PrecipitationBarChart: View {
-    let hourly: [HourlyWeather]
-
-    private var summary: String {
-        let maxPrecip = Int(round((hourly.map(\.precipitationProbability).max() ?? 0) * 100))
-        let peakHour = hourly.max(by: { $0.precipitationProbability < $1.precipitationProbability })
-        if maxPrecip >= 10, let peakHour = peakHour {
-            return "Peak chance of \(maxPrecip)% around \(peakHour.time)"
-        } else {
-            return "No precipitation expected in the next \(hourly.count) hours"
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: AppTheme.spacingSmall) {
-            GeometryReader { geo in
-                let count = max(1, hourly.count)
-                let barWidth: CGFloat = max(2, (geo.size.width - CGFloat(count - 1) * 3) / CGFloat(count))
-                HStack(alignment: .bottom, spacing: 3) {
-                    ForEach(hourly) { item in
-                        let isHighlight = item.precipitationProbability >= 0.50
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(isHighlight ? Color.white.opacity(0.85) : Color.white.opacity(0.30))
-                            .frame(
-                                width: barWidth,
-                                height: max(4, geo.size.height * item.precipitationProbability)
-                            )
-                    }
-                }
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-
-            // Dynamic time labels for key slots
-            if let first = hourly.first, let last = hourly.last {
-                HStack {
-                    Text(first.time)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if hourly.count > 4 {
-                        Text(hourly[hourly.count / 3].time)
-                            .foregroundStyle(AppTheme.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                        Text(hourly[2 * hourly.count / 3].time)
-                            .foregroundStyle(AppTheme.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                    Text(last.time)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                .font(.caption2)
-                .foregroundStyle(AppTheme.textSecondary)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Precipitation probability chart")
-        .accessibilityValue(summary)
     }
 }
 

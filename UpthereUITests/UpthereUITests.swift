@@ -24,6 +24,23 @@ nonisolated final class UpthereUITests: XCTestCase {
         return tabBar
     }
 
+    @MainActor
+    private func selectTab(
+        _ title: String,
+        in tabBar: XCUIElement,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let tabButton = tabBar.buttons[title].firstMatch
+        XCTAssertTrue(tabButton.waitForExistence(timeout: 4), "\(title) tab button should exist", file: file, line: line)
+        tabButton.tap()
+        let selectedPredicate = NSPredicate(format: "isSelected == true")
+        let expectation = XCTNSPredicateExpectation(predicate: selectedPredicate, object: tabButton)
+        if XCTWaiter().wait(for: [expectation], timeout: 2.0) != .completed {
+            tabButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+    }
+
     // MARK: - (1) Cold-launch test using XCTApplicationLaunchMetric
     @MainActor
     func testColdLaunchPerformance() throws {
@@ -265,12 +282,10 @@ nonisolated final class UpthereUITests: XCTestCase {
         XCTAssertFalse(tempChart.label.isEmpty, "Temperature chart accessibility label must not be empty")
 
         // 2. Forecast VoiceOver elements
-        let forecastTab = tabBar.buttons["Forecast"].firstMatch
-        XCTAssertTrue(forecastTab.waitForExistence(timeout: 4))
-        forecastTab.tap()
+        selectTab("Forecast", in: tabBar)
 
         let hourlyBtn = app.descendants(matching: .any)["forecast_hourly_button"].firstMatch
-        XCTAssertTrue(hourlyBtn.waitForExistence(timeout: 4), "Hourly forecast button should exist")
+        XCTAssertTrue(hourlyBtn.waitForExistence(timeout: 6), "Hourly forecast button should exist")
         XCTAssertFalse(hourlyBtn.label.isEmpty, "Hourly forecast button must have VoiceOver label")
 
         let dailyBtn = app.descendants(matching: .any)["forecast_daily_button"].firstMatch
@@ -278,29 +293,23 @@ nonisolated final class UpthereUITests: XCTestCase {
         XCTAssertFalse(dailyBtn.label.isEmpty, "Daily forecast button must have VoiceOver label")
 
         // 3. Insights VoiceOver elements
-        let insightsTab = tabBar.buttons["Insights"].firstMatch
-        XCTAssertTrue(insightsTab.waitForExistence(timeout: 4))
-        insightsTab.tap()
+        selectTab("Insights", in: tabBar)
 
         let insightsHeader = app.staticTexts["Insights"].firstMatch
         XCTAssertTrue(insightsHeader.waitForExistence(timeout: 4) || tabBar.exists)
 
         // 4. Locations VoiceOver elements
-        let locationsTab = tabBar.buttons["Locations"].firstMatch
-        XCTAssertTrue(locationsTab.waitForExistence(timeout: 4))
-        locationsTab.tap()
+        selectTab("Locations", in: tabBar)
 
         let addCityBtn = app.descendants(matching: .any)["add_city_button"].firstMatch
-        XCTAssertTrue(addCityBtn.waitForExistence(timeout: 4), "Add city button should exist")
+        XCTAssertTrue(addCityBtn.waitForExistence(timeout: 6), "Add city button should exist")
         XCTAssertFalse(addCityBtn.label.isEmpty, "Add city button must have VoiceOver label")
 
         // 5. Settings VoiceOver elements
-        let settingsTab = tabBar.buttons["Settings"].firstMatch
-        XCTAssertTrue(settingsTab.waitForExistence(timeout: 4))
-        settingsTab.tap()
+        selectTab("Settings", in: tabBar)
 
         let tempUnitRow = app.descendants(matching: .any)["settings_temp_unit_row"].firstMatch
-        XCTAssertTrue(tempUnitRow.waitForExistence(timeout: 4), "Temperature unit row should exist")
+        XCTAssertTrue(tempUnitRow.waitForExistence(timeout: 6), "Temperature unit row should exist")
         XCTAssertFalse(tempUnitRow.label.isEmpty, "Temperature unit row must have VoiceOver label")
 
         let rainToggle = app.descendants(matching: .any)["settings_rain_alerts_toggle"].firstMatch

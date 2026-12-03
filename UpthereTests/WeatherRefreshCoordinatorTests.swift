@@ -3,139 +3,28 @@ import Foundation
 import CoreLocation
 @testable import Upthere
 
-// MARK: - Test Fakes
-
-/// Lock-protected fake writer for recording snapshot saves and reloads.
-/// Invariant: Access to saved snapshots, reload count, and simulated error is synchronized via `lock`.
-final class FakeWidgetSnapshotWriter: WidgetSnapshotWriting, @unchecked Sendable {
+private final class FirstSlowSecondFastRepository: WeatherRepository, @unchecked Sendable {
     private let lock = NSLock()
-    private var _savedSnapshots: [WidgetSnapshot] = []
-    private var _reloadCount = 0
-    private var _errorToThrow: Error?
+    private var _callCount = 0
 
-    var savedSnapshots: [WidgetSnapshot] {
-        get { lock.withLock { _savedSnapshots } }
-        set { lock.withLock { _savedSnapshots = newValue } }
-    }
-
-    var reloadCount: Int {
-        get { lock.withLock { _reloadCount } }
-        set { lock.withLock { _reloadCount = newValue } }
-    }
-
-    var errorToThrow: Error? {
-        get { lock.withLock { _errorToThrow } }
-        set { lock.withLock { _errorToThrow = newValue } }
-    }
-
-    func save(_ snapshot: WidgetSnapshot) throws {
-        try lock.withLock {
-            if let error = _errorToThrow {
-                throw error
-            }
-            _savedSnapshots.append(snapshot)
+    func fetchCurrentWeather() async throws -> Weather {
+        let count = lock.withLock { () -> Int in
+            _callCount += 1
+            return _callCount
         }
-    }
-
-    func reloadAllTimelines() {
-        lock.withLock {
-            _reloadCount += 1
+        if count == 1 {
+            try await Task.sleep(nanoseconds: 200_000_000)
+            return MockWeatherRepository.makeGhaziabadWeather().withCityName("Stale City")
         }
-    }
-}
-
-/// Lock-protected fake spotlight indexer recording indexed weather instances.
-/// Invariant: Access to `indexedWeathers` is synchronized via `lock`.
-final class FakeSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _indexedWeathers: [Weather] = []
-
-    var indexedWeathers: [Weather] {
-        get { lock.withLock { _indexedWeathers } }
-        set { lock.withLock { _indexedWeathers = newValue } }
+        return MockWeatherRepository.makeGhaziabadWeather().withCityName("Fresh City")
     }
 
-    func indexWeather(_ weather: Weather) async {
-        lock.withLock {
-            _indexedWeathers.append(weather)
-        }
-    }
-}
-
-/// Lock-protected fake rain activity updater recording update calls.
-/// Invariant: Access to `updateCalls` is synchronized via `lock`.
-final class FakeRainActivityUpdater: RainActivityUpdating, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _updateCalls: [(hourly: [HourlyWeather], city: String?)] = []
-
-    var updateCalls: [(hourly: [HourlyWeather], city: String?)] {
-        get { lock.withLock { _updateCalls } }
-        set { lock.withLock { _updateCalls = newValue } }
-    }
-
-    func updateOnForegroundRefresh(hourly: [HourlyWeather], city: String?) async {
-        lock.withLock {
-            _updateCalls.append((hourly, city))
-        }
-    }
-}
-
-/// Lock-protected spy notification scheduler recording refresh and schedule calls.
-/// Invariant: Access to recorded refresh calls and scheduled requests is synchronized via `lock`.
-final class SpyNotificationScheduler: NotificationScheduling, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _handleRefreshCalls: [(weather: Weather, rainEnabled: Bool, severeEnabled: Bool, now: Date)] = []
-    private var _scheduledRequests: [LocalNotificationRequest] = []
-
-    var handleRefreshCalls: [(weather: Weather, rainEnabled: Bool, severeEnabled: Bool, now: Date)] {
-        get { lock.withLock { _handleRefreshCalls } }
-        set { lock.withLock { _handleRefreshCalls = newValue } }
-    }
-
-    var scheduledRequests: [LocalNotificationRequest] {
-        get { lock.withLock { _scheduledRequests } }
-        set { lock.withLock { _scheduledRequests = newValue } }
-    }
-
-    func requestAuthorization() async -> Bool { true }
-    func authorizationStatus() async -> NotificationAuthorizationStatus { .authorized }
-    func schedule(_ request: LocalNotificationRequest) async throws {
-        lock.withLock {
-            _scheduledRequests.append(request)
-        }
-    }
-    func cancel(id: String) async {}
-    func cancelAll() async {}
-    func isAlertDelivered(id: String) -> Bool { false }
-    func markAlertDelivered(id: String) {}
-
-    func handleWeatherRefresh(
-        weather: Weather,
-        rainAlertsEnabled: Bool,
-        severeAlertsEnabled: Bool,
-        now: Date
-    ) async {
-        lock.withLock {
-            _handleRefreshCalls.append((weather, rainAlertsEnabled, severeAlertsEnabled, now))
-        }
-    }
-}
-
-/// Lock-protected fake fetch metrics counter.
-/// Invariant: Access to `recordFetchCount` is synchronized via `lock`.
-final class FakeFetchMetrics: FetchMetrics, @unchecked Sendable {
-    private let lock = NSLock()
-    private var _recordFetchCount = 0
-
-    var recordFetchCount: Int {
-        get { lock.withLock { _recordFetchCount } }
-        set { lock.withLock { _recordFetchCount = newValue } }
-    }
-
-    func recordWeatherFetch() {
-        lock.withLock {
-            _recordFetchCount += 1
-        }
+    func fetchWeather(
+        for location: CLLocation,
+        cityName: String,
+        locationSubtitle: String
+    ) async throws -> Weather {
+        try await fetchCurrentWeather()
     }
 }
 
@@ -325,43 +214,6 @@ struct WeatherRefreshCoordinatorTests {
             fetchMetrics: metrics,
             defaults: mockDefaults
         )
-
-        /// Lock-protected test repository simulating slow first fetch and fast second fetch.
-        /// Invariant: `callCount` access and increment are protected by `lock`.
-        final class FirstSlowSecondFastRepository: WeatherRepository, @unchecked Sendable {
-            private let lock = NSLock()
-            private var _callCount = 0
-
-            func fetchCurrentWeather() async throws -> Weather {
-                let count = lock.withLock { () -> Int in
-                    _callCount += 1
-                    return _callCount
-                }
-                if count == 1 {
-                    try await Task.sleep(nanoseconds: 200_000_000)
-                    return MockWeatherRepository.makeGhaziabadWeather().withCityName("Stale City")
-                } else {
-                    return MockWeatherRepository.makeGhaziabadWeather().withCityName("Fresh City")
-                }
-            }
-
-            func fetchWeather(
-                for location: CLLocation,
-                cityName: String,
-                locationSubtitle: String
-            ) async throws -> Weather {
-                let count = lock.withLock { () -> Int in
-                    _callCount += 1
-                    return _callCount
-                }
-                if count == 1 {
-                    try await Task.sleep(nanoseconds: 200_000_000)
-                    return MockWeatherRepository.makeGhaziabadWeather().withCityName("Stale City")
-                } else {
-                    return MockWeatherRepository.makeGhaziabadWeather().withCityName("Fresh City")
-                }
-            }
-        }
 
         let repo = FirstSlowSecondFastRepository()
         let useCase = GetWeatherUseCase(repository: repo)

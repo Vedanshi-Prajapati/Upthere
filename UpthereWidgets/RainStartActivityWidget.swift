@@ -63,7 +63,10 @@ public struct RainStartActivityWidget: Widget {
                             .font(.caption)
                             .foregroundStyle(AppTheme.textTertiary)
 
-                        Text("Ending around \(Text(context.state.endTime, style: .time).fontWeight(.semibold).foregroundStyle(AppTheme.textPrimary))")
+                        let expandedEndTime = Text(context.state.endTime, style: .time)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(AppTheme.textPrimary)
+                        Text("Ending around \(expandedEndTime)")
                             .font(.caption)
                             .foregroundStyle(AppTheme.textTertiary)
 
@@ -158,7 +161,10 @@ private struct RainActivityLockScreenView: View {
                             .font(.caption)
                             .foregroundStyle(AppTheme.textTertiary)
 
-                        Text("Expected end around \(Text(context.state.endTime, style: .time).fontWeight(.semibold).foregroundStyle(AppTheme.textPrimary))")
+                        let lockScreenEndTime = Text(context.state.endTime, style: .time)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(AppTheme.textPrimary)
+                        Text("Expected end around \(lockScreenEndTime)")
                             .font(.caption)
                             .foregroundStyle(AppTheme.textTertiary)
                     }

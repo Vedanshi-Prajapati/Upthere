@@ -33,44 +33,7 @@ final class AppContainer {
         let locManager = locationsManager ?? SavedLocationsManager()
         self.locationsManager = locManager
 
-        let repository: any WeatherRepository
-        #if DEBUG
-        let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        if isTesting || ProcessInfo.processInfo.arguments.contains("-useMockRepository") {
-            if let condIdx = ProcessInfo.processInfo.arguments.firstIndex(of: "-mockCondition"),
-               condIdx + 1 < ProcessInfo.processInfo.arguments.count {
-                let condName = ProcessInfo.processInfo.arguments[condIdx + 1]
-                let (condition, symbol): (String, String) = {
-                    switch condName.lowercased() {
-                    case "clear", "sunny", "clearday":
-                        return ("Sunny", "sun.max.fill")
-                    case "partlycloudy":
-                        return ("Partly Cloudy", "cloud.sun.fill")
-                    case "rain", "rainy":
-                        return ("Heavy Rain", "cloud.rain.fill")
-                    case "snow", "snowy":
-                        return ("Brisk Snow", "snowflake")
-                    case "fog", "cloudy", "overcast":
-                        return ("Dense Fog", "cloud.fog.fill")
-                    case "night":
-                        return ("Clear Night", "moon.stars.fill")
-                    default:
-                        return (condName, "cloud.sun.fill")
-                    }
-                }()
-                repository = MockWeatherRepository(
-                    mockWeather: MockWeatherRepository.makeWeather(condition: condition, symbolName: symbol),
-                    delayNanoseconds: 0
-                )
-            } else {
-                repository = MockWeatherRepository(delayNanoseconds: 0)
-            }
-        } else {
-            repository = weatherRepository ?? WeatherKitWeatherRepository(locationService: locService)
-        }
-        #else
-        repository = weatherRepository ?? WeatherKitWeatherRepository(locationService: locService)
-        #endif
+        let repository = Self.makeRepository(weatherRepository: weatherRepository, locationService: locService)
         self.weatherRepository = repository
         let useCase = GetWeatherUseCase(repository: repository)
         self.getWeatherUseCase = useCase
@@ -81,16 +44,12 @@ final class AppContainer {
             locationService: locService,
             notificationScheduler: scheduler
         )
-        let widgetWriter = WidgetSnapshotStore.shared
-        let spotlightIndexer = SpotlightService.shared
-        let rainUpdater = RainActivityManager.shared
-        let metrics = AppSignposts.shared
         let coordinator = WeatherRefreshCoordinator(
-            widgetSnapshotWriter: widgetWriter,
-            spotlightIndexer: spotlightIndexer,
-            rainActivityUpdater: rainUpdater,
+            widgetSnapshotWriter: WidgetSnapshotStore.shared,
+            spotlightIndexer: SpotlightService.shared,
+            rainActivityUpdater: RainActivityManager.shared,
             notificationScheduler: scheduler,
-            fetchMetrics: metrics,
+            fetchMetrics: AppSignposts.shared,
             defaults: AppGroup.defaults
         )
 
@@ -101,14 +60,7 @@ final class AppContainer {
             locationsManager: locManager,
             locationService: locService,
             defaults: AppGroup.defaults,
-            openSettingsAction: {
-                #if canImport(UIKit)
-                if let url = URL(string: UIApplication.openSettingsURLString),
-                   UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url)
-                }
-                #endif
-            }
+            openSettingsAction: Self.openAppSettings
         )
 
         self.backgroundRefreshManager = BackgroundWeatherRefreshManager(
@@ -117,6 +69,53 @@ final class AppContainer {
             locationsManager: locManager
         )
     }
+
+    private static func openAppSettings() {
+        #if canImport(UIKit)
+        if let url = URL(string: UIApplication.openSettingsURLString),
+           UIApplication.shared.canOpenURL(url) {
+            UIApplication.shared.open(url)
+        }
+        #endif
+    }
+
+    private static func makeRepository(
+        weatherRepository: (any WeatherRepository)?,
+        locationService: LocationService
+    ) -> any WeatherRepository {
+        #if DEBUG
+        let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        if isTesting || ProcessInfo.processInfo.arguments.contains("-useMockRepository") {
+            return makeMockRepository()
+        }
+        #endif
+        return weatherRepository ?? WeatherKitWeatherRepository(locationService: locationService)
+    }
+
+    #if DEBUG
+    private static func makeMockRepository() -> MockWeatherRepository {
+        guard let condIdx = ProcessInfo.processInfo.arguments.firstIndex(of: "-mockCondition"),
+              condIdx + 1 < ProcessInfo.processInfo.arguments.count else {
+            return MockWeatherRepository(delayNanoseconds: 0)
+        }
+        let condName = ProcessInfo.processInfo.arguments[condIdx + 1]
+        let (condition, symbol): (String, String) = {
+            switch condName.lowercased() {
+            case "clear", "sunny", "clearday": return ("Sunny", "sun.max.fill")
+            case "partlycloudy": return ("Partly Cloudy", "cloud.sun.fill")
+            case "rain", "rainy": return ("Heavy Rain", "cloud.rain.fill")
+            case "snow", "snowy": return ("Brisk Snow", "snowflake")
+            case "fog", "cloudy", "overcast": return ("Dense Fog", "cloud.fog.fill")
+            case "night": return ("Clear Night", "moon.stars.fill")
+            default: return (condName, "cloud.sun.fill")
+            }
+        }()
+        return MockWeatherRepository(
+            mockWeather: MockWeatherRepository.makeWeather(condition: condition, symbolName: symbol),
+            delayNanoseconds: 0
+        )
+    }
+    #endif
 
     func makeHomeViewModel() -> HomeViewModel {
         homeViewModel

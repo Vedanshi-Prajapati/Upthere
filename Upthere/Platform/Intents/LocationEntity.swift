@@ -46,12 +46,14 @@ struct LocationEntityQuery: EntityQuery, EnumerableEntityQuery, Sendable {
             }
 
             // Always provide current location option
+            let fallbackCoord = LocationService.fallbackCoordinate.coordinate
+            let currentCoord = LocationService.shared.currentLocation?.coordinate
             let current = LocationEntity(
                 id: "current",
                 name: "Current Location",
                 region: LocationService.shared.currentCityName,
-                latitude: LocationService.shared.currentLocation?.coordinate.latitude ?? LocationService.fallbackCoordinate.coordinate.latitude,
-                longitude: LocationService.shared.currentLocation?.coordinate.longitude ?? LocationService.fallbackCoordinate.coordinate.longitude
+                latitude: currentCoord?.latitude ?? fallbackCoord.latitude,
+                longitude: currentCoord?.longitude ?? fallbackCoord.longitude
             )
             entities.insert(current, at: 0)
             return entities

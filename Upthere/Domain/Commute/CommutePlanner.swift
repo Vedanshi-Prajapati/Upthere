@@ -48,29 +48,9 @@ public struct CommuteSample: Sendable, Equatable {
     }
 }
 
-/// Samples a polyline evenly by distance with ETAs and progress fractions.
-/// Handles zero-length routes, single-point routes, and repeated points safely without division by zero.
-public func sampleRoute(
-    route: [CLLocationCoordinate2D],
-    travelTime: TimeInterval,
-    departure: Date,
-    count: Int = 4
-) -> [CommuteSample] {
-    guard count > 0, !route.isEmpty else {
-        return []
-    }
-
-    if count == 1 {
-        return [CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0)]
-    }
-
-    if route.count == 1 {
-        return (0..<count).map { _ in
-            CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0)
-        }
-    }
-
-    // Compute cumulative segment distances along polyline
+private func computeRouteDistances(
+    route: [CLLocationCoordinate2D]
+) -> (segmentDistances: [CLLocationDistance], cumulativeDistances: [CLLocationDistance], totalDistance: CLLocationDistance) {
     var segmentDistances: [CLLocationDistance] = []
     segmentDistances.reserveCapacity(route.count - 1)
     var cumulativeDistances: [CLLocationDistance] = [0.0]
@@ -85,17 +65,32 @@ public func sampleRoute(
         totalDistance += d
         cumulativeDistances.append(totalDistance)
     }
+    return (segmentDistances, cumulativeDistances, totalDistance)
+}
 
-    // Handles repeated points or zero-length route without dividing by zero
+/// Samples a polyline evenly by distance with ETAs and progress fractions.
+/// Handles zero-length routes, single-point routes, and repeated points safely without division by zero.
+public func sampleRoute(
+    route: [CLLocationCoordinate2D],
+    travelTime: TimeInterval,
+    departure: Date,
+    count: Int = 4
+) -> [CommuteSample] {
+    guard count > 0, !route.isEmpty else { return [] }
+    if count == 1 {
+        return [CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0)]
+    }
+    if route.count == 1 {
+        return (0..<count).map { _ in CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0) }
+    }
+
+    let (segmentDistances, cumulativeDistances, totalDistance) = computeRouteDistances(route: route)
     if totalDistance <= 0.0 {
-        return (0..<count).map { _ in
-            CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0)
-        }
+        return (0..<count).map { _ in CommuteSample(coordinate: route[0], eta: departure, fraction: 0.0) }
     }
 
     var samples: [CommuteSample] = []
     samples.reserveCapacity(count)
-
     var currentSegmentIndex = 0
 
     for k in 0..<count {
@@ -107,7 +102,6 @@ public func sampleRoute(
             samples.append(CommuteSample(coordinate: route[0], eta: eta, fraction: fraction))
             continue
         }
-
         if k == count - 1 {
             samples.append(CommuteSample(coordinate: route[route.count - 1], eta: eta, fraction: fraction))
             continue
@@ -122,17 +116,16 @@ public func sampleRoute(
         let startDist = cumulativeDistances[currentSegmentIndex]
         let p0 = route[currentSegmentIndex]
         let p1 = route[currentSegmentIndex + 1]
-
         let coord: CLLocationCoordinate2D
         if segLen <= 0.0 {
             coord = p0
         } else {
             let t = max(0.0, min(1.0, (targetDistance - startDist) / segLen))
-            let lat = p0.latitude + t * (p1.latitude - p0.latitude)
-            let lon = p0.longitude + t * (p1.longitude - p0.longitude)
-            coord = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            coord = CLLocationCoordinate2D(
+                latitude: p0.latitude + t * (p1.latitude - p0.latitude),
+                longitude: p0.longitude + t * (p1.longitude - p0.longitude)
+            )
         }
-
         samples.append(CommuteSample(coordinate: coord, eta: eta, fraction: fraction))
     }
 

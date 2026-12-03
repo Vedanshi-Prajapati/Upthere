@@ -18,7 +18,8 @@ enum IntentDialogSnippetBuilder {
         let highStr = "\(Int(round(weather.highTemperature)))°"
         let lowStr = "\(Int(round(weather.lowTemperature)))°"
 
-        return "It's currently \(tempStr) and \(condition) in \(weather.cityName), with a high of \(highStr), low of \(lowStr), and \(rainChance)% chance of rain."
+        return "It's currently \(tempStr) and \(condition) in \(weather.cityName), "
+            + "with a high of \(highStr), low of \(lowStr), and \(rainChance)% chance of rain."
     }
 
     static func makeWeatherSnippetView(for weather: Weather) -> some View {

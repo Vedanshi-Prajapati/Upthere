@@ -31,7 +31,10 @@ final class SpotlightService: SpotlightIndexing {
 
         let attributeSet = CSSearchableItemAttributeSet(contentType: .content)
         attributeSet.title = "\(weather.cityName) Weather · \(tempInt)° \(weather.condition)"
-        attributeSet.contentDescription = "Feels like \(Int(round(weather.feelsLike)))°. High \(highInt)°, Low \(lowInt)°. \(rainChance)% chance of rain. \(weather.description)"
+        let feelsInt = Int(round(weather.feelsLike))
+        attributeSet.contentDescription =
+            "Feels like \(feelsInt)°. High \(highInt)°, Low \(lowInt)°. "
+            + "\(rainChance)% chance of rain. \(weather.description)"
         attributeSet.keywords = [
             "Weather",
             "UpThere",
@@ -59,10 +62,19 @@ final class SpotlightService: SpotlightIndexing {
         let lonStr = weather.longitude.map { "\($0)" } ?? "nil"
 
         index.indexSearchableItems([item]) { [weak self] error in
+            let city = weather.cityName
             if let error = error {
-                self?.logger.error("Failed to index weather for \(weather.cityName, privacy: .private) (lat: \(latStr, privacy: .private), lon: \(lonStr, privacy: .private)): \(error.localizedDescription)")
+                let errDesc = error.localizedDescription
+                self?.logger.error(
+                    """
+                    Failed to index weather for \(city, privacy: .private) \
+                    (\(latStr, privacy: .private), \(lonStr, privacy: .private)): \(errDesc)
+                    """
+                )
             } else {
-                self?.logger.debug("Successfully indexed weather for \(weather.cityName, privacy: .private) (lat: \(latStr, privacy: .private), lon: \(lonStr, privacy: .private))")
+                self?.logger.debug(
+                    "Indexed weather for \(city, privacy: .private) (\(latStr, privacy: .private), \(lonStr, privacy: .private))"
+                )
             }
         }
     }

@@ -20,7 +20,10 @@ public struct WCAGHelper {
         return 0.2126 * rLin + 0.7152 * gLin + 0.0722 * bLin
     }
 
-    public static func composite(fg: (r: Double, g: Double, b: Double, a: Double), bg: (r: Double, g: Double, b: Double)) -> (r: Double, g: Double, b: Double) {
+    public static func composite(
+        fg: (r: Double, g: Double, b: Double, a: Double),
+        bg: (r: Double, g: Double, b: Double)
+    ) -> (r: Double, g: Double, b: Double) {
         let compR = fg.a * fg.r + (1.0 - fg.a) * bg.r
         let compG = fg.a * fg.g + (1.0 - fg.a) * bg.g
         let compB = fg.a * fg.b + (1.0 - fg.a) * bg.b

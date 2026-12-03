@@ -267,7 +267,13 @@ extension ForecastView {
                                 )
                             )
                             .frame(height: appeared ? max(4, pct * geo.size.height) : 4)
-                            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.7).delay(Double(day.dayName.hashValue % 5) * 0.05), value: appeared)
+                            .animation(
+                                reduceMotion
+                                    ? nil
+                                    : .spring(response: 0.5, dampingFraction: 0.7)
+                                        .delay(Double(day.dayName.hashValue % 5) * 0.05),
+                                value: appeared
+                            )
                     }
                 }
 
@@ -288,57 +294,50 @@ extension ForecastView {
 
 // MARK: - Audio Graph Accessibility Descriptors
 
-struct HourlyPrecipitationChartDescriptor: AXChartDescriptorRepresentable {
-    let items: [HourlyWeather]
-    let summary: String
-
-    func makeChartDescriptor() -> AXChartDescriptor {
-        guard !items.isEmpty else {
+private enum PrecipitationChartDescriptorBuilder {
+    static func make(
+        title: String,
+        axisTitle: String,
+        seriesName: String,
+        entries: [(label: String, probability: Double)],
+        summary: String
+    ) -> AXChartDescriptor {
+        guard !entries.isEmpty else {
             return AXChartDescriptor(
-                title: "Hourly Precipitation Forecast",
+                title: title,
                 summary: summary,
-                xAxis: AXCategoricalDataAxisDescriptor(title: "Time", categoryOrder: []),
+                xAxis: AXCategoricalDataAxisDescriptor(title: axisTitle, categoryOrder: []),
                 yAxis: AXNumericDataAxisDescriptor(title: "Precipitation Probability", range: 0...100, gridlinePositions: []) { _ in "" },
                 additionalAxes: [],
                 series: []
             )
         }
-
-        let xAxis = AXCategoricalDataAxisDescriptor(
-            title: "Time",
-            categoryOrder: items.map(\.time)
-        )
+        let xAxis = AXCategoricalDataAxisDescriptor(title: axisTitle, categoryOrder: entries.map(\.label))
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Precipitation Probability",
             range: 0...100,
             gridlinePositions: [0, 25, 50, 75, 100]
-        ) { value in
-            "\(Int(round(value)))%"
+        ) { "\(Int(round($0)))%" }
+        let points = entries.map { entry in
+            let pct = Int(round(entry.probability * 100))
+            return AXDataPoint(x: entry.label, y: Double(pct), additionalValues: [], label: "\(entry.label): \(pct)% chance")
         }
+        let series = AXDataSeriesDescriptor(name: seriesName, isContinuous: false, dataPoints: points)
+        return AXChartDescriptor(title: title, summary: summary, xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series])
+    }
+}
 
-        let dataPoints = items.map { item in
-            let pct = Int(round(item.precipitationProbability * 100))
-            return AXDataPoint(
-                x: item.time,
-                y: Double(pct),
-                additionalValues: [],
-                label: "\(item.time): \(pct)% chance"
-            )
-        }
+struct HourlyPrecipitationChartDescriptor: AXChartDescriptorRepresentable {
+    let items: [HourlyWeather]
+    let summary: String
 
-        let series = AXDataSeriesDescriptor(
-            name: "Precipitation Chance",
-            isContinuous: false,
-            dataPoints: dataPoints
-        )
-
-        return AXChartDescriptor(
+    func makeChartDescriptor() -> AXChartDescriptor {
+        PrecipitationChartDescriptorBuilder.make(
             title: "Hourly Precipitation Forecast",
-            summary: summary,
-            xAxis: xAxis,
-            yAxis: yAxis,
-            additionalAxes: [],
-            series: [series]
+            axisTitle: "Time",
+            seriesName: "Precipitation Chance",
+            entries: items.map { ($0.time, $0.precipitationProbability) },
+            summary: summary
         )
     }
 }
@@ -348,52 +347,12 @@ struct DailyPrecipitationChartDescriptor: AXChartDescriptorRepresentable {
     let summary: String
 
     func makeChartDescriptor() -> AXChartDescriptor {
-        guard !days.isEmpty else {
-            return AXChartDescriptor(
-                title: "Daily Precipitation Forecast",
-                summary: summary,
-                xAxis: AXCategoricalDataAxisDescriptor(title: "Day", categoryOrder: []),
-                yAxis: AXNumericDataAxisDescriptor(title: "Precipitation Probability", range: 0...100, gridlinePositions: []) { _ in "" },
-                additionalAxes: [],
-                series: []
-            )
-        }
-
-        let xAxis = AXCategoricalDataAxisDescriptor(
-            title: "Day",
-            categoryOrder: days.map(\.dayName)
-        )
-        let yAxis = AXNumericDataAxisDescriptor(
-            title: "Precipitation Probability",
-            range: 0...100,
-            gridlinePositions: [0, 25, 50, 75, 100]
-        ) { value in
-            "\(Int(round(value)))%"
-        }
-
-        let dataPoints = days.map { item in
-            let pct = Int(round(item.precipitationProbability * 100))
-            return AXDataPoint(
-                x: item.dayName,
-                y: Double(pct),
-                additionalValues: [],
-                label: "\(item.dayName): \(pct)% chance"
-            )
-        }
-
-        let series = AXDataSeriesDescriptor(
-            name: "Daily Precipitation Chance",
-            isContinuous: false,
-            dataPoints: dataPoints
-        )
-
-        return AXChartDescriptor(
+        PrecipitationChartDescriptorBuilder.make(
             title: "Daily Precipitation Forecast",
-            summary: summary,
-            xAxis: xAxis,
-            yAxis: yAxis,
-            additionalAxes: [],
-            series: [series]
+            axisTitle: "Day",
+            seriesName: "Daily Precipitation Chance",
+            entries: days.map { ($0.dayName, $0.precipitationProbability) },
+            summary: summary
         )
     }
 }

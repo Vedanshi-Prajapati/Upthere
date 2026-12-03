@@ -1,98 +1,7 @@
 import Foundation
 import CoreLocation
-@preconcurrency import MapKit
 import Observation
 import os
-
-enum LocationResolutionStatus: Equatable, Sendable {
-    case liveGPS(CLLocation)
-    case approximateGPS(CLLocation)
-    case manualSelected(SavedLocation)
-    case fallbackDefault(reason: String)
-}
-
-enum LocationServiceError: LocalizedError, Sendable {
-    case servicesDisabled
-    case permissionDenied
-    case restricted
-    case timeout
-    case invalidCoordinates
-
-    var errorDescription: String? {
-        switch self {
-        case .servicesDisabled:
-            return "Location Services are disabled on this device."
-        case .permissionDenied:
-            return "Location permission was denied. You can enable it in iOS Settings."
-        case .restricted:
-            return "Location access is restricted on this device."
-        case .timeout:
-            return "Location request timed out. Using fallback location."
-        case .invalidCoordinates:
-            return "Received invalid GPS coordinates."
-        }
-    }
-}
-
-extension LocationStatus {
-    static func from(_ error: LocationServiceError) -> LocationStatus {
-        switch error {
-        case .permissionDenied:
-            return .denied
-        case .restricted:
-            return .restricted
-        case .servicesDisabled:
-            return .servicesDisabled
-        case .timeout:
-            return .timedOut
-        case .invalidCoordinates:
-            return .unavailable
-        }
-    }
-
-    static func from(_ error: Error?) -> LocationStatus {
-        guard let error = error else { return .live }
-        if let locError = error as? LocationServiceError {
-            return from(locError)
-        }
-        return .unavailable
-    }
-}
-
-protocol LocationManagerProtocol: AnyObject {
-    var delegate: CLLocationManagerDelegate? { get set }
-    var desiredAccuracy: CLLocationAccuracy { get set }
-    var distanceFilter: CLLocationDistance { get set }
-    var authorizationStatus: CLAuthorizationStatus { get }
-    var accuracyAuthorization: CLAccuracyAuthorization { get }
-    func requestWhenInUseAuthorization()
-    func requestLocation()
-    func startUpdatingLocation()
-    func stopUpdatingLocation()
-}
-
-extension CLLocationManager: LocationManagerProtocol {}
-
-protocol GeocoderProtocol: Sendable {
-    func reverseGeocode(location: CLLocation) async throws -> String?
-}
-
-final class SystemGeocoder: GeocoderProtocol {
-    func reverseGeocode(location: CLLocation) async throws -> String? {
-        guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
-        let mapItems = try await request.mapItems
-        // Convert MKReverseGeocodingRequest results to a plain Sendable struct inside callback before returning
-        let firstItem: MapItemData? = mapItems.first.map { item in
-            MapItemData(
-                name: item.name,
-                locality: item.addressRepresentations?.cityName,
-                region: item.addressRepresentations?.regionName,
-                coordinate: item.location.coordinate
-            )
-        }
-        return firstItem?.locality ?? firstItem?.name
-    }
-}
 
 @Observable
 @MainActor
@@ -103,27 +12,6 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     static let fallbackCoordinate = CLLocation(latitude: 28.6692, longitude: 77.4538)
     static let fallbackCityName = "Ghaziabad"
     static let fallbackRegionName = "Uttar Pradesh, India"
-
-    static let presetCities: [(name: String, lat: Double, lon: Double)] = [
-        ("Sydney", -33.8688, 151.2093),
-        ("Cupertino", 37.3230, -122.0322),
-        ("San Francisco", 37.7749, -122.4194),
-        ("New York", 40.7128, -74.0060),
-        ("London", 51.5074, -0.1278),
-        ("Tokyo", 35.6762, 139.6503),
-        ("Paris", 48.8566, 2.3522),
-        ("Berlin", 52.5200, 13.4050),
-        ("Dubai", 25.2048, 55.2708),
-        ("Singapore", 1.3521, 103.8198),
-        ("Delhi", 28.6139, 77.2090),
-        ("Ghaziabad", 28.6692, 77.4538),
-        ("Mumbai", 19.0760, 72.8777),
-        ("Bengaluru", 12.9716, 77.5946),
-        ("Pune", 18.5204, 73.8567),
-        ("Jaipur", 26.9124, 75.7873),
-        ("Chennai", 13.0827, 80.2707),
-        ("Kolkata", 22.5726, 88.3639)
-    ]
 
     private(set) var authorizationStatus: CLAuthorizationStatus
     private(set) var accuracyAuthorization: CLAccuracyAuthorization
@@ -150,15 +38,15 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     private let clManager: any LocationManagerProtocol
     private let isLocationServicesEnabledProvider: (@Sendable () -> Bool)?
-    private let timeoutSleep: @Sendable (Duration) async throws -> Void
+    let timeoutSleep: @Sendable (Duration) async throws -> Void
     private let requestTimeout: Duration
-    private let geocodeTimeout: Duration
-    private let geocoder: any GeocoderProtocol
-    private let savedLocationsProvider: (@Sendable () -> [SavedLocation])?
+    let geocodeTimeout: Duration
+    let geocoder: any GeocoderProtocol
+    let savedLocationsProvider: (@Sendable () -> [SavedLocation])?
     private var locationContinuations: [CheckedContinuation<CLLocation, Error>] = []
     private var authContinuations: [CheckedContinuation<CLAuthorizationStatus, Never>] = []
     private var requestGeneration: Int = 0
-    private var geocodeCache: [String: (cityName: String, subtitle: String)] = [:]
+    var geocodeCache: [String: (cityName: String, subtitle: String)] = [:]
 
     convenience override init() {
         self.init(manager: CLLocationManager(), isLocationServicesEnabledProvider: nil)
@@ -251,21 +139,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         }
 
         // If authorization is not determined yet, wait for user response via locationManagerDidChangeAuthorization
-        if authorizationStatus == .notDetermined {
-            requestAuthorization()
-            let newStatus = await withCheckedContinuation { continuation in
-                self.authContinuations.append(continuation)
-            }
-            #if os(iOS)
-            guard newStatus == .authorizedWhenInUse || newStatus == .authorizedAlways else {
-                throw LocationServiceError.permissionDenied
-            }
-            #else
-            guard newStatus == .authorizedAlways else {
-                throw LocationServiceError.permissionDenied
-            }
-            #endif
-        }
+        try await awaitAuthorizationIfNeeded()
 
         guard isAuthorized else {
             throw LocationServiceError.permissionDenied
@@ -300,6 +174,23 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         return location
     }
 
+    private func awaitAuthorizationIfNeeded() async throws {
+        guard authorizationStatus == .notDetermined else { return }
+        requestAuthorization()
+        let newStatus = await withCheckedContinuation { continuation in
+            self.authContinuations.append(continuation)
+        }
+        #if os(iOS)
+        guard newStatus == .authorizedWhenInUse || newStatus == .authorizedAlways else {
+            throw LocationServiceError.permissionDenied
+        }
+        #else
+        guard newStatus == .authorizedAlways else {
+            throw LocationServiceError.permissionDenied
+        }
+        #endif
+    }
+
     private func handleTimeout(for generation: Int) {
         guard self.requestGeneration == generation else {
             // Newer request already in flight or already resolved
@@ -326,113 +217,10 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         return true
     }
 
-    func matchSavedOrPresetCity(for location: CLLocation, savedLocations: [SavedLocation]? = nil) -> String? {
-        var closestMatch: (name: String, distance: CLLocationDistance)?
-
-        let savedList = savedLocations ?? savedLocationsProvider?() ?? []
-        for s in savedList {
-            guard !s.isCurrentLocation, let lat = s.latitude, let lon = s.longitude else { continue }
-            let sLoc = CLLocation(latitude: lat, longitude: lon)
-            let dist = location.distance(from: sLoc)
-            if dist <= 25_000 {
-                if let closest = closestMatch {
-                    if dist < closest.distance {
-                        closestMatch = (s.cityName, dist)
-                    }
-                } else {
-                    closestMatch = (s.cityName, dist)
-                }
-            }
-        }
-
-        for p in Self.presetCities {
-            let pLoc = CLLocation(latitude: p.lat, longitude: p.lon)
-            let dist = location.distance(from: pLoc)
-            if dist <= 25_000 {
-                if let closest = closestMatch {
-                    if dist < closest.distance {
-                        closestMatch = (p.name, dist)
-                    }
-                } else {
-                    closestMatch = (p.name, dist)
-                }
-            }
-        }
-
-        return closestMatch?.name
-    }
-
     func updateCity(_ cityName: String, subtitle: String) {
         self.currentCityName = cityName
         self.currentSubtitle = subtitle
         self.onCityResolved?(cityName)
-    }
-
-    /// Pure reverse geocode: returns (cityName, subtitle) without mutating currentCityName or currentSubtitle.
-    func reverseGeocode(location: CLLocation) async -> (cityName: String, subtitle: String) {
-        guard isValidCoordinate(location.coordinate) else {
-            return (Self.fallbackCityName, "Default location · \(Self.fallbackRegionName)")
-        }
-
-        let latRounded = String(format: "%.2f", location.coordinate.latitude)
-        let lonRounded = String(format: "%.2f", location.coordinate.longitude)
-        let cacheKey = "\(latRounded),\(lonRounded)"
-
-        if let cached = geocodeCache[cacheKey] {
-            return (cached.cityName, isReducedAccuracy ? "Approximate location" : formatCurrentDateSubtitle())
-        }
-
-        // Reverse geocode with timeout
-        let geocodedCity: String?
-        if geocodeTimeout <= .zero {
-            geocodedCity = nil
-        } else {
-            geocodedCity = await withTaskGroup(of: String?.self) { group in
-                group.addTask { [geocoder] in
-                    do {
-                        return try await geocoder.reverseGeocode(location: location)
-                    } catch {
-                        let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "LocationService")
-                        logger.error("Reverse geocoding failed: \(error.localizedDescription)")
-                    }
-                    return nil
-                }
-                group.addTask { [timeoutSleep, geocodeTimeout] in
-                    try? await timeoutSleep(geocodeTimeout)
-                    return nil
-                }
-                let first = await group.next() ?? nil
-                group.cancelAll()
-                return first
-            }
-        }
-
-        let resolvedCity: String
-        let subtitle: String
-
-        if let geocodedCity = geocodedCity, !geocodedCity.isEmpty {
-            resolvedCity = geocodedCity
-            subtitle = isReducedAccuracy ? "Approximate location" : formatCurrentDateSubtitle()
-            geocodeCache[cacheKey] = (resolvedCity, subtitle)
-        } else if let matchedCity = matchSavedOrPresetCity(for: location) {
-            resolvedCity = matchedCity
-            if location.distance(from: Self.fallbackCoordinate) < 25_000 {
-                subtitle = "Default location · \(Self.fallbackRegionName)"
-            } else {
-                subtitle = isReducedAccuracy ? "Approximate location" : formatCurrentDateSubtitle()
-            }
-        } else {
-            resolvedCity = "Current Location"
-            subtitle = isReducedAccuracy ? "Approximate location" : formatCurrentDateSubtitle()
-        }
-
-        return (resolvedCity, subtitle)
-    }
-
-    private func formatCurrentDateSubtitle() -> String {
-        let prefix = isReducedAccuracy ? "Approximate location" : "Current location"
-        let formatted = Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
-        return "\(prefix) · \(formatted)"
     }
 
     // MARK: - Lifecycle

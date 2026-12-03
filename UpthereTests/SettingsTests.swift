@@ -13,8 +13,14 @@ struct SettingsTests {
     // MARK: - 21. Search results distinguish cities with identical names
     @Test("Search results distinguish cities with identical names in different regions")
     func searchDistinguishesDuplicateNames() {
-        let portlandOR = SavedLocation(cityName: "Portland", regionName: "Oregon, United States", condition: "Rain", isCurrentLocation: false, latitude: 45.5152, longitude: -122.6784)
-        let portlandME = SavedLocation(cityName: "Portland", regionName: "Maine, United States", condition: "Snow", isCurrentLocation: false, latitude: 43.6591, longitude: -70.2568)
+        let portlandOR = SavedLocation(
+            cityName: "Portland", regionName: "Oregon, United States", condition: "Rain",
+            isCurrentLocation: false, latitude: 45.5152, longitude: -122.6784
+        )
+        let portlandME = SavedLocation(
+            cityName: "Portland", regionName: "Maine, United States", condition: "Snow",
+            isCurrentLocation: false, latitude: 43.6591, longitude: -70.2568
+        )
 
         #expect(portlandOR.id != portlandME.id)
         #expect(portlandOR.regionName != portlandME.regionName)
@@ -43,7 +49,10 @@ struct SettingsTests {
         let manager = SavedLocationsManager(store: store)
 
         let initialCount = manager.locations.count
-        let berlin = SavedLocation(cityName: "Berlin", regionName: "Germany", condition: "Sunny", isCurrentLocation: false, latitude: 52.52, longitude: 13.405)
+        let berlin = SavedLocation(
+            cityName: "Berlin", regionName: "Germany", condition: "Sunny",
+            isCurrentLocation: false, latitude: 52.52, longitude: 13.405
+        )
         manager.addLocation(berlin)
 
         #expect(manager.locations.count == initialCount + 1)
@@ -76,7 +85,10 @@ struct SettingsTests {
 
         let store = FileLocationStore(fileURL: tempURL)
         let manager = SavedLocationsManager(store: store)
-        let testCity = SavedLocation(cityName: "Berlin", regionName: "Germany", condition: "Sunny", isCurrentLocation: false, latitude: 52.52, longitude: 13.405)
+        let testCity = SavedLocation(
+            cityName: "Berlin", regionName: "Germany", condition: "Sunny",
+            isCurrentLocation: false, latitude: 52.52, longitude: 13.405
+        )
         manager.addLocation(testCity)
 
         guard let currentLoc = manager.locations.first(where: { $0.isCurrentLocation }),
@@ -107,10 +119,22 @@ struct SettingsTests {
         let store = FileLocationStore(fileURL: tempURL)
         let manager = SavedLocationsManager(store: store)
 
-        let loc1 = SavedLocation(cityName: "Chicago", regionName: "Illinois, USA", condition: "--", isCurrentLocation: false, latitude: 41.8781, longitude: -87.6298)
-        let loc2 = SavedLocation(cityName: "Boston", regionName: "Massachusetts, USA", condition: "--", isCurrentLocation: false, latitude: 42.3601, longitude: -71.0589)
-        let loc3 = SavedLocation(cityName: "Miami", regionName: "Florida, USA", condition: "--", isCurrentLocation: false, latitude: 25.7617, longitude: -80.1918)
-        let loc4 = SavedLocation(cityName: "Dallas", regionName: "Texas, USA", condition: "--", isCurrentLocation: false, latitude: 32.7767, longitude: -96.7970)
+        let loc1 = SavedLocation(
+            cityName: "Chicago", regionName: "Illinois, USA", condition: "--",
+            isCurrentLocation: false, latitude: 41.8781, longitude: -87.6298
+        )
+        let loc2 = SavedLocation(
+            cityName: "Boston", regionName: "Massachusetts, USA", condition: "--",
+            isCurrentLocation: false, latitude: 42.3601, longitude: -71.0589
+        )
+        let loc3 = SavedLocation(
+            cityName: "Miami", regionName: "Florida, USA", condition: "--",
+            isCurrentLocation: false, latitude: 25.7617, longitude: -80.1918
+        )
+        let loc4 = SavedLocation(
+            cityName: "Dallas", regionName: "Texas, USA", condition: "--",
+            isCurrentLocation: false, latitude: 32.7767, longitude: -96.7970
+        )
 
         // Reset locations
         let currentLoc = manager.locations[0]
@@ -149,19 +173,31 @@ struct SettingsTests {
         let manager = SavedLocationsManager(store: store)
 
         // Portland, Oregon vs Portland, Maine (same name, ~4100 km apart)
-        let portlandOR = SavedLocation(cityName: "Portland", regionName: "Oregon, USA", condition: "Rain", isCurrentLocation: false, latitude: 45.5152, longitude: -122.6784)
-        let portlandME = SavedLocation(cityName: "Portland", regionName: "Maine, USA", condition: "Sunny", isCurrentLocation: false, latitude: 43.6615, longitude: -70.2553)
+        let portlandOR = SavedLocation(
+            cityName: "Portland", regionName: "Oregon, USA", condition: "Rain",
+            isCurrentLocation: false, latitude: 45.5152, longitude: -122.6784
+        )
+        let portlandME = SavedLocation(
+            cityName: "Portland", regionName: "Maine, USA", condition: "Sunny",
+            isCurrentLocation: false, latitude: 43.6615, longitude: -70.2553
+        )
 
         manager.addLocation(portlandOR)
         #expect(manager.locations.contains(where: { $0.regionName == "Oregon, USA" }))
 
         // Adding Portland, ME with same name must be allowed
         manager.addLocation(portlandME)
-        #expect(manager.locations.contains(where: { $0.regionName == "Maine, USA" }), "Same city name with distant coordinates must not be treated as duplicate")
+        #expect(
+            manager.locations.contains(where: { $0.regionName == "Maine, USA" }),
+            "Same city name with distant coordinates must not be treated as duplicate"
+        )
 
         let countBeforeNear = manager.locations.count
         // Location very close to Portland, OR (~1.2 km away at 45.5200, -122.6820)
-        let nearbyPlace = SavedLocation(cityName: "Portland Downtown", regionName: "Oregon", condition: "--", isCurrentLocation: false, latitude: 45.5200, longitude: -122.6820)
+        let nearbyPlace = SavedLocation(
+            cityName: "Portland Downtown", regionName: "Oregon", condition: "--",
+            isCurrentLocation: false, latitude: 45.5200, longitude: -122.6820
+        )
         #expect(manager.isDuplicate(nearbyPlace), "Coordinates within 5km must be detected as duplicate")
 
         manager.addLocation(nearbyPlace)
@@ -178,7 +214,10 @@ struct SettingsTests {
         defer { try? FileManager.default.removeItem(at: tempURL) }
 
         // Seed old UserDefaults key with custom locations
-        let testLoc = SavedLocation(cityName: "Zurich", regionName: "Switzerland", condition: "Snow", isCurrentLocation: false, latitude: 47.3769, longitude: 8.5417)
+        let testLoc = SavedLocation(
+            cityName: "Zurich", regionName: "Switzerland", condition: "Snow",
+            isCurrentLocation: false, latitude: 47.3769, longitude: 8.5417
+        )
         guard let encoded = try? JSONEncoder().encode([SavedLocationsManager.defaultCurrentLocation, testLoc]) else {
             Issue.record("Failed to encode locations")
             return
@@ -204,7 +243,10 @@ struct SettingsTests {
         #expect(manager.saveErrorMessage == nil)
         failingStore.shouldFailSave = true
 
-        let testCity = SavedLocation(cityName: "Rome", regionName: "Italy", condition: "Sunny", isCurrentLocation: false, latitude: 41.9028, longitude: 12.4964)
+        let testCity = SavedLocation(
+            cityName: "Rome", regionName: "Italy", condition: "Sunny",
+            isCurrentLocation: false, latitude: 41.9028, longitude: 12.4964
+        )
         manager.addLocation(testCity)
 
         #expect(manager.saveErrorMessage != nil)

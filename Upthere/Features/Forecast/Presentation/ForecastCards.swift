@@ -142,7 +142,13 @@ struct DailyWeatherRow: View {
                     .fill(Color.white.opacity(0.1))
 
                 Capsule()
-                    .fill(LinearGradient(colors: [Color(red: 0.4, green: 0.7, blue: 1.0), Color.yellow], startPoint: .leading, endPoint: .trailing))
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(red: 0.4, green: 0.7, blue: 1.0), Color.yellow],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
                     .frame(width: max(4, widthPercent * geo.size.width))
                     .offset(x: max(0, startPos * geo.size.width))
             }

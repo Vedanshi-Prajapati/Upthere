@@ -30,7 +30,8 @@ struct UpthereApp: App {
     private var disableSplash: Bool {
         if isTesting { return true }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-disableSplash") || ProcessInfo.processInfo.arguments.contains("-useMockRepository") {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-disableSplash") || args.contains("-useMockRepository") {
             return true
         }
         #endif
@@ -40,7 +41,8 @@ struct UpthereApp: App {
     private var showPermission: Bool? {
         if isTesting { return false }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-disablePermission") || ProcessInfo.processInfo.arguments.contains("-useMockRepository") {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-disablePermission") || args.contains("-useMockRepository") {
             return false
         }
         #endif

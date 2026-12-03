@@ -69,61 +69,18 @@ extension InsightsView {
 
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Now")
-                                .font(AppFont.captionMedium)
-                                .foregroundStyle(AppTheme.textTertiary)
-                            Text(weatherFormatter.temp(trend.currentTemperature))
-                                .font(AppFont.title)
-                                .foregroundStyle(AppTheme.textPrimary)
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Next 24 h range")
-                                .font(AppFont.captionMedium)
-                                .foregroundStyle(AppTheme.textTertiary)
-                            HStack(spacing: 4) {
-                                Text(weatherFormatter.temp(trend.minTemperature))
-                                Image(systemName: "arrow.right")
-                                    .font(AppFont.captionSemibold)
-                                    .foregroundStyle(AppTheme.textTertiary)
-                                Text(weatherFormatter.temp(trend.maxTemperature))
-                            }
-                            .font(AppFont.headline)
-                            .foregroundStyle(AppTheme.textSecondary)
-                        }
+                        temperatureRangeSummary(trend: trend)
                     }
                     .padding(.vertical, 4)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Now")
-                                .font(AppFont.captionMedium)
-                                .foregroundStyle(AppTheme.textTertiary)
-                            Text(weatherFormatter.temp(trend.currentTemperature))
-                                .font(AppFont.title)
-                                .foregroundStyle(AppTheme.textPrimary)
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Next 24 h range")
-                                .font(AppFont.captionMedium)
-                                .foregroundStyle(AppTheme.textTertiary)
-                            HStack(spacing: 4) {
-                                Text(weatherFormatter.temp(trend.minTemperature))
-                                Image(systemName: "arrow.right")
-                                    .font(AppFont.captionSemibold)
-                                    .foregroundStyle(AppTheme.textTertiary)
-                                Text(weatherFormatter.temp(trend.maxTemperature))
-                            }
-                            .font(AppFont.headline)
-                            .foregroundStyle(AppTheme.textSecondary)
-                        }
+                        temperatureRangeSummary(trend: trend)
                     }
                     .padding(.vertical, 4)
                 }
 
-                Text("Expected temperature swing of \(Int(trend.temperatureSwing.rounded()))° between \(formatHour(trend.minDate)) and \(formatHour(trend.maxDate)).")
+                let swing = Int(trend.temperatureSwing.rounded())
+                Text("Expected temperature swing of \(swing)° between \(formatHour(trend.minDate)) and \(formatHour(trend.maxDate)).")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.textSecondary)
                     .lineSpacing(2)
@@ -133,6 +90,33 @@ extension InsightsView {
 
                 HourlyTimeLabels(hourly: hourly)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func temperatureRangeSummary(trend: InsightEngine.TemperatureTrendResult) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Now")
+                .font(AppFont.captionMedium)
+                .foregroundStyle(AppTheme.textTertiary)
+            Text(weatherFormatter.temp(trend.currentTemperature))
+                .font(AppFont.title)
+                .foregroundStyle(AppTheme.textPrimary)
+        }
+
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Next 24 h range")
+                .font(AppFont.captionMedium)
+                .foregroundStyle(AppTheme.textTertiary)
+            HStack(spacing: 4) {
+                Text(weatherFormatter.temp(trend.minTemperature))
+                Image(systemName: "arrow.right")
+                    .font(AppFont.captionSemibold)
+                    .foregroundStyle(AppTheme.textTertiary)
+                Text(weatherFormatter.temp(trend.maxTemperature))
+            }
+            .font(AppFont.headline)
+            .foregroundStyle(AppTheme.textSecondary)
         }
     }
 
