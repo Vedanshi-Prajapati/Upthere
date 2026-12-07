@@ -4,6 +4,12 @@ only_rules:
   - function_body_length
   - force_unwrapping
   - force_try
+  - unused_closure_parameter
+  - redundant_discardable_let
+  - redundant_void_return
+  - implicit_optional_initialization
+  - redundant_string_enum_value
+  - unused_optional_binding
   - custom_rules
 
 line_length:

@@ -14,7 +14,7 @@ final class CitySearchViewModel {
     private(set) var results: [CitySearchResult] = []
     private(set) var isLoading: Bool = false
     private(set) var isResolving: Bool = false
-    private(set) var errorMessage: String? = nil
+    private(set) var errorMessage: String?
 
     private let searchService: any CitySearching
     private let debounceNanoseconds: UInt64

@@ -63,51 +63,45 @@ nonisolated final class UpthereUITests: XCTestCase {
         let tabBar = waitForTabBar(in: app, message: "Tab bar should exist on launch")
 
         // 1. Home tab
-        let homeTab = tabBar.buttons["Home"]
-        XCTAssertTrue(homeTab.waitForExistence(timeout: 4), "Home tab button should exist")
-        homeTab.tap()
-
-        let homeHeader = app.staticTexts["UpThere"]
-        XCTAssertTrue(homeHeader.waitForExistence(timeout: 4) || tabBar.exists)
+        selectTab("Home", in: tabBar)
+        let heroSection = app.descendants(matching: .any)["hero_section"].firstMatch
+        XCTAssertTrue(heroSection.waitForExistence(timeout: 8), "Home hero section should appear")
 
         // 2. Forecast tab
-        let forecastTab = tabBar.buttons["Forecast"]
-        XCTAssertTrue(forecastTab.waitForExistence(timeout: 4), "Forecast tab button should exist")
-        forecastTab.tap()
-
-        let hourlyOrForecast = app.staticTexts["Forecast"].exists || app.buttons["Hourly"].waitForExistence(timeout: 4)
-        XCTAssertTrue(hourlyOrForecast || tabBar.exists, "Forecast tab content should appear")
+        selectTab("Forecast", in: tabBar)
+        let forecastHeader = app.staticTexts["Forecast"].firstMatch
+        let hourlyButton = app.descendants(matching: .any)["forecast_hourly_button"].firstMatch
+        XCTAssertTrue(
+            forecastHeader.waitForExistence(timeout: 6) || hourlyButton.waitForExistence(timeout: 4),
+            "Forecast tab content should appear"
+        )
 
         // 3. Insights tab
-        let insightsTab = tabBar.buttons["Insights"]
-        XCTAssertTrue(insightsTab.waitForExistence(timeout: 4), "Insights tab button should exist")
-        insightsTab.tap()
-
-        let insightsContent = app.staticTexts["Forecast Insights"].waitForExistence(timeout: 4)
-            || app.staticTexts["InsightEngine"].waitForExistence(timeout: 4)
-        XCTAssertTrue(insightsContent || tabBar.exists, "Insights tab content should appear")
+        selectTab("Insights", in: tabBar)
+        let insightsHeader = app.staticTexts["Insights"].firstMatch
+        XCTAssertTrue(insightsHeader.waitForExistence(timeout: 6), "Insights tab content should appear")
 
         // 4. Locations tab
-        let locationsTab = tabBar.buttons["Locations"]
-        XCTAssertTrue(locationsTab.waitForExistence(timeout: 4), "Locations tab button should exist")
-        locationsTab.tap()
-
-        let locationsNavBar = app.navigationBars["Locations"].waitForExistence(timeout: 4)
-            || app.staticTexts["Locations"].waitForExistence(timeout: 4)
-        XCTAssertTrue(locationsNavBar || tabBar.exists, "Locations tab content should appear")
+        selectTab("Locations", in: tabBar)
+        let locationsHeader = app.navigationBars["Locations"].firstMatch
+        let addCityButton = app.descendants(matching: .any)["add_city_button"].firstMatch
+        XCTAssertTrue(
+            locationsHeader.waitForExistence(timeout: 6) || addCityButton.waitForExistence(timeout: 4),
+            "Locations tab content should appear"
+        )
 
         // 5. Settings tab
-        let settingsTab = tabBar.buttons["Settings"]
-        XCTAssertTrue(settingsTab.waitForExistence(timeout: 4), "Settings tab button should exist")
-        settingsTab.tap()
-
-        let settingsContent = app.staticTexts["Settings"].waitForExistence(timeout: 4)
-            || app.navigationBars["Settings"].waitForExistence(timeout: 4)
-        XCTAssertTrue(settingsContent || tabBar.exists, "Settings tab content should appear")
+        selectTab("Settings", in: tabBar)
+        let settingsHeader = app.staticTexts["Settings"].firstMatch
+        let tempUnitRow = app.descendants(matching: .any)["settings_temp_unit_row"].firstMatch
+        XCTAssertTrue(
+            settingsHeader.waitForExistence(timeout: 6) || tempUnitRow.waitForExistence(timeout: 4),
+            "Settings tab content should appear"
+        )
 
         // Return to Home tab
-        homeTab.tap()
-        XCTAssertTrue(tabBar.exists)
+        selectTab("Home", in: tabBar)
+        XCTAssertTrue(heroSection.waitForExistence(timeout: 6), "Should return to Home tab")
     }
 
     // MARK: - (3) Widget snapshot file exists after a successful fetch
@@ -245,17 +239,14 @@ nonisolated final class UpthereUITests: XCTestCase {
         XCTAssertGreaterThan(heroSection.frame.width, 0)
 
         // Verify navigation across tabs in XXXL without crashing
-        let forecastTab = tabBar.buttons["Forecast"].firstMatch
-        if forecastTab.waitForExistence(timeout: 4) {
-            forecastTab.tap()
-            XCTAssertTrue(app.staticTexts["Forecast"].firstMatch.waitForExistence(timeout: 4) || tabBar.exists)
-        }
+        selectTab("Forecast", in: tabBar)
+        XCTAssertTrue(app.staticTexts["Forecast"].firstMatch.waitForExistence(timeout: 6))
 
-        let settingsTab = tabBar.buttons["Settings"].firstMatch
-        if settingsTab.waitForExistence(timeout: 4) {
-            settingsTab.tap()
-            XCTAssertTrue(app.staticTexts["Settings"].firstMatch.waitForExistence(timeout: 4) || tabBar.exists)
-        }
+        selectTab("Settings", in: tabBar)
+        let settingsTempUnit = app.descendants(matching: .any)["settings_temp_unit_row"].firstMatch
+        XCTAssertTrue(
+            app.staticTexts["Settings"].firstMatch.waitForExistence(timeout: 6) || settingsTempUnit.waitForExistence(timeout: 4)
+        )
     }
 
     // MARK: - (7) VoiceOver label presence across all tabs
@@ -332,9 +323,7 @@ nonisolated final class UpthereUITests: XCTestCase {
 
         let tabs = ["Home", "Forecast", "Insights", "Locations", "Settings"]
         for tabName in tabs {
-            let tabButton = tabBar.buttons[tabName].firstMatch
-            XCTAssertTrue(tabButton.waitForExistence(timeout: 4), "\(tabName) tab button should exist")
-            tabButton.tap()
+            selectTab(tabName, in: tabBar)
 
             let skyBg = app.descendants(matching: .any)["sky-background"].firstMatch
             XCTAssertTrue(skyBg.waitForExistence(timeout: 4), "sky-background should exist on \(tabName) tab")
@@ -356,9 +345,7 @@ nonisolated final class UpthereUITests: XCTestCase {
 
         let tabs = ["Home", "Forecast", "Insights", "Locations", "Settings"]
         for tabName in tabs {
-            let tabButton = tabBar.buttons[tabName].firstMatch
-            XCTAssertTrue(tabButton.waitForExistence(timeout: 4), "\(tabName) tab button should exist")
-            tabButton.tap()
+            selectTab(tabName, in: tabBar)
 
             let skyBg = app.descendants(matching: .any)["sky-background"].firstMatch
             XCTAssertTrue(skyBg.waitForExistence(timeout: 4), "sky-background should exist on \(tabName) tab with clearDay flag")

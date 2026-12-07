@@ -211,7 +211,7 @@ final class HomeViewModel {
         self.state = .loading(isSilent: false)
 
         let target = locationsManager.selectedLocation
-        let task = Task { @MainActor [weak self] () -> Void in
+        let task = Task { @MainActor [weak self] in
             guard let self = self else { return }
             await self.performLoad(force: true, requestId: requestId, targetLocation: target)
         }
@@ -244,7 +244,7 @@ final class HomeViewModel {
             self.state = .loading(isSilent: false)
         }
 
-        let task = Task { @MainActor [weak self] () -> Void in
+        let task = Task { @MainActor [weak self] in
             guard let self = self else { return }
             await self.performLoad(force: force, requestId: requestId)
         }
@@ -306,7 +306,7 @@ final class HomeViewModel {
                 return
             }
 
-            var banner: BannerType? = nil
+            var banner: BannerType?
             if weather.isCached {
                 let timeStr = formatTime(weather.fetchTimestamp)
                 banner = .cached(lastUpdated: timeStr)

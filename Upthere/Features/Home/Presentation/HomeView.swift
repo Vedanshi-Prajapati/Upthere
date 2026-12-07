@@ -120,12 +120,12 @@ struct HomeView: View {
 
 struct WeatherScrollContent: View {
     let weather: Weather
-    var insights: HomeViewModel.HomeInsights? = nil
+    var insights: HomeViewModel.HomeInsights?
     let banner: HomeViewModel.BannerType?
     let isCurrentLocation: Bool
     var onNavigateToInsights: (() -> Void)?
-    var onRetry: (() -> Void)? = nil
-    var onOpenSettings: (() -> Void)? = nil
+    var onRetry: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
 
     var effectiveInsights: HomeViewModel.HomeInsights {
         insights ?? HomeViewModel.HomeInsights(weather: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit)

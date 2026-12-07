@@ -8,8 +8,8 @@ struct LocationsView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var searchText = ""
     @State private var showCitySearch = false
-    @ObservedObject private var locationsManager: SavedLocationsManager
     @State private var editMode: EditMode = .inactive
+    private let locationsManager: SavedLocationsManager
 
     @State private var weatherSummaries: [UUID: (temperature: Double, symbolName: String)] = [:]
 

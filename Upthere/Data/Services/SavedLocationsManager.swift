@@ -1,18 +1,19 @@
 import Foundation
-import Combine
+import Observation
 import CoreLocation
 import os
 
+@Observable
 @MainActor
-final class SavedLocationsManager: ObservableObject {
+final class SavedLocationsManager {
     static let shared = SavedLocationsManager()
 
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.vedanshi.upthereapp", category: "SavedLocations")
     private let store: LocationStore
 
-    @Published private(set) var locations: [SavedLocation] = []
-    @Published private(set) var selectedLocationId: UUID?
-    @Published var saveErrorMessage: String?
+    private(set) var locations: [SavedLocation] = []
+    private(set) var selectedLocationId: UUID?
+    var saveErrorMessage: String?
 
     init(store: LocationStore? = nil, defaults: UserDefaults = .standard) {
         self.store = store ?? FileLocationStore(defaults: defaults)

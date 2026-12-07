@@ -128,7 +128,7 @@ final class FileLocationStore: LocationStore, @unchecked Sendable {
         do {
             let saved = try JSONDecoder().decode([SavedLocation].self, from: data)
             guard !saved.isEmpty else { return }
-            var selectedId: UUID? = nil
+            var selectedId: UUID?
             if let idString = defaults.string(forKey: selectedIdKey) {
                 selectedId = UUID(uuidString: idString)
             }

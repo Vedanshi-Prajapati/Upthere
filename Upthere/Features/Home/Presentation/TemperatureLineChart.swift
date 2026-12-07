@@ -5,7 +5,7 @@ import Accessibility
 
 struct TemperatureLineChart: View {
     let hourly: [HourlyWeather]
-    var currentTemperature: Double? = nil
+    var currentTemperature: Double?
     let high: Double
     let low: Double
 

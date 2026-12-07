@@ -71,7 +71,7 @@ struct CitySearchTests {
     @MainActor
     func searchResultsAppear() async throws {
         let fake = FakeCitySearchService()
-        fake.completionsHandler = { query in
+        fake.completionsHandler = { _ in
             [
                 CitySearchResult(id: "1", title: "Tokyo", subtitle: "Japan"),
                 CitySearchResult(id: "2", title: "Toronto", subtitle: "Ontario, Canada")
