@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ECB9CC3E30729A6200BD49AF /* UpthereWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ECB9CC3030729A6200BD49AF /* UpthereWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ECB9CC4130729A6200BD49AF /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB9CC4030729A6200BD49AF /* AppGroup.swift */; };
 		ECB9CC4230729A6200BD49AF /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB9CC4030729A6200BD49AF /* AppGroup.swift */; };
 		ECB9CC4530729A6200BD49AF /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB9CC4430729A6200BD49AF /* WidgetSnapshotStore.swift */; };
@@ -29,6 +30,13 @@
 			remoteGlobalIDString = ECB9CBFA30729A6200BD49AF;
 			remoteInfo = Upthere;
 		};
+		ECB9CC3C30729A6200BD49AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ECB9CBF330729A6200BD49AF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ECB9CC3730729A6200BD49AF;
+			remoteInfo = UpthereWidgets;
+		};
 		ECB9CC5530729A6200BD49AF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = ECB9CBF330729A6200BD49AF /* Project object */;
@@ -37,6 +45,20 @@
 			remoteInfo = Upthere;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		ECB9CC3F30729A6200BD49AF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				ECB9CC3E30729A6200BD49AF /* UpthereWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		ECB9CBFB30729A6200BD49AF /* Upthere.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Upthere.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -144,8 +166,12 @@
 				ECB9CBF730729A6200BD49AF /* Sources */,
 				ECB9CBF830729A6200BD49AF /* Frameworks */,
 				ECB9CBF930729A6200BD49AF /* Resources */,
+				ECB9CC3F30729A6200BD49AF /* Embed Foundation Extensions */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				ECB9CC3D30729A6200BD49AF /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				ECB9CBFD30729A6200BD49AF /* Upthere */,
@@ -327,6 +353,11 @@
 			isa = PBXTargetDependency;
 			target = ECB9CBFA30729A6200BD49AF /* Upthere */;
 			targetProxy = ECB9CC2530729A6200BD49AF /* PBXContainerItemProxy */;
+		};
+		ECB9CC3D30729A6200BD49AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ECB9CC3730729A6200BD49AF /* UpthereWidgets */;
+			targetProxy = ECB9CC3C30729A6200BD49AF /* PBXContainerItemProxy */;
 		};
 		ECB9CC5630729A6200BD49AF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -512,7 +543,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KS9FU7AL7J;
-				ENABLE_PREVIEWS = YES;
+				ENABLE_PREVIEWS = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Shared/Upthere-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = UpThere;
@@ -597,6 +628,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KS9FU7AL7J;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Shared/UpthereWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "UpThere Widgets";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -623,6 +655,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KS9FU7AL7J;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Shared/UpthereWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "UpThere Widgets";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -694,7 +727,7 @@
 				ECB9CC0430729A6400BD49AF /* Debug configuration for PBXProject "Upthere" */,
 				ECB9CC0530729A6400BD49AF /* Release configuration for PBXProject "Upthere" */,
 			);
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		ECB9CC0630729A6400BD49AF /* Build configuration list for PBXNativeTarget "Upthere" */ = {
 			isa = XCConfigurationList;
@@ -702,7 +735,7 @@
 				ECB9CC0730729A6400BD49AF /* Debug configuration for PBXNativeTarget "Upthere" */,
 				ECB9CC0830729A6400BD49AF /* Release configuration for PBXNativeTarget "Upthere" */,
 			);
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		ECB9CC2830729A6400BD49AF /* Build configuration list for PBXNativeTarget "UpthereTests" */ = {
 			isa = XCConfigurationList;
@@ -710,7 +743,7 @@
 				ECB9CC2930729A6400BD49AF /* Debug configuration for PBXNativeTarget "UpthereTests" */,
 				ECB9CC2A30729A6400BD49AF /* Release configuration for PBXNativeTarget "UpthereTests" */,
 			);
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		ECB9CC3830729A6400BD49AF /* Build configuration list for PBXNativeTarget "UpthereWidgets" */ = {
 			isa = XCConfigurationList;
@@ -718,7 +751,7 @@
 				ECB9CC3930729A6400BD49AF /* Debug configuration for PBXNativeTarget "UpthereWidgets" */,
 				ECB9CC3A30729A6400BD49AF /* Release configuration for PBXNativeTarget "UpthereWidgets" */,
 			);
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 		ECB9CC5830729A6400BD49AF /* Build configuration list for PBXNativeTarget "UpthereUITests" */ = {
 			isa = XCConfigurationList;
@@ -726,7 +759,7 @@
 				ECB9CC5930729A6400BD49AF /* Debug configuration for PBXNativeTarget "UpthereUITests" */,
 				ECB9CC5A30729A6400BD49AF /* Release configuration for PBXNativeTarget "UpthereUITests" */,
 			);
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
 	};

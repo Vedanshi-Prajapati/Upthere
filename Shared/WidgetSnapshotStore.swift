@@ -2,7 +2,7 @@ import Foundation
 import WidgetKit
 import os
 
-public struct WidgetHourlySnapshot: Codable, Sendable, Identifiable, Equatable {
+public nonisolated struct WidgetHourlySnapshot: Codable, Sendable, Identifiable, Equatable {
     public let id: String
     public let time: String
     public let temp: Int
@@ -20,7 +20,7 @@ public struct WidgetHourlySnapshot: Codable, Sendable, Identifiable, Equatable {
     }
 }
 
-public struct WidgetDailySnapshot: Codable, Sendable, Identifiable, Equatable {
+public nonisolated struct WidgetDailySnapshot: Codable, Sendable, Identifiable, Equatable {
     public let id: String
     public let day: String
     public let symbol: String
@@ -38,7 +38,7 @@ public struct WidgetDailySnapshot: Codable, Sendable, Identifiable, Equatable {
     }
 }
 
-public struct WidgetSnapshot: Codable, Sendable, Equatable {
+public nonisolated struct WidgetSnapshot: Codable, Sendable, Equatable {
     public let city: String
     public let latitude: Double?
     public let longitude: Double?
@@ -138,18 +138,20 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     }
 }
 
-public protocol WidgetSnapshotWriting: Sendable {
+public nonisolated protocol WidgetSnapshotWriting: Sendable {
     func save(_ snapshot: WidgetSnapshot) throws
     func reloadAllTimelines()
 }
 
-public final class WidgetSnapshotStore: WidgetSnapshotWriting, Sendable {
+public nonisolated final class WidgetSnapshotStore: WidgetSnapshotWriting, @unchecked Sendable {
     public static let shared = WidgetSnapshotStore()
     public static let defaultFilename = "widget_snapshot.json"
 
+    private let lock = NSLock()
     private let fileURLOverride: URL?
     private let encoder: JSONEncoder
     private let decoder: JSONDecoder
+    private let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "WidgetSnapshot")
 
     public init(fileURL: URL? = nil) {
         self.fileURLOverride = fileURL
@@ -171,6 +173,7 @@ public final class WidgetSnapshotStore: WidgetSnapshotWriting, Sendable {
             return URL(fileURLWithPath: envPath)
         }
         guard let container = AppGroup.containerURL else {
+            logger.error("App Group container URL is unavailable; widget snapshot will not be shared across targets.")
             let temp = FileManager.default.temporaryDirectory
             return temp.appendingPathComponent(Self.defaultFilename)
         }
@@ -179,8 +182,10 @@ public final class WidgetSnapshotStore: WidgetSnapshotWriting, Sendable {
 
     public func save(_ snapshot: WidgetSnapshot) throws {
         guard let url = fileURL else { return }
-        let data = try encoder.encode(snapshot)
-        try data.write(to: url, options: .atomic)
+        try lock.withLock {
+            let data = try encoder.encode(snapshot)
+            try data.write(to: url, options: .atomic)
+        }
     }
 
     public func reloadAllTimelines() {
@@ -189,17 +194,18 @@ public final class WidgetSnapshotStore: WidgetSnapshotWriting, Sendable {
 
     public func load() -> WidgetSnapshot? {
         guard let url = fileURL else { return nil }
-        guard FileManager.default.fileExists(atPath: url.path) else {
-            // Genuinely optional: snapshot file does not exist until first weather fetch
-            return nil
-        }
-        do {
-            let data = try Data(contentsOf: url)
-            return try decoder.decode(WidgetSnapshot.self, from: data)
-        } catch {
-            let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "WidgetSnapshot")
-            logger.error("Failed to load or decode widget snapshot from \(url.path): \(error.localizedDescription)")
-            return nil
+        return lock.withLock {
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                // Genuinely optional: snapshot file does not exist until first weather fetch
+                return nil
+            }
+            do {
+                let data = try Data(contentsOf: url)
+                return try decoder.decode(WidgetSnapshot.self, from: data)
+            } catch {
+                logger.error("Failed to load or decode widget snapshot from \(url.path): \(error.localizedDescription)")
+                return nil
+            }
         }
     }
 }

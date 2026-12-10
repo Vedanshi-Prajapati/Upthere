@@ -5,8 +5,9 @@ import SwiftUI
 struct HourlyCard: View {
     let hourly: HourlyWeather
 
+    var isCurrentHour: Bool = false
     @Environment(\.weatherFormatter) private var weatherFormatter
-    var isNow: Bool { hourly.time == "Now" }
+    var isNow: Bool { isCurrentHour || hourly.time == "Now" }
 
     var body: some View {
         WeatherCard(
@@ -40,6 +41,10 @@ struct HourlyCard: View {
         .frame(minWidth: 70)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(hourly.time), \(weatherFormatter.temp(hourly.temperature)), "
+                + "\(Int(round(hourly.precipitationProbability * 100)))% chance of rain"
+        )
     }
 }
 

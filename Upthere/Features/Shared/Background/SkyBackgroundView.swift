@@ -39,8 +39,9 @@ struct SkyCanvasView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isPaused)) { timeline in
-            let time = isPaused ? 0.0 : timeline.date.timeIntervalSinceReferenceDate
+        let effectivePaused = isPaused || (scene == .clearDay)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: effectivePaused)) { timeline in
+            let time = effectivePaused ? 0.0 : timeline.date.timeIntervalSinceReferenceDate
 
             Canvas { context, size in
                 guard size.width > 0, size.height > 0 else { return }
@@ -86,7 +87,7 @@ struct SkyCanvasView: View {
             drawStars(context: context, size: size, time: time)
 
         case .clearDay:
-            drawSunGlowAndRays(context: context, size: size, time: time)
+            drawSunGlowAndRays(context: context, size: size)
 
         case .partlyCloudy, .cloudy:
             drawClouds(context: context, size: size, time: time)
@@ -95,11 +96,11 @@ struct SkyCanvasView: View {
             drawFogOrHaze(context: context, size: size, time: time)
 
         case .rain:
-            drawCloudLayerAtTop(context: context, size: size, time: time)
+            drawCloudLayerAtTop(context: context, size: size)
             drawRain(context: context, size: size, time: time)
 
         case .thunderstorm:
-            drawCloudLayerAtTop(context: context, size: size, time: time)
+            drawCloudLayerAtTop(context: context, size: size)
             drawRain(context: context, size: size, time: time)
             drawLightningFlash(context: context, size: size, time: time)
 
@@ -127,7 +128,7 @@ struct SkyCanvasView: View {
 
     // MARK: - Element 2: Sun Glow & Light Rays (clearDay)
 
-    private func drawSunGlowAndRays(context: GraphicsContext, size: CGSize, time: TimeInterval) {
+    private func drawSunGlowAndRays(context: GraphicsContext, size: CGSize) {
         let sunOrigin = CGPoint(x: size.width * 0.85, y: size.height * 0.08)
         let glowRadius = size.width * 0.30
         let glowAlpha = 0.32
@@ -196,7 +197,8 @@ struct SkyCanvasView: View {
 
             let span = size.width + cloudW * 2.0
             let rawX = cloud.x * size.width + time * cloud.speedX
-            let cx = rawX.truncatingRemainder(dividingBy: span) - cloudW
+            let wrappedX = ((rawX.truncatingRemainder(dividingBy: span)) + span).truncatingRemainder(dividingBy: span)
+            let cx = wrappedX - cloudW
             let cy = cloud.y * size.height + sin(time * 0.25 + cloud.phase) * 6.0
 
             // Cap cloud opacity behind the temperature text area (top-left third) to minimum of range (0.10)
@@ -285,7 +287,7 @@ struct SkyCanvasView: View {
         }
     }
 
-    private func drawCloudLayerAtTop(context: GraphicsContext, size: CGSize, time: TimeInterval) {
+    private func drawCloudLayerAtTop(context: GraphicsContext, size: CGSize) {
         // Soft cloud band at top of rain/thunderstorm (opacity range 0.12 to 0.18)
         let topH = size.height * 0.24
         let topRect = CGRect(x: 0, y: 0, width: size.width, height: topH)
@@ -334,7 +336,9 @@ struct SkyCanvasView: View {
 
             let rawY = flake.y * size.height + time * flake.speedY
             let y = rawY.truncatingRemainder(dividingBy: spanY) - 10.0
-            let x = (flake.x * size.width + sway).truncatingRemainder(dividingBy: size.width)
+            let rawX = flake.x * size.width + sway
+            let x = ((rawX.truncatingRemainder(dividingBy: size.width)) + size.width)
+                .truncatingRemainder(dividingBy: size.width)
 
             // Cap snow opacity behind the temperature text area (top-left third) to minimum of range (0.38)
             let isInTextArea = x <= size.width / 3.0 && y <= size.height / 3.0

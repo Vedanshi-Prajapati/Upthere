@@ -23,15 +23,20 @@ struct TemperatureLineChart: View {
     }
 
     private func yPos(_ temp: Double, in height: CGFloat) -> CGFloat {
-        let availableHeight = height - plotTopPadding - plotBottomPadding
+        let availableHeight = height - topPadding - plotBottomPadding
         let fraction = CGFloat((temp - minT) / tempRange)
         return (height - plotBottomPadding) - max(0, min(1, fraction)) * availableHeight
     }
 
     @Environment(\.weatherFormatter) private var weatherFormatter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedIndex: Int?
     @State private var isDragging = false
+
+    private var topPadding: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 28 : plotTopPadding
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -61,7 +66,7 @@ struct TemperatureLineChart: View {
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { value in
-                                guard hourly.count > 1 else { return }
+                                guard hourly.count > 1, w > 0 else { return }
                                 let rawFraction = value.location.x / w
                                 let clamped = max(0, min(1, rawFraction))
                                 let newIndex = min(hourly.count - 1, max(0, Int(round(clamped * CGFloat(hourly.count - 1)))))
@@ -80,7 +85,7 @@ struct TemperatureLineChart: View {
                             }
                     )
                 }
-                .frame(height: 95)
+                .frame(height: dynamicTypeSize.isAccessibilitySize ? 115 : 95)
 
                 xAxisLabels
             }
@@ -88,7 +93,13 @@ struct TemperatureLineChart: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Temperature forecast chart")
         .accessibilityValue(accessibilitySummary)
-        .accessibilityChartDescriptor(HourlyTemperatureChartDescriptor(hourly: hourly, summary: accessibilitySummary))
+        .accessibilityChartDescriptor(
+            HourlyTemperatureChartDescriptor(
+                hourly: hourly,
+                summary: accessibilitySummary,
+                unit: weatherFormatter.preferences.temperatureUnit
+            )
+        )
     }
 
     private var accessibilitySummary: String {
@@ -294,7 +305,9 @@ struct TemperatureLineChart: View {
                     Text("H \(weatherFormatter.temp(high))")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.textPrimary)
-                        .position(x: highX, y: 8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .position(x: highX, y: dynamicTypeSize.isAccessibilitySize ? 12 : 8)
                 }
             }
         }
@@ -315,7 +328,9 @@ struct TemperatureLineChart: View {
                 Text("Now \(weatherFormatter.temp(currentT))")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
-                    .position(x: 34, y: 8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .position(x: 34, y: dynamicTypeSize.isAccessibilitySize ? 12 : 8)
             }
         }
     }
@@ -347,6 +362,7 @@ struct TemperatureLineChart: View {
 struct HourlyTemperatureChartDescriptor: AXChartDescriptorRepresentable {
     let hourly: [HourlyWeather]
     let summary: String
+    var unit: TemperatureUnit = .celsius
 
     func makeChartDescriptor() -> AXChartDescriptor {
         guard !hourly.isEmpty else {
@@ -358,7 +374,7 @@ struct HourlyTemperatureChartDescriptor: AXChartDescriptorRepresentable {
             )
         }
         let xAxis = AXCategoricalDataAxisDescriptor(title: "Time", categoryOrder: hourly.map(\.time))
-        let temps = hourly.map(\.temperature)
+        let temps = hourly.map { unit.convert($0.temperature) }
         let minTemp = temps.min() ?? 0
         let maxTemp = temps.max() ?? 40
 
@@ -367,7 +383,8 @@ struct HourlyTemperatureChartDescriptor: AXChartDescriptorRepresentable {
         ) { value in "\(Int(round(value)))°" }
 
         let dataPoints = hourly.map { item in
-            AXDataPoint(x: item.time, y: item.temperature, additionalValues: [], label: "\(item.time): \(Int(round(item.temperature)))°")
+            let converted = unit.convert(item.temperature)
+            return AXDataPoint(x: item.time, y: converted, additionalValues: [], label: "\(item.time): \(Int(round(converted)))°")
         }
         let series = AXDataSeriesDescriptor(name: "Hourly Temperature", isContinuous: true, dataPoints: dataPoints)
 

@@ -140,6 +140,9 @@ nonisolated final class UpthereUITests: XCTestCase {
     @MainActor
     func testHeroTextFrameNonEmptyInLightAppearance() throws {
         XCUIDevice.shared.appearance = .light
+        addTeardownBlock {
+            XCUIDevice.shared.appearance = .dark
+        }
 
         let app = XCUIApplication()
         app.launchArguments = [

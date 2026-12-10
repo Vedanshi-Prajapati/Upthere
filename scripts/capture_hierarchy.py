@@ -1,11 +1,12 @@
+import os
 import subprocess
 import time
 import sys
 
+os.makedirs("docs/screenshots/hierarchy", exist_ok=True)
 prefix = sys.argv[1] if len(sys.argv) > 1 else "before"
 tabs = ["home", "forecast", "insights", "locations", "settings"]
 modes = [
-    ("light", "light", "large"),
     ("dark", "dark", "large"),
     ("a11y3", "dark", "accessibility-extra-large"),
 ]

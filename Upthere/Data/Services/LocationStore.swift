@@ -12,7 +12,7 @@ enum LocationStoreError: LocalizedError, Sendable {
     }
 }
 
-protocol LocationStore: AnyObject, Sendable {
+nonisolated protocol LocationStore: AnyObject, Sendable {
     func loadLocations() throws -> [SavedLocation]
     func saveLocations(_ locations: [SavedLocation]) throws
     func loadSelectedLocationId() -> UUID?
@@ -21,7 +21,7 @@ protocol LocationStore: AnyObject, Sendable {
 
 /// Lock-protected store ensuring safe concurrent file and UserDefaults access.
 /// Invariant: All disk reads, writes, and migration operations are synchronized via `lock`.
-final class FileLocationStore: LocationStore, @unchecked Sendable {
+nonisolated final class FileLocationStore: LocationStore, @unchecked Sendable {
     struct StoredPayload: Codable {
         var schemaVersion: Int
         var locations: [SavedLocation]
@@ -222,10 +222,13 @@ final class FileLocationStore: LocationStore, @unchecked Sendable {
             let data = try Data(contentsOf: url)
             let payload = try JSONDecoder().decode(StoredPayload.self, from: data)
             return .success(payload)
-        } catch {
-            logger.error("Failed to read or decode location payload from \(url.path): \(error.localizedDescription)")
+        } catch is DecodingError {
+            logger.error("Failed to decode corrupt location payload from \(url.path); preserving backup.")
             preserveCorruptFile(at: url)
             return .corrupt
+        } catch {
+            logger.error("Transient error reading location payload from \(url.path): \(error.localizedDescription)")
+            return .fileMissing
         }
     }
 

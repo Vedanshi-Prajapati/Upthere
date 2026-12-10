@@ -54,6 +54,13 @@ struct UpthereWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
     let entry: WeatherWidgetEntry
 
+    func displayTemp(_ celsius: Int) -> Int {
+        if AppGroup.defaults.string(forKey: "settings.temperatureUnit") == "Fahrenheit (°F)" {
+            return Int(round(Double(celsius) * 9.0 / 5.0 + 32.0))
+        }
+        return celsius
+    }
+
     var body: some View {
         switch family {
         case .accessoryCircular:
@@ -68,7 +75,7 @@ struct UpthereWidgetEntryView: View {
             mediumWidgetView
         case .systemLarge:
             largeWidgetView
-        @unknown default:
+        default:
             smallWidgetView
         }
     }
@@ -85,12 +92,13 @@ struct UpthereWidgetEntryView: View {
                         .font(.caption2.bold())
                 }
             } else {
-                let lowerBound = Double(min(entry.low, entry.temperature))
-                let upperBound = Double(max(entry.high, entry.temperature + 1))
-                Gauge(value: Double(entry.temperature), in: lowerBound...upperBound) {
+                let temp = displayTemp(entry.temperature)
+                let lowerBound = Double(min(displayTemp(entry.low), temp))
+                let upperBound = Double(max(displayTemp(entry.high), temp + 1))
+                Gauge(value: Double(temp), in: lowerBound...upperBound) {
                     Image(systemName: entry.symbolName)
                 } currentValueLabel: {
-                    Text("\(entry.temperature)°")
+                    Text("\(temp)°")
                         .font(.headline)
                 }
                 .gaugeStyle(.accessoryCircular)
@@ -118,7 +126,7 @@ struct UpthereWidgetEntryView: View {
                         .font(.title3)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(entry.cityName) · \(entry.temperature)°")
+                        Text("\(entry.cityName) · \(displayTemp(entry.temperature))°")
                             .font(.subheadline.bold())
                         Text("Open UpThere to load weather")
                             .font(.caption2)
@@ -135,7 +143,7 @@ struct UpthereWidgetEntryView: View {
                         .font(.title3)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(entry.cityName) · \(entry.temperature)°")
+                        Text("\(entry.cityName) · \(displayTemp(entry.temperature))°")
                             .font(.subheadline.bold())
                         Text(entry.condition)
                             .font(.caption2)
@@ -156,7 +164,7 @@ struct UpthereWidgetEntryView: View {
             let updateSuffix = entry.updatedAtText.map { " · \($0)" } ?? ""
             return Text("\(entry.cityName): Open UpThere\(updateSuffix)")
         } else {
-            return Text("\(entry.cityName): \(entry.temperature)° · \(entry.condition)")
+            return Text("\(entry.cityName): \(displayTemp(entry.temperature))° · \(entry.condition)")
         }
     }
 
@@ -195,7 +203,7 @@ struct UpthereWidgetEntryView: View {
 
                     Spacer()
 
-                    Text("\(entry.temperature)°")
+                    Text("\(displayTemp(entry.temperature))°")
                         .font(.system(.largeTitle, design: .rounded).weight(.light))
                         .foregroundStyle(AppTheme.textPrimary)
 
@@ -227,7 +235,7 @@ struct UpthereWidgetEntryView: View {
 
                     Spacer()
 
-                    Text("\(entry.temperature)°")
+                    Text("\(displayTemp(entry.temperature))°")
                         .font(.system(.largeTitle, design: .rounded).weight(.light))
                         .foregroundStyle(AppTheme.textPrimary)
 
@@ -237,7 +245,7 @@ struct UpthereWidgetEntryView: View {
                         .lineLimit(1)
 
                     HStack {
-                        Text("H \(entry.high)°  L \(entry.low)°")
+                        Text("H \(displayTemp(entry.high))°  L \(displayTemp(entry.low))°")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(AppTheme.textTertiary)
 

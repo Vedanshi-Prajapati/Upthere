@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Domain Models
 
-public struct RainWindow: Equatable, Sendable, Codable {
+public nonisolated struct RainWindow: Equatable, Sendable, Codable {
     public let title: String
     public let timeRange: String
     public let detail: String
@@ -14,7 +14,7 @@ public struct RainWindow: Equatable, Sendable, Codable {
     }
 }
 
-public struct WeatherAlert: Equatable, Sendable, Codable, Identifiable {
+public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiable {
     public let id: String
     public let source: String
     public let title: String
@@ -67,7 +67,7 @@ public struct WeatherAlert: Equatable, Sendable, Codable, Identifiable {
     }
 }
 
-public struct DailyWeather: Equatable, Sendable, Identifiable, Codable {
+public nonisolated struct DailyWeather: Equatable, Sendable, Identifiable, Codable {
     public let id: UUID
     public let dayName: String
     public let date: String
@@ -99,7 +99,7 @@ public struct DailyWeather: Equatable, Sendable, Identifiable, Codable {
     }
 }
 
-public struct HourlyWeather: Equatable, Sendable, Identifiable, Codable {
+public nonisolated struct HourlyWeather: Equatable, Sendable, Identifiable, Codable {
     public let id: UUID
     public let date: Date
     public let temperature: Double
@@ -262,12 +262,12 @@ public struct HourlyWeather: Equatable, Sendable, Identifiable, Codable {
     }
 }
 
-public enum LocationBannerAction: String, Equatable, Codable, Sendable {
+public nonisolated enum LocationBannerAction: String, Equatable, Codable, Sendable {
     case openSettings
     case retry
 }
 
-public enum LocationStatus: String, Equatable, Codable, Sendable {
+public nonisolated enum LocationStatus: String, Equatable, Codable, Sendable {
     case live
     case denied
     case restricted

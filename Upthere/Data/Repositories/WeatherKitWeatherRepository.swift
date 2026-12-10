@@ -42,11 +42,9 @@ final class WeatherKitWeatherRepository: WeatherRepository {
             status = LocationStatus.from(error)
         }
 
-        // Run WeatherKit fetch without waiting for reverse geocoding
-        Task { @MainActor [weak locationService] in
-            guard let locationService = locationService else { return }
-            let geo = await locationService.reverseGeocode(location: location)
-            locationService.updateCity(geo.cityName, subtitle: geo.subtitle)
+        // Reverse geocode live location without blocking the WeatherKit fetch
+        if status == .live {
+            locationService.scheduleReverseGeocode(for: location)
         }
 
         return try await fetchWeather(for: location, cityName: fallbackCity, locationSubtitle: fallbackSubtitle, locationStatus: status)
@@ -78,11 +76,13 @@ final class WeatherKitWeatherRepository: WeatherRepository {
         do {
             let spID = AppSignposts.shared.weatherSignposter.makeSignpostID()
             let spState = AppSignposts.shared.weatherSignposter.beginInterval("WeatherServiceNetworkCall", id: spID)
+            defer {
+                AppSignposts.shared.weatherSignposter.endInterval("WeatherServiceNetworkCall", spState)
+            }
             let (current, hourly, daily, alerts) = try await weatherService.weather(
                 for: location,
                 including: .current, .hourly, .daily, .alerts
             )
-            AppSignposts.shared.weatherSignposter.endInterval("WeatherServiceNetworkCall", spState)
             let mapped = WeatherKitMapper.mapToDomain(
                 current: current,
                 hourlyForecast: hourly,
@@ -101,7 +101,7 @@ final class WeatherKitWeatherRepository: WeatherRepository {
 
             // If a valid cache exists, return it with isCached = true
             if let cached = cacheManager.load(key: cacheKey, allowExpired: true) {
-                return cached.weather.asCached(isCached: true)
+                return cached.weather.asCached(isCached: true, locationStatus: locationStatus)
             }
 
             throw mappedError

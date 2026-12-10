@@ -7,6 +7,7 @@ struct MainTabView: View {
 
     private let homeViewModel: HomeViewModel
     private let settingsViewModel: SettingsViewModel
+    private let commuteViewModel: CommutePlannerViewModel
     private let locationService: LocationService
     private let locationsManager: SavedLocationsManager
 
@@ -23,6 +24,10 @@ struct MainTabView: View {
         self.locationService = loc
         self.settingsViewModel = settingsViewModel ?? SettingsViewModel(locationService: loc)
         self.locationsManager = locationsManager ?? homeViewModel.locationsManager
+        self.commuteViewModel = CommutePlannerViewModel(
+            getWeatherUseCase: homeViewModel.weatherUseCase,
+            locationService: loc
+        )
         let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         let initialPermission = isTesting ? false : (showPermission ?? (loc.authorizationStatus == .notDetermined))
         self._showPermission = State(initialValue: initialPermission)
@@ -85,7 +90,7 @@ struct MainTabView: View {
                 }
 
                 Tab("Insights", systemImage: "sparkles", value: .insights) {
-                    InsightsView(viewModel: homeViewModel)
+                    InsightsView(viewModel: homeViewModel, commuteViewModel: commuteViewModel)
                         .dynamicTypeSize(.xSmall ... .accessibility5)
                 }
 
@@ -119,8 +124,9 @@ struct MainTabView: View {
             .toolbarBackground(.clear, for: .tabBar)
         }
         .environment(\.isHomeTabSelected, selectedTab == .home)
+        .environment(\.hasSharedSkyBackground, true)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(.xSmall ... .accessibility5)
         .task {
             let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
             if !isTesting && homeViewModel.displayedWeather == nil {

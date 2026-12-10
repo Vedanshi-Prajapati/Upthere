@@ -194,7 +194,7 @@ struct CitySearchSheet: View {
             Spacer()
         }
         .background(
-            WeatherBackgroundView(condition: condition, symbolName: symbolName)
+            WeatherBackgroundView(condition: condition, symbolName: symbolName, isPaused: true)
                 .ignoresSafeArea()
         )
     }

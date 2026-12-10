@@ -6,6 +6,7 @@ import SwiftUI
 struct WindSpeedChartDescriptor: AXChartDescriptorRepresentable {
     let hourly: [HourlyWeather]
     let summary: String
+    var unit: WindSpeedUnit = .kmh
 
     func makeChartDescriptor() -> AXChartDescriptor {
         guard !hourly.isEmpty else {
@@ -19,20 +20,21 @@ struct WindSpeedChartDescriptor: AXChartDescriptorRepresentable {
             )
         }
         let xAxis = AXCategoricalDataAxisDescriptor(title: "Time", categoryOrder: hourly.map(\.time))
-        let speeds = hourly.map(\.windSpeed)
+        let speeds = hourly.map { unit.convert(kmh: $0.windSpeed) }
         let maxSpeed = max(10, speeds.max() ?? 10)
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Wind Speed",
             range: 0...maxSpeed,
             gridlinePositions: [0, maxSpeed / 2, maxSpeed]
-        ) { value in "\(Int(round(value))) km/h" }
+        ) { value in "\(Int(round(value))) \(unit.rawValue)" }
 
         let dataPoints = hourly.map { item in
-            AXDataPoint(
+            let converted = unit.convert(kmh: item.windSpeed)
+            return AXDataPoint(
                 x: item.time,
-                y: item.windSpeed,
+                y: converted,
                 additionalValues: [],
-                label: "\(item.time): \(Int(round(item.windSpeed))) km/h"
+                label: "\(item.time): \(Int(round(converted))) \(unit.rawValue)"
             )
         }
 
@@ -56,21 +58,25 @@ struct WindSpeedChartDescriptor: AXChartDescriptorRepresentable {
 struct OutdoorSuitabilityChartDescriptor: AXChartDescriptorRepresentable {
     let outdoor: InsightEngine.BestOutdoorWindowResult
     let summary: String
+    var unit: TemperatureUnit = .celsius
 
     func makeChartDescriptor() -> AXChartDescriptor {
         let start = outdoor.startDate.formatted(.dateTime.hour())
         let end = outdoor.endDate.formatted(.dateTime.hour())
-        let avgTemp = Int(round(outdoor.averageTemperature))
+        let avgTempConverted = unit.convert(outdoor.averageTemperature)
+        let avgTemp = Int(round(avgTempConverted))
+        let lowerBound = min(0.0, avgTempConverted - 5.0)
+        let upperBound = max(unit.convert(50), avgTempConverted + 5.0)
         let xAxis = AXCategoricalDataAxisDescriptor(title: "Window", categoryOrder: [start, end])
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Temperature",
-            range: 0...50,
+            range: lowerBound...upperBound,
             gridlinePositions: []
         ) { value in "\(Int(round(value)))°" }
 
         let dataPoints = [
-            AXDataPoint(x: start, y: outdoor.averageTemperature, additionalValues: [], label: "\(start): \(avgTemp)°"),
-            AXDataPoint(x: end, y: outdoor.averageTemperature, additionalValues: [], label: "\(end): \(avgTemp)°")
+            AXDataPoint(x: start, y: avgTempConverted, additionalValues: [], label: "\(start): \(avgTemp)°"),
+            AXDataPoint(x: end, y: avgTempConverted, additionalValues: [], label: "\(end): \(avgTemp)°")
         ]
         let series = AXDataSeriesDescriptor(name: "Outdoor Suitability", isContinuous: true, dataPoints: dataPoints)
 

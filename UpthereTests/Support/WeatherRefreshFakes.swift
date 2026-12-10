@@ -3,7 +3,7 @@ import Foundation
 
 /// Lock-protected fake writer for recording snapshot saves and reloads.
 /// Invariant: Access to saved snapshots, reload count, and simulated error is synchronized via `lock`.
-final class FakeWidgetSnapshotWriter: WidgetSnapshotWriting, @unchecked Sendable {
+nonisolated final class FakeWidgetSnapshotWriter: WidgetSnapshotWriting, @unchecked Sendable {
     private let lock = NSLock()
     private var _savedSnapshots: [WidgetSnapshot] = []
     private var _reloadCount = 0
@@ -78,7 +78,7 @@ final class FakeRainActivityUpdater: RainActivityUpdating, @unchecked Sendable {
 
 /// Lock-protected spy notification scheduler recording refresh and schedule calls.
 /// Invariant: Access to recorded refresh calls and scheduled requests is synchronized via `lock`.
-final class SpyNotificationScheduler: NotificationScheduling, @unchecked Sendable {
+nonisolated final class SpyNotificationScheduler: NotificationScheduling, @unchecked Sendable {
     private let lock = NSLock()
     private var _handleRefreshCalls: [(weather: Weather, rainEnabled: Bool, severeEnabled: Bool, now: Date)] = []
     private var _scheduledRequests: [LocalNotificationRequest] = []

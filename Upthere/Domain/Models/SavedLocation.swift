@@ -1,6 +1,6 @@
 import Foundation
 
-struct SavedLocation: Equatable, Sendable, Identifiable, Codable {
+nonisolated struct SavedLocation: Equatable, Sendable, Identifiable, Codable {
     let id: UUID
     let cityName: String
     let regionName: String

@@ -9,10 +9,12 @@ final class WeatherAttributionService {
     static let shared = WeatherAttributionService()
 
     private(set) var attribution: WeatherAttribution?
+    var legalPageURL: URL? { attribution?.legalPageURL }
     private var isFetching = false
     private let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "WeatherAttribution")
 
     func loadAttribution() async {
+        guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
         guard attribution == nil, !isFetching else { return }
         isFetching = true
         defer { isFetching = false }

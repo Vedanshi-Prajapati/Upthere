@@ -6,7 +6,7 @@ import os
 
 // MARK: - Pure WeatherKit -> Domain Weather Mapper
 
-public enum WeatherKitMapper {
+public nonisolated enum WeatherKitMapper {
     public static func mapToDomain(
         weather: WeatherKit.Weather,
         cityName: String,
@@ -242,11 +242,11 @@ public enum WeatherKitMapper {
 
 // MARK: - Widget Weather Fetching Protocol & Live Implementation
 
-public protocol WidgetWeatherFetching: Sendable {
+public nonisolated protocol WidgetWeatherFetching: Sendable {
     func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather
 }
 
-public final class LiveWidgetWeatherFetcher: WidgetWeatherFetching {
+public nonisolated final class LiveWidgetWeatherFetcher: WidgetWeatherFetching {
     private let weatherService: WeatherService
 
     public init(weatherService: WeatherService? = nil) {
@@ -254,13 +254,32 @@ public final class LiveWidgetWeatherFetcher: WidgetWeatherFetching {
     }
 
     public func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
-        let rawWeather = try await weatherService.weather(for: location)
-        return WeatherKitMapper.mapToDomain(
-            weather: rawWeather,
-            cityName: cityName,
-            locationSubtitle: "",
-            coordinate: location.coordinate
-        )
+        try await withThrowingTaskGroup(of: Weather.self) { group in
+            group.addTask { [weatherService] in
+                let (current, hourly, daily, alerts) = try await weatherService.weather(
+                    for: location,
+                    including: .current, .hourly, .daily, .alerts
+                )
+                return WeatherKitMapper.mapToDomain(
+                    current: current,
+                    hourlyForecast: hourly,
+                    dailyForecast: daily,
+                    weatherAlerts: alerts,
+                    cityName: cityName,
+                    locationSubtitle: "",
+                    coordinate: location.coordinate
+                )
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(15))
+                throw URLError(.timedOut)
+            }
+            guard let first = try await group.next() else {
+                throw URLError(.unknown)
+            }
+            group.cancelAll()
+            return first
+        }
     }
 }
 

@@ -23,6 +23,7 @@ final class CommutePlannerViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
+    private var planGeneration = 0
     private let routeProvider: any RouteProviding
     private let getWeatherUseCase: any GetWeatherUseCaseProtocol
     private let coordinateProvider: @MainActor () -> CLLocationCoordinate2D?
@@ -62,11 +63,15 @@ final class CommutePlannerViewModel {
     }
 
     func calculatePlan(originWeather: Weather?) async {
+        planGeneration += 1
+        let generation = planGeneration
+
         guard let destination = selectedDestination,
               let destLat = destination.latitude,
               let destLon = destination.longitude else {
             errorMessage = "Choose a city with valid coordinates to plan your commute."
             planResult = nil
+            isLoading = false
             return
         }
 
@@ -78,6 +83,8 @@ final class CommutePlannerViewModel {
 
         do {
             let route = try await routeProvider.calculateRoute(from: originCoord, to: destCoord)
+            guard !Task.isCancelled, self.planGeneration == generation else { return }
+
             let samples = CommutePlanner.sampleRoute(
                 route: route.coordinates,
                 travelTime: route.expectedTravelTime,
@@ -89,6 +96,7 @@ final class CommutePlannerViewModel {
                 destCoordinate: destCoord,
                 fallbackWeather: originWeather
             )
+            guard !Task.isCancelled, self.planGeneration == generation else { return }
 
             guard let summary = CommuteWeatherEvaluator.evaluate(samples: samples, hourlyForecast: hourly) else {
                 errorMessage = "Hourly forecast data is unavailable for this route."
@@ -105,12 +113,15 @@ final class CommutePlannerViewModel {
                 summary: summary
             )
         } catch {
+            guard !Task.isCancelled, self.planGeneration == generation else { return }
             logger.error("Failed to calculate commute plan: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
             planResult = nil
         }
 
-        isLoading = false
+        if self.planGeneration == generation {
+            isLoading = false
+        }
     }
 
     private func resolveHourlyForecast(

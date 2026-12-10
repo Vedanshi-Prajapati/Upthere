@@ -20,7 +20,7 @@ private final class FakeBackgroundTaskScheduler: BackgroundTaskScheduling {
     }
 }
 
-private final class InMemoryTestLocationStore: LocationStore, @unchecked Sendable {
+private nonisolated final class InMemoryTestLocationStore: LocationStore, @unchecked Sendable {
     private let lock = NSLock()
     private var locations: [SavedLocation] = [SavedLocationsManager.defaultCurrentLocation]
     private var selectedId: UUID?

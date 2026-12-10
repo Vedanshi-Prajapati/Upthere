@@ -31,12 +31,13 @@ struct SettingsTests {
     @Test("ToggleSevereAlertsIntent inverts severe alerts setting")
     func toggleSevereAlertsIntent() async throws {
         let initial = AppGroup.defaults.bool(forKey: AppGroup.severeAlertsKey)
+        defer {
+            AppGroup.defaults.set(initial, forKey: AppGroup.severeAlertsKey)
+        }
         let intent = ToggleSevereAlertsIntent()
         let result = try await intent.perform()
 
         #expect(result.value == !initial, "Toggling severe alerts intent should invert the stored setting")
-
-        _ = try await intent.perform()
     }
 
 
@@ -254,8 +255,11 @@ struct SettingsTests {
 
     @Test("When Application Support is unavailable, FileLocationStore does not fall back to tmp and surfaces error banner")
     func applicationSupportUnavailableShowsErrorBanner() {
-        let store = FileLocationStore(defaults: .standard, directoryProvider: { nil })
-        let manager = SavedLocationsManager(store: store)
+        let (mockDefaults, suiteName) = makeIsolatedDefaults()
+        defer { mockDefaults.removePersistentDomain(forName: suiteName) }
+
+        let store = FileLocationStore(defaults: mockDefaults, directoryProvider: { nil })
+        let manager = SavedLocationsManager(store: store, defaults: mockDefaults)
 
         #expect(manager.saveErrorMessage != nil)
         #expect(manager.saveErrorMessage?.contains("Storage is unavailable") == true)

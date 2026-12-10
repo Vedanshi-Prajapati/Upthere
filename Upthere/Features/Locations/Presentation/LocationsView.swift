@@ -12,6 +12,7 @@ struct LocationsView: View {
     private let locationsManager: SavedLocationsManager
 
     @State private var weatherSummaries: [UUID: (temperature: Double, symbolName: String)] = [:]
+    @State private var fetchTask: Task<Void, Never>?
 
     var condition: String?
     var symbolName: String?
@@ -45,7 +46,7 @@ struct LocationsView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                WeatherBackgroundView(condition: condition, symbolName: symbolName)
+                WeatherBackgroundView(condition: condition, symbolName: symbolName, isPaused: true)
 
                 VStack(spacing: 0) {
                     if let error = locationsManager.saveErrorMessage {
@@ -62,6 +63,7 @@ struct LocationsView: View {
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(AppTheme.textSecondary)
                             }
+                            .accessibilityLabel("Dismiss error")
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
@@ -238,9 +240,10 @@ struct LocationsView: View {
             updateCurrentLocationHeader()
             await fetchWeatherForLocations(locationsManager.locations)
         }
-        .onChange(of: locationsManager.locations) { _, newLocations in
-            Task {
-                await fetchWeatherForLocations(newLocations)
+        .onChange(of: locationsManager.locations.map(\.id)) { _, _ in
+            fetchTask?.cancel()
+            fetchTask = Task {
+                await fetchWeatherForLocations(locationsManager.locations)
             }
         }
         .sheet(isPresented: $showCitySearch) {
@@ -249,8 +252,8 @@ struct LocationsView: View {
                 symbolName: symbolName,
                 searchService: citySearchService
             ) { savedLocation in
-                locationsManager.addLocation(savedLocation)
-                onSelectLocation?(savedLocation)
+                let targetLocation = locationsManager.addLocation(savedLocation)
+                onSelectLocation?(targetLocation)
             }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.hidden)
@@ -365,11 +368,23 @@ struct LocationsView: View {
     }
 }
 
+#if DEBUG
+private func makePreviewLocationsView() -> LocationsView {
+    let suite = UserDefaults(suiteName: "com.vedanshi.upthereapp.preview") ?? .standard
+    let manager = SavedLocationsManager(defaults: suite)
+    return LocationsView(
+        locationsManager: manager,
+        weatherRepository: MockWeatherRepository(),
+        cacheManager: WeatherCacheManager(defaults: suite)
+    )
+}
+
 #Preview("Locations") {
-    LocationsView()
+    makePreviewLocationsView()
 }
 
 #Preview("Locations AX3") {
-    LocationsView()
+    makePreviewLocationsView()
         .dynamicTypeSize(.accessibility3)
 }
+#endif

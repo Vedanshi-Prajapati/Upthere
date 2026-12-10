@@ -6,17 +6,17 @@ import AppIntents
 enum IntentDialogSnippetBuilder {
     // MARK: - Check Weather Intent
 
-    static func checkWeatherSummaryValue(for weather: Weather) -> String {
-        let tempStr = "\(Int(round(weather.temperature)))°"
+    static func checkWeatherSummaryValue(for weather: Weather, unit: TemperatureUnit = .celsius) -> String {
+        let tempStr = "\(Int(round(unit.convert(weather.temperature))))°"
         return "\(weather.cityName): \(tempStr), \(weather.condition)"
     }
 
-    static func checkWeatherDialogText(for weather: Weather) -> String {
-        let tempStr = "\(Int(round(weather.temperature)))°"
+    static func checkWeatherDialogText(for weather: Weather, unit: TemperatureUnit = .celsius) -> String {
+        let tempStr = "\(Int(round(unit.convert(weather.temperature))))°"
         let condition = weather.condition
         let rainChance = weather.chanceOfRain
-        let highStr = "\(Int(round(weather.highTemperature)))°"
-        let lowStr = "\(Int(round(weather.lowTemperature)))°"
+        let highStr = "\(Int(round(unit.convert(weather.highTemperature))))°"
+        let lowStr = "\(Int(round(unit.convert(weather.lowTemperature))))°"
 
         return "It's currently \(tempStr) and \(condition) in \(weather.cityName), "
             + "with a high of \(highStr), low of \(lowStr), and \(rainChance)% chance of rain."

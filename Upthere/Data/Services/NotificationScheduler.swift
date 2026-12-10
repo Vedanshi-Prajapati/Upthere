@@ -2,13 +2,13 @@ import Foundation
 import UserNotifications
 import os
 
-enum NotificationAuthorizationStatus: Sendable, Equatable {
+nonisolated enum NotificationAuthorizationStatus: Sendable, Equatable {
     case notDetermined
     case authorized
     case denied
 }
 
-struct LocalNotificationRequest: Equatable, Sendable {
+nonisolated struct LocalNotificationRequest: Equatable, Sendable {
     let id: String
     let title: String
     let body: String
@@ -24,7 +24,7 @@ struct LocalNotificationRequest: Equatable, Sendable {
 
 typealias NotificationScheduling = NotificationSchedulerProtocol
 
-protocol NotificationSchedulerProtocol: AnyObject, Sendable {
+nonisolated protocol NotificationSchedulerProtocol: AnyObject, Sendable {
     func requestAuthorization() async -> Bool
     func authorizationStatus() async -> NotificationAuthorizationStatus
     func schedule(_ request: LocalNotificationRequest) async throws
@@ -94,7 +94,7 @@ extension NotificationSchedulerProtocol {
 
 /// Lock-protected notification scheduler coordinating local alerts across processes.
 /// Invariant: Access to delivered alerts in UserDefaults is synchronized via `lock`.
-final class NotificationScheduler: NotificationSchedulerProtocol, @unchecked Sendable {
+nonisolated final class NotificationScheduler: NotificationSchedulerProtocol, @unchecked Sendable {
     static let shared = NotificationScheduler()
 
     static let rainAlertId = "upthere.notification.rain"
@@ -182,6 +182,9 @@ final class NotificationScheduler: NotificationSchedulerProtocol, @unchecked Sen
             var delivered = defaults.stringArray(forKey: deliveredAlertsKey) ?? []
             if !delivered.contains(id) {
                 delivered.append(id)
+                if delivered.count > 50 {
+                    delivered = Array(delivered.suffix(50))
+                }
                 defaults.set(delivered, forKey: deliveredAlertsKey)
             }
         }

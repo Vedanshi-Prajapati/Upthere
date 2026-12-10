@@ -153,6 +153,9 @@
         }
       }
     },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
     "%lld%% chance of rain.": {
       "localizations": {
         "en": {
@@ -278,6 +281,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ के आसपास"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पीछे"
           }
         }
       }
@@ -660,6 +679,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "ओस बिंदु %@"
+          }
+        }
+      }
+    },
+    "Dismiss error": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss error"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "त्रुटि खारिज करें"
           }
         }
       }
@@ -2799,16 +2834,16 @@
     },
     "[ALERT]": {
       "localizations": {
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "[चेतावनी]"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "[ALERT]"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[चेतावनी]"
           }
         }
       }

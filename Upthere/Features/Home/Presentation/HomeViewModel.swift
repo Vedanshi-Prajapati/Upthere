@@ -25,7 +25,7 @@ final class HomeViewModel {
     private(set) var selectedLocation: SavedLocation?
     private(set) var isRefreshing: Bool = false
     private(set) var currentLoadedWeather: Weather?
-    private(set) var currentInsights: HomeInsights?
+    @ObservationIgnored private(set) var currentInsights: HomeInsights?
     private(set) var activeTask: Task<Void, Never>?
     var isCurrentLocation: Bool {
         selectedLocation == nil || selectedLocation?.isCurrentLocation == true
@@ -338,8 +338,7 @@ final class HomeViewModel {
                 return
             }
 
-            let fallbackKey = buildCacheKey()
-            if let cached = cacheManager.load(key: fallbackKey, allowExpired: true) {
+            if let cached = fallbackCachedRecord() {
                 let timeStr = formatTime(cached.savedAt)
                 let cachedWeather = cached.weather.asCached(isCached: true)
                 self.currentLoadedWeather = cachedWeather
@@ -355,17 +354,25 @@ final class HomeViewModel {
         await loadWeather(force: true)
     }
 
-    private func buildCacheKey() -> String {
+    private func buildCacheKey(cityOverride: String? = nil) -> String {
         let cityName: String
         let coordinate: (lat: Double, lon: Double)?
         if let selected = selectedLocation {
-            cityName = selected.cityName
+            cityName = cityOverride ?? selected.cityName
             coordinate = selected.latitude.flatMap { lat in selected.longitude.map { (lat: lat, lon: $0) } }
         } else {
-            cityName = locationService.currentCityName
+            cityName = cityOverride ?? locationService.currentCityName
             coordinate = locationService.currentLocation.map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
         return cacheManager.cacheKey(for: cityName, coordinate: coordinate)
+    }
+
+    private func fallbackCachedRecord() -> CachedWeatherRecord? {
+        if let primary = cacheManager.load(key: buildCacheKey(), allowExpired: true) {
+            return primary
+        }
+        guard isCurrentLocation else { return nil }
+        return cacheManager.load(key: buildCacheKey(cityOverride: "Current Location"), allowExpired: true)
     }
 
     func updateDisplayedCityName(_ newCity: String, subtitle: String? = nil) {

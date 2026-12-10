@@ -35,7 +35,7 @@ extension UpthereWidgetEntryView {
                                 .foregroundStyle(AppTheme.textTertiary)
                         }
 
-                        Text("\(entry.temperature)°")
+                        Text("\(displayTemp(entry.temperature))°")
                             .font(.system(.largeTitle, design: .rounded).weight(.light))
                             .foregroundStyle(AppTheme.textPrimary)
 
@@ -49,7 +49,7 @@ extension UpthereWidgetEntryView {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(AppTheme.rainBlueLight)
                         } else {
-                            Text("H \(entry.high)°  L \(entry.low)°")
+                            Text("H \(displayTemp(entry.high))°  L \(displayTemp(entry.low))°")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(AppTheme.textTertiary)
                         }
@@ -73,7 +73,7 @@ extension UpthereWidgetEntryView {
                                         .font(.subheadline)
                                         .foregroundStyle(AppTheme.textPrimary)
 
-                                    Text("\(item.temp)°")
+                                    Text("\(displayTemp(item.temp))°")
                                         .font(.caption.weight(.semibold))
                                         .foregroundStyle(AppTheme.textPrimary)
 
@@ -150,19 +150,21 @@ extension UpthereWidgetEntryView {
                             Text(entry.cityName)
                                 .font(.title3.bold())
                                 .foregroundStyle(AppTheme.textPrimary)
-                            Text(entry.isStale ? "Open UpThere to load weather" : "\(entry.condition) · Feels like \(entry.feelsLike)°")
+                            Text(entry.isStale
+                                 ? "Open UpThere to load weather"
+                                 : "\(entry.condition) · Feels like \(displayTemp(entry.feelsLike))°")
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(AppTheme.textSecondary)
                         }
                         Spacer()
-                        Text("\(entry.temperature)°")
+                        Text("\(displayTemp(entry.temperature))°")
                             .font(.system(.largeTitle, design: .rounded).weight(.light))
                             .foregroundStyle(AppTheme.textPrimary)
                     }
 
                     // Insight pill
                     HStack(spacing: 6) {
-                        Image(systemName: "umbrella.fill")
+                        Image(systemName: entry.isStale ? "clock.arrow.circlepath" : "umbrella.fill")
                             .font(.caption2)
                         Text(entry.rainInsight)
                             .font(.caption.weight(.semibold))
@@ -188,7 +190,7 @@ extension UpthereWidgetEntryView {
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.textPrimary)
 
-                                Text("\(item.temp)°")
+                                Text("\(displayTemp(item.temp))°")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(AppTheme.textPrimary)
 
@@ -212,7 +214,7 @@ extension UpthereWidgetEntryView {
 
                     // 3-day forecast preview
                     VStack(spacing: 6) {
-                        ForEach(entry.daily) { item in
+                        ForEach(entry.daily.prefix(3)) { item in
                             HStack {
                                 Text(item.day)
                                     .font(.caption.weight(.semibold))
@@ -237,7 +239,7 @@ extension UpthereWidgetEntryView {
 
                                 Spacer()
 
-                                Text("L \(item.low)°   H \(item.high)°")
+                                Text("L \(displayTemp(item.low))°   H \(displayTemp(item.high))°")
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(AppTheme.textSecondary)
                             }

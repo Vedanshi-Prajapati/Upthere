@@ -49,9 +49,6 @@ final class RainActivityManager: RainActivityUpdating {
             return false
         }
 
-        // End any existing activities first
-        await endAllRainActivities(dismissalPolicy: .immediate)
-
         let attributes = RainStartActivityAttributes(city: city)
         let contentState = calculation.contentState
         let activityContent = ActivityContent(
@@ -65,6 +62,7 @@ final class RainActivityManager: RainActivityUpdating {
                 content: activityContent,
                 pushType: nil
             )
+            await endAllRainActivities(dismissalPolicy: .immediate, excludingId: activity.id)
             logger.info("Successfully started RainStartActivity \(activity.id) for \(city).")
             return true
         } catch {
@@ -87,16 +85,22 @@ final class RainActivityManager: RainActivityUpdating {
         city: String? = nil,
         now: Date = Date()
     ) async {
-        let activities = Activity<RainStartActivityAttributes>.activities
-        guard !activities.isEmpty else { return }
+        let matchesCity: (Activity<RainStartActivityAttributes>) -> Bool = { activity in
+            guard let city else { return true }
+            return activity.attributes.city.caseInsensitiveCompare(city) == .orderedSame
+        }
+        guard Activity<RainStartActivityAttributes>.activities.contains(where: matchesCity) else { return }
 
         let rainWindow = insightEngine.rainWindow(from: hourly)
         guard let window = rainWindow,
               let calculation = RainActivityStateCalculator.calculateState(rainWindow: window, now: now),
               !calculation.isEnded else {
-            // Rain window has passed or cleared — end all activities
-            logger.info("Rain window has passed or ended; ending live activities.")
-            await endAllRainActivities(dismissalPolicy: .immediate)
+            // Rain window has passed or cleared — end matching activities
+            logger.info("Rain window has passed or ended; ending matching live activities.")
+            for activity in Activity<RainStartActivityAttributes>.activities where matchesCity(activity) {
+                let finalContent = ActivityContent(state: activity.content.state, staleDate: nil)
+                await activity.end(finalContent, dismissalPolicy: .immediate)
+            }
             return
         }
 
@@ -106,15 +110,18 @@ final class RainActivityManager: RainActivityUpdating {
             staleDate: calculation.endTime
         )
 
-        for activity in activities {
+        for activity in Activity<RainStartActivityAttributes>.activities where matchesCity(activity) {
             await activity.update(updatedContent)
             logger.info("Updated RainStartActivity \(activity.id) with \(calculation.minutesUntilRain)m remaining.")
         }
     }
 
     /// Ends all active RainStartActivities
-    func endAllRainActivities(dismissalPolicy: ActivityUIDismissalPolicy = .immediate) async {
-        for activity in Activity<RainStartActivityAttributes>.activities {
+    func endAllRainActivities(
+        dismissalPolicy: ActivityUIDismissalPolicy = .immediate,
+        excludingId: String? = nil
+    ) async {
+        for activity in Activity<RainStartActivityAttributes>.activities where activity.id != excludingId {
             let finalContent = ActivityContent(state: activity.content.state, staleDate: nil)
             await activity.end(finalContent, dismissalPolicy: dismissalPolicy)
         }

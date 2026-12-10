@@ -8,6 +8,7 @@ struct UnitPickerView: View {
 
     let title: String
     let options: [String]
+    let selectedOption: String
     @State private var selected: String
     let condition: String?
     let symbolName: String?
@@ -23,6 +24,7 @@ struct UnitPickerView: View {
     ) {
         self.title = title
         self.options = options
+        self.selectedOption = selected
         self._selected = State(initialValue: selected)
         self.condition = condition
         self.symbolName = symbolName
@@ -31,7 +33,7 @@ struct UnitPickerView: View {
 
     var body: some View {
         ZStack {
-            WeatherBackgroundView(condition: condition, symbolName: symbolName)
+            WeatherBackgroundView(condition: condition, symbolName: symbolName, isPaused: true)
 
             VStack(spacing: 0) {
                 // Card
@@ -96,7 +98,11 @@ struct UnitPickerView: View {
                                 .fill(Color.white.opacity(0.14))
                         )
                 }
+                .accessibilityLabel("Back")
             }
+        }
+        .onChange(of: selectedOption) { _, newValue in
+            selected = newValue
         }
         .toolbarBackground(.hidden, for: .navigationBar)
     }

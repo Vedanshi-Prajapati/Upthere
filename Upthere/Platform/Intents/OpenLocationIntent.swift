@@ -18,18 +18,26 @@ struct OpenLocationIntent: AppIntent, OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        let city = target.name
-        let region = target.region
-        let lat = target.latitude
-        let lon = target.longitude
+        if target.id == "current" {
+            SavedLocationsManager.shared.selectLocation(nil)
+            return .result()
+        }
 
+        if let uuid = UUID(uuidString: target.id),
+           let existing = SavedLocationsManager.shared.savedLocations.first(where: { $0.id == uuid }) {
+            SavedLocationsManager.shared.selectLocation(existing)
+            return .result()
+        }
+
+        let targetId = UUID(uuidString: target.id) ?? UUID()
         let saved = SavedLocation(
-            cityName: city,
-            regionName: region,
+            id: targetId,
+            cityName: target.name,
+            regionName: target.region,
             condition: "Loading",
-            isCurrentLocation: target.id == "current",
-            latitude: lat,
-            longitude: lon
+            isCurrentLocation: false,
+            latitude: target.latitude,
+            longitude: target.longitude
         )
         SavedLocationsManager.shared.selectLocation(saved)
 

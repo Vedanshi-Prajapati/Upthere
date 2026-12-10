@@ -3,7 +3,7 @@ import Foundation
 
 /// Lock-protected test store for simulating disk failure.
 /// Invariant: `shouldFailSave` state access is synchronized via `lock`.
-final class FailingLocationStore: LocationStore, @unchecked Sendable {
+nonisolated final class FailingLocationStore: LocationStore, @unchecked Sendable {
     private let lock = NSLock()
     private var _shouldFailSave = false
 

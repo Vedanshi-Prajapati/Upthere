@@ -34,7 +34,7 @@ struct LocationEntityQuery: EntityQuery, EnumerableEntityQuery, Sendable {
 
     func allEntities() async throws -> [LocationEntity] {
         await MainActor.run {
-            let saved = SavedLocationsManager.shared.savedLocations
+            let saved = SavedLocationsManager.shared.savedLocations.filter { !$0.isCurrentLocation }
             var entities = saved.map {
                 LocationEntity(
                     id: $0.id.uuidString,

@@ -4,7 +4,7 @@ import Foundation
 /// Lock-protected test double for notification scheduling.
 /// Invariant: All mutable state (call counts, scheduled requests, cancelled IDs, delivered alert IDs)
 /// is synchronized via `lock` to ensure safe concurrent test assertions.
-final class FakeNotificationScheduler: NotificationSchedulerProtocol, @unchecked Sendable {
+nonisolated final class FakeNotificationScheduler: NotificationSchedulerProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var _authorizationStatusToReturn: NotificationAuthorizationStatus = .authorized
     private var _requestAuthorizationResult: Bool = true

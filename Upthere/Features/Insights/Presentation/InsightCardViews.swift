@@ -79,7 +79,9 @@ extension InsightsView {
                     .padding(.vertical, 4)
                 }
 
-                let swing = Int(trend.temperatureSwing.rounded())
+                let minVal = weatherFormatter.tempValue(trend.minTemperature)
+                let maxVal = weatherFormatter.tempValue(trend.maxTemperature)
+                let swing = Int(abs(maxVal - minVal).rounded())
                 Text("Expected temperature swing of \(swing)° between \(formatHour(trend.minDate)) and \(formatHour(trend.maxDate)).")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.textSecondary)
@@ -173,14 +175,14 @@ extension InsightsView {
     @ViewBuilder
     func bestOutdoorCard(outdoor: InsightEngine.BestOutdoorWindowResult, hourly: [HourlyWeather]) -> some View {
         let maxRain = Int((outdoor.maxPrecipitationChance * 100).rounded())
-        let avgWind = Int(outdoor.averageWindSpeed.rounded())
-        let avgTemp = Int(outdoor.averageTemperature.rounded())
+        let avgWind = weatherFormatter.wind(outdoor.averageWindSpeed)
+        let avgTemp = weatherFormatter.temp(outdoor.averageTemperature)
 
         let detail: String = {
             if maxRain > 40 {
-                return "Most favorable available window despite \(maxRain)% rain chance and \(avgWind) km/h wind."
+                return "Most favorable available window despite \(maxRain)% rain chance and \(avgWind) wind."
             } else {
-                return "Comfortable ~\(avgTemp)°, low precipitation probability (\(maxRain)%) and moderate wind (\(avgWind) km/h)."
+                return "Comfortable ~\(avgTemp), low precipitation probability (\(maxRain)%) and moderate wind (\(avgWind))."
             }
         }()
 

@@ -46,8 +46,9 @@ struct CheckWeatherIntent: AppIntent {
             cacheManager: cacheManager
         )
 
-        let summaryValue = IntentDialogSnippetBuilder.checkWeatherSummaryValue(for: weather)
-        let dialogText = IntentDialogSnippetBuilder.checkWeatherDialogText(for: weather)
+        let unit = UnitPreferences(defaults: AppGroup.defaults).temperatureUnit
+        let summaryValue = IntentDialogSnippetBuilder.checkWeatherSummaryValue(for: weather, unit: unit)
+        let dialogText = IntentDialogSnippetBuilder.checkWeatherDialogText(for: weather, unit: unit)
 
         return .result(
             value: summaryValue,

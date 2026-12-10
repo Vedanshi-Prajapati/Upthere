@@ -10,7 +10,6 @@ struct HourlyPrecipitationBarChart: View {
     @Environment(\.weatherFormatter) private var weatherFormatter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedIndex: Int?
-    @State private var isDragging = false
     @State private var appeared = false
 
     private var items: [HourlyWeather] {
@@ -121,7 +120,7 @@ struct HourlyPrecipitationBarChart: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
-                            guard !items.isEmpty else { return }
+                            guard !items.isEmpty, geo.size.width > 0 else { return }
                             let rawFraction = value.location.x / geo.size.width
                             let clamped = max(0, min(1, rawFraction))
                             let newIndex = min(items.count - 1, max(0, Int(round(clamped * CGFloat(items.count - 1)))))
@@ -129,11 +128,9 @@ struct HourlyPrecipitationBarChart: View {
                                 selectedIndex = newIndex
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             }
-                            isDragging = true
                         }
                         .onEnded { _ in
                             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
-                                isDragging = false
                                 selectedIndex = nil
                             }
                         }
@@ -210,13 +207,12 @@ extension ForecastView {
         }
 
         var body: some View {
-            GeometryReader { geo in
-                let barWidth = max(8, (geo.size.width - CGFloat(days.count - 1) * 8) / CGFloat(days.count))
+            GeometryReader { _ in
                 HStack(alignment: .bottom, spacing: 8) {
-                    ForEach(days) { day in
+                    ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                         PrecipBar(
                             day: day,
-                            barWidth: barWidth,
+                            index: index,
                             rainBlue: rainBlue
                         )
                     }
@@ -232,7 +228,7 @@ extension ForecastView {
 
     struct PrecipBar: View {
         let day: DailyWeather
-        let barWidth: CGFloat
+        let index: Int
         let rainBlue: Color
 
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -271,7 +267,7 @@ extension ForecastView {
                                 reduceMotion
                                     ? nil
                                     : .spring(response: 0.5, dampingFraction: 0.7)
-                                        .delay(Double(day.dayName.hashValue % 5) * 0.05),
+                                        .delay(Double(index % 5) * 0.05),
                                 value: appeared
                             )
                     }

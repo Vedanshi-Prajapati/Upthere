@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-struct CachedWeatherRecord: Codable {
+nonisolated struct CachedWeatherRecord: Codable, Sendable {
     let weather: Weather
     let savedAt: Date
 
@@ -25,7 +25,7 @@ struct CachedWeatherRecord: Codable {
 
 /// Lock-protected weather cache manager ensuring thread-safe cache operations across background and UI tasks.
 /// Invariant: All cache reads, writes, and clearing operations are synchronized via `lock`.
-final class WeatherCacheManager: @unchecked Sendable {
+nonisolated final class WeatherCacheManager: @unchecked Sendable {
     static let shared = WeatherCacheManager()
 
     private let lock = NSLock()

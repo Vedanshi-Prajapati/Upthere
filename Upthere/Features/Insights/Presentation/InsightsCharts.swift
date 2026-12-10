@@ -85,7 +85,13 @@ extension InsightsView {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Temperature trend mini chart")
             .accessibilityValue(chartSummary)
-            .accessibilityChartDescriptor(HourlyTemperatureChartDescriptor(hourly: hourly, summary: chartSummary))
+            .accessibilityChartDescriptor(
+                HourlyTemperatureChartDescriptor(
+                    hourly: hourly,
+                    summary: chartSummary,
+                    unit: weatherFormatter.preferences.temperatureUnit
+                )
+            )
         }
     }
 
@@ -120,7 +126,7 @@ extension InsightsView {
                         Rectangle()
                             .fill(AppTheme.chartGrid)
                             .frame(height: 1)
-                        Text("\(value) km/h")
+                        Text(weatherFormatter.wind(Double(value)))
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(AppTheme.chartAxisLabel)
                     }
@@ -161,18 +167,26 @@ extension InsightsView {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Wind speed trend mini chart")
             .accessibilityValue(chartSummary)
-            .accessibilityChartDescriptor(WindSpeedChartDescriptor(hourly: hourly, summary: chartSummary))
+            .accessibilityChartDescriptor(
+                WindSpeedChartDescriptor(
+                    hourly: hourly,
+                    summary: chartSummary,
+                    unit: weatherFormatter.preferences.windSpeedUnit
+                )
+            )
         }
     }
 
     struct OutdoorTimeline: View {
         let hourly: [HourlyWeather]
         let outdoor: InsightEngine.BestOutdoorWindowResult
+        @Environment(\.weatherFormatter) private var weatherFormatter
 
         private var chartSummary: String {
             let s = outdoor.startDate.formatted(.dateTime.hour())
             let e = outdoor.endDate.formatted(.dateTime.hour())
-            return "Best outdoor window from \(s) to \(e) with average temperature of \(Int(outdoor.averageTemperature.rounded())) degrees"
+            let avgTemp = weatherFormatter.tempWithUnit(outdoor.averageTemperature)
+            return "Best outdoor window from \(s) to \(e) with average temperature of \(avgTemp)"
         }
 
         var body: some View {
@@ -209,7 +223,13 @@ extension InsightsView {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Best outdoor activity timeline")
             .accessibilityValue(chartSummary)
-            .accessibilityChartDescriptor(OutdoorSuitabilityChartDescriptor(outdoor: outdoor, summary: chartSummary))
+            .accessibilityChartDescriptor(
+                OutdoorSuitabilityChartDescriptor(
+                    outdoor: outdoor,
+                    summary: chartSummary,
+                    unit: weatherFormatter.preferences.temperatureUnit
+                )
+            )
         }
     }
 
@@ -253,6 +273,7 @@ extension InsightsView {
     struct CloudCoverChart: View {
         let hourly: [HourlyWeather]
         let shiftIndex: Int
+        @ScaledMetric(relativeTo: .caption2) private var labelWidth: CGFloat = 34
 
         private var chartSummary: String {
             guard !hourly.isEmpty, let first = hourly.first else { return "No cloud cover data" }
@@ -275,7 +296,6 @@ extension InsightsView {
             VStack(spacing: 8) {
                 GeometryReader { geo in
                     let maxVal: Double = 100
-                    let labelWidth: CGFloat = 28
                     let chartWidth = max(10, geo.size.width - labelWidth)
                     let cloudPercent: [Double] = hourly.isEmpty ? [50, 50] : hourly.map { $0.cloudCover * 100 }
                     let barWidth = max(4, (chartWidth - CGFloat(max(1, cloudPercent.count - 1)) * 3) / CGFloat(max(1, cloudPercent.count)))
@@ -322,7 +342,7 @@ extension InsightsView {
                 // Dynamic time labels matching the actual hours
                 if !hourly.isEmpty {
                     HourlyTimeLabels(hourly: hourly)
-                        .padding(.trailing, 28)
+                        .padding(.trailing, labelWidth)
                 }
             }
             .accessibilityElement(children: .ignore)

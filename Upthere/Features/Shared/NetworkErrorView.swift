@@ -21,7 +21,8 @@ struct NetworkErrorView: View {
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 20) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 20) {
                 // Wifi-off icon
                 Image(systemName: "wifi.slash")
                     .font(.largeTitle)
@@ -44,8 +45,7 @@ struct NetworkErrorView: View {
                     Text("Try again")
                         .font(.headline)
                         .foregroundStyle(AppTheme.textPrimary)
-                        .frame(maxWidth: 240)
-                        .frame(height: 54)
+                        .frame(maxWidth: 240, minHeight: 54)
                         .background(
                             Capsule()
                                 .fill(Color.white.opacity(0.14))
@@ -58,6 +58,8 @@ struct NetworkErrorView: View {
                 .padding(.top, 8)
             }
             .padding(.horizontal, 40)
+            .padding(.vertical, 32)
+            }
         }
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Domain Weather Struct
 
-public struct Weather: Equatable, Sendable, Codable {
+public nonisolated struct Weather: Equatable, Sendable, Codable {
     public let cityName: String
     public let locationSubtitle: String
     public let latitude: Double?
@@ -154,7 +154,8 @@ public struct Weather: Equatable, Sendable, Codable {
         self.visibilityDescription = try container.decodeIfPresent(String.self, forKey: .visibilityDescription) ?? ""
         self.pressure = try container.decodeIfPresent(Double.self, forKey: .pressure) ?? 1013.25
         self.pressureTrend = try container.decodeIfPresent(String.self, forKey: .pressureTrend) ?? ""
-        self.alert = try container.decodeIfPresent(WeatherAlert.self, forKey: .alert)
+        let decodedAlert = try container.decodeIfPresent(WeatherAlert.self, forKey: .alert)
+        self.alert = (decodedAlert?.isExpired == false) ? decodedAlert : nil
         self.hourlyForecast = try container.decodeIfPresent([HourlyWeather].self, forKey: .hourlyForecast) ?? []
         self.dailyForecast = try container.decodeIfPresent([DailyWeather].self, forKey: .dailyForecast) ?? []
         self.rainWindow = try container.decodeIfPresent(RainWindow.self, forKey: .rainWindow)
@@ -204,7 +205,7 @@ public struct Weather: Equatable, Sendable, Codable {
         try container.encode(locationStatus, forKey: .locationStatus)
     }
 
-    public func asCached(isCached: Bool = true) -> Weather {
+    public func asCached(isCached: Bool = true, locationStatus: LocationStatus? = nil) -> Weather {
         Weather(
             cityName: self.cityName,
             locationSubtitle: self.locationSubtitle,
@@ -238,7 +239,7 @@ public struct Weather: Equatable, Sendable, Codable {
             sunset: self.sunset,
             fetchTimestamp: self.fetchTimestamp,
             isCached: isCached,
-            locationStatus: self.locationStatus
+            locationStatus: locationStatus ?? self.locationStatus
         )
     }
 

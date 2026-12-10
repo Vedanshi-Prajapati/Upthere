@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 @preconcurrency import MapKit
+import os
 
 struct MapItemData: Sendable {
     let name: String?
@@ -65,6 +66,8 @@ protocol CitySearching: AnyObject, Sendable {
 final class MapKitCitySearchService: NSObject, CitySearching, MKLocalSearchCompleterDelegate {
     private let completer: MKLocalSearchCompleter
     private var pendingContinuation: CheckedContinuation<[CitySearchResult], Never>?
+    private var searchGeneration: Int = 0
+    private let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "CitySearch")
 
     override init() {
         self.completer = MKLocalSearchCompleter()
@@ -75,6 +78,11 @@ final class MapKitCitySearchService: NSObject, CitySearching, MKLocalSearchCompl
 
     func searchCompletions(for query: String) async throws -> [CitySearchResult] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        pendingContinuation?.resume(returning: [])
+        pendingContinuation = nil
+        searchGeneration += 1
+        let generation = searchGeneration
+
         guard !trimmed.isEmpty else {
             completer.queryFragment = ""
             return []
@@ -85,21 +93,21 @@ final class MapKitCitySearchService: NSObject, CitySearching, MKLocalSearchCompl
             return mapCompletions(completer.results)
         }
 
-        // Cancel previous pending continuation with empty results
-        pendingContinuation?.resume(returning: [])
-        pendingContinuation = nil
-
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
+                if Task.isCancelled {
+                    continuation.resume(returning: [])
+                    return
+                }
                 self.pendingContinuation = continuation
                 self.completer.queryFragment = trimmed
             }
         } onCancel: {
-            Task { @MainActor in
-                if self.pendingContinuation != nil {
-                    self.pendingContinuation?.resume(returning: [])
-                    self.pendingContinuation = nil
-                }
+            Task { @MainActor [weak self] in
+                guard let self, self.searchGeneration == generation else { return }
+                self.completer.cancel()
+                self.pendingContinuation?.resume(returning: [])
+                self.pendingContinuation = nil
             }
         }
     }
@@ -111,6 +119,7 @@ final class MapKitCitySearchService: NSObject, CitySearching, MKLocalSearchCompl
     }
 
     func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+        logger.error("MapKit completer failed: \(error.localizedDescription)")
         pendingContinuation?.resume(returning: [])
         pendingContinuation = nil
     }

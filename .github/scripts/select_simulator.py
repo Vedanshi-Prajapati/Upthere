@@ -11,16 +11,17 @@ RUNTIME_PATTERN = re.compile(
 )
 
 
-def parse_runtime_key(runtime_id: str) -> tuple[int, int, int, int]:
-    """Return a sort key prioritizing iOS 26+ standard runtimes over suffixed/beta ones."""
+def parse_runtime_key(runtime_id: str) -> tuple[int, int, int] | None:
+    """Return a sort key for iOS 26+ runtimes, prioritizing standard non-suffixed runtimes."""
     match = RUNTIME_PATTERN.search(runtime_id)
     if not match:
-        return (0, 0, 0, 0)
+        return None
     major = int(match.group(1))
     minor = int(match.group(2))
+    if major < 26:
+        return None
     is_standard = 1 if match.group(3) is None else 0
-    is_modern = 1 if major >= 26 else 0
-    return (is_modern, is_standard, major, minor)
+    return (is_standard, major, minor)
 
 
 def main() -> int:
@@ -30,11 +31,13 @@ def main() -> int:
     )
     devices_by_runtime = json.loads(raw).get("devices", {})
 
-    ios_runtimes = [
-        (parse_runtime_key(rt), rt, devs)
-        for rt, devs in devices_by_runtime.items()
-        if "iOS" in rt
-    ]
+    ios_runtimes = []
+    for rt, devs in devices_by_runtime.items():
+        if "iOS" not in rt:
+            continue
+        key = parse_runtime_key(rt)
+        if key is not None:
+            ios_runtimes.append((key, rt, devs))
     ios_runtimes.sort(key=lambda item: item[0], reverse=True)
 
     for _, runtime_id, devs in ios_runtimes:

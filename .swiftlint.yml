@@ -38,5 +38,6 @@ custom_rules:
 
 excluded:
   - .build
+  - build
   - DerivedData
   - scripts

@@ -166,7 +166,7 @@ struct WidgetSnapshotTests {
         final class FakeFetcher: WidgetWeatherFetching, Sendable {
             let weather: Weather
             init(weather: Weather) { self.weather = weather }
-            func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
+            nonisolated func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
                 weather
             }
         }
@@ -221,7 +221,7 @@ struct WidgetSnapshotTests {
 
         struct MockNetworkError: Error {}
         final class FailingFetcher: WidgetWeatherFetching, Sendable {
-            func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
+            nonisolated func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
                 throw MockNetworkError()
             }
         }
@@ -248,7 +248,7 @@ struct WidgetSnapshotTests {
 
         let store = WidgetSnapshotStore(fileURL: tempURL)
         final class EmptyFetcher: WidgetWeatherFetching, Sendable {
-            func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
+            nonisolated func fetchWeather(for location: CLLocation, cityName: String) async throws -> Weather {
                 throw WeatherUnavailableError()
             }
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ForecastView: View {
-    @State private var viewModel: HomeViewModel
+    private let viewModel: HomeViewModel
     @State private var selectedTab: ForecastTab = .daily
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.weatherFormatter) private var weatherFormatter
@@ -13,14 +13,15 @@ struct ForecastView: View {
     }
 
     init(viewModel: HomeViewModel) {
-        self._viewModel = State(initialValue: viewModel)
+        self.viewModel = viewModel
     }
 
     var body: some View {
         ZStack {
             WeatherBackgroundView(
                 condition: viewModel.displayedWeather?.condition,
-                symbolName: viewModel.displayedWeather?.weatherSymbolName
+                symbolName: viewModel.displayedWeather?.weatherSymbolName,
+                isPaused: true
             )
 
             if let weather = viewModel.displayedWeather {
@@ -164,8 +165,8 @@ struct ForecastView: View {
         VStack(alignment: .leading, spacing: 24) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(weather.hourlyForecast) { hourly in
-                        HourlyCard(hourly: hourly)
+                    ForEach(Array(weather.hourlyForecast.enumerated()), id: \.element.id) { index, hourly in
+                        HourlyCard(hourly: hourly, isCurrentHour: index == 0)
                     }
                 }
                 .padding(.horizontal, 20)

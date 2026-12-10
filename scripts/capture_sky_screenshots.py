@@ -9,15 +9,19 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 items = [
     ("home", "clearDay", "home_clearDay"),
     ("home", "clearNight", "home_clearNight"),
+    ("home", "partlyCloudyDay", "home_partlyCloudyDay"),
+    ("home", "partlyCloudyNight", "home_partlyCloudyNight"),
     ("home", "cloudy", "home_cloudy"),
     ("home", "fog", "home_fog"),
+    ("home", "haze", "home_haze"),
     ("home", "rain", "home_rain"),
+    ("home", "thunderstorm", "home_thunderstorm"),
     ("home", "snow", "home_snow"),
     ("forecast", "clearDay", "forecast_clearDay"),
-    ("settings", "clearDay", "settings_clearDay")
+    ("settings", "clearDay", "settings_clearDay"),
 ]
 
-appearances = ["light", "dark"]
+appearances = ["dark"]
 
 for tab, scene, prefix in items:
     for appearance in appearances:

@@ -203,21 +203,24 @@ struct SnowyIllustration: View {
             // Drifting snowflakes
             ZStack {
                 SnowflakeShape()
-                    .fill(Color.white)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: max(1.2, size * 0.025), lineCap: .round, lineJoin: .round))
                     .frame(width: size * 0.16, height: size * 0.16)
                     .shadow(color: Color(red: 0.7, green: 0.85, blue: 1.0).opacity(0.8), radius: size * 0.02)
                     .rotationEffect(.degrees(rot))
                     .offset(x: -size * 0.22 + sway, y: size * 0.24)
 
                 SnowflakeShape()
-                    .fill(Color(red: 0.88, green: 0.95, blue: 1.0))
+                    .stroke(
+                        Color(red: 0.88, green: 0.95, blue: 1.0),
+                        style: StrokeStyle(lineWidth: max(1.2, size * 0.025), lineCap: .round, lineJoin: .round)
+                    )
                     .frame(width: size * 0.18, height: size * 0.18)
                     .shadow(color: Color(red: 0.7, green: 0.85, blue: 1.0).opacity(0.8), radius: size * 0.02)
                     .rotationEffect(.degrees(-rot * 0.8))
                     .offset(x: 0 - sway * 0.8, y: size * 0.28)
 
                 SnowflakeShape()
-                    .fill(Color.white)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: max(1.2, size * 0.025), lineCap: .round, lineJoin: .round))
                     .frame(width: size * 0.14, height: size * 0.14)
                     .rotationEffect(.degrees(rot * 1.2))
                     .offset(x: size * 0.22 + sway, y: size * 0.23)

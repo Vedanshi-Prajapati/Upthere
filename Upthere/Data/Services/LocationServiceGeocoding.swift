@@ -64,6 +64,9 @@ extension LocationService {
         let subtitle = isReducedAccuracy ? "Approximate location" : formatCurrentDateSubtitle()
 
         if let geocodedCity, !geocodedCity.isEmpty {
+            if geocodeCache.count >= 64 {
+                geocodeCache.removeAll()
+            }
             geocodeCache[cacheKey] = (geocodedCity, subtitle)
             return (geocodedCity, subtitle)
         } else if let matchedCity = matchSavedOrPresetCity(for: location) {
@@ -77,23 +80,34 @@ extension LocationService {
 
     private func performGeocodingWithTimeout(location: CLLocation) async -> String? {
         guard geocodeTimeout > .zero else { return nil }
-        return await withTaskGroup(of: String?.self) { group in
-            group.addTask { [geocoder] in
+        return await withCheckedContinuation { continuation in
+            var didResume = false
+            var geocodeTask: Task<Void, Never>?
+            var timerTask: Task<Void, Never>?
+
+            func finish(_ value: String?) {
+                guard !didResume else { return }
+                didResume = true
+                geocodeTask?.cancel()
+                timerTask?.cancel()
+                continuation.resume(returning: value)
+            }
+
+            geocodeTask = Task { @MainActor [geocoder] in
                 do {
-                    return try await geocoder.reverseGeocode(location: location)
+                    let result = try await geocoder.reverseGeocode(location: location)
+                    finish(result)
                 } catch {
                     let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "LocationService")
                     logger.error("Reverse geocoding failed: \(error.localizedDescription)")
+                    finish(nil)
                 }
-                return nil
             }
-            group.addTask { [timeoutSleep, geocodeTimeout] in
+
+            timerTask = Task { @MainActor [timeoutSleep, geocodeTimeout] in
                 try? await timeoutSleep(geocodeTimeout)
-                return nil
+                finish(nil)
             }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
         }
     }
 

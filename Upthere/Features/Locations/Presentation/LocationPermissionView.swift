@@ -33,7 +33,8 @@ struct LocationPermissionView: View {
         return ZStack {
             AppTheme.backgroundGradient.ignoresSafeArea()
 
-            VStack(alignment: .leading, spacing: 0) {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 24)
 
                 // Tightly grouped introductory block
@@ -109,8 +110,7 @@ struct LocationPermissionView: View {
                         Text("Allow location")
                             .font(.headline)
                             .foregroundStyle(AppTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
+                            .frame(maxWidth: .infinity, minHeight: 52)
                             .background(
                                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                                     .fill(AppTheme.accent)
@@ -121,13 +121,13 @@ struct LocationPermissionView: View {
                         Text("Search for a city instead")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                 }
                 .padding(.bottom, 12)
             }
             .padding(.horizontal, 28)
+            }
         }
     }
 

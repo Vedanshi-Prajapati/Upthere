@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct InsightsView: View {
-    @State var viewModel: HomeViewModel
-    @State private var commuteViewModel: CommutePlannerViewModel
+    let viewModel: HomeViewModel
+    private let commuteViewModel: CommutePlannerViewModel
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.weatherFormatter) var weatherFormatter
 
@@ -10,19 +10,19 @@ struct InsightsView: View {
         viewModel: HomeViewModel,
         commuteViewModel: CommutePlannerViewModel? = nil
     ) {
-        self._viewModel = State(initialValue: viewModel)
-        let fallbackCommute = CommutePlannerViewModel(
+        self.viewModel = viewModel
+        self.commuteViewModel = commuteViewModel ?? CommutePlannerViewModel(
             getWeatherUseCase: viewModel.weatherUseCase,
             locationService: viewModel.locationService
         )
-        self._commuteViewModel = State(initialValue: commuteViewModel ?? fallbackCommute)
     }
 
     var body: some View {
         ZStack {
             WeatherBackgroundView(
                 condition: viewModel.displayedWeather?.condition,
-                symbolName: viewModel.displayedWeather?.weatherSymbolName
+                symbolName: viewModel.displayedWeather?.weatherSymbolName,
+                isPaused: true
             )
 
             if let weather = viewModel.displayedWeather {
@@ -116,7 +116,7 @@ struct InsightsView: View {
                 .padding(.horizontal, 20)
             }
 
-            if let alert = weather.alert {
+            if let alert = weather.alert, !alert.isExpired {
                 activeAlertCard(alert)
             } else {
                 noActiveAlertsCard
@@ -136,7 +136,8 @@ struct InsightsView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(AppTheme.alertAmber)
-                    Text(alert.severity != nil ? "\(alert.severity?.capitalized ?? "") Weather Alert" : "Official weather alert")
+                    let trimmedSeverity = alert.severity?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    Text(!trimmedSeverity.isEmpty ? "\(trimmedSeverity.capitalized) Weather Alert" : "Official weather alert")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.textSecondary)
                 }
@@ -159,18 +160,22 @@ struct InsightsView: View {
                     .foregroundStyle(AppTheme.textTertiary)
                     .lineSpacing(2)
 
-                Rectangle()
-                    .fill(Color.white.opacity(0.10))
-                    .frame(height: 1)
+                if let legalURL = WeatherAttributionService.shared.legalPageURL {
+                    Rectangle()
+                        .fill(Color.white.opacity(0.10))
+                        .frame(height: 1)
 
-                HStack {
-                    Text("Read official attribution")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AppTheme.textTertiary)
+                    Link(destination: legalURL) {
+                        HStack {
+                            Text("Read official attribution")
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppTheme.textTertiary)
+                        }
+                    }
                 }
             }
         }

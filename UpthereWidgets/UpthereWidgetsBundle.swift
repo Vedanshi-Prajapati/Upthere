@@ -5,12 +5,8 @@ import SwiftUI
 struct UpthereWidgetsBundle: WidgetBundle {
     var body: some Widget {
         UpthereWeatherWidget()
-
-        if #available(iOS 18.0, *) {
-            UpthereQuickWeatherControl()
-            UpthereAlertsControl()
-        }
-
+        UpthereQuickWeatherControl()
+        UpthereAlertsControl()
         RainStartActivityWidget()
     }
 }

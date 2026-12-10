@@ -3,16 +3,17 @@ import SwiftUI
 // MARK: - HomeView
 
 struct HomeView: View {
-    @State private var viewModel: HomeViewModel
+    private let viewModel: HomeViewModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isHomeTabSelected) private var isHomeTabSelected
+    @Environment(\.hasSharedSkyBackground) private var hasSharedSkyBackground
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.weatherFormatter) private var weatherFormatter
     @State private var hasAppeared = false
     var onNavigateToInsights: (() -> Void)?
 
     init(viewModel: HomeViewModel, onNavigateToInsights: (() -> Void)? = nil) {
-        self._viewModel = State(initialValue: viewModel)
+        self.viewModel = viewModel
         self.onNavigateToInsights = onNavigateToInsights
     }
 
@@ -27,33 +28,30 @@ struct HomeView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isAnimationPaused)) { timeline in
-            let clockTime = isAnimationPaused ? 0.0 : timeline.date.timeIntervalSinceReferenceDate
-            homeContent
-                .environment(\.weatherClockTime, clockTime)
-                .environment(\.weatherParticleScale, animationManager.particleScale)
-                .environment(\.isWeatherAnimationPaused, isAnimationPaused)
-        }
-        .task {
-            if !hasAppeared {
-                hasAppeared = true
-                await viewModel.loadWeather()
+        homeContent
+            .environment(\.isWeatherAnimationPaused, isAnimationPaused)
+            .task {
+                if !hasAppeared {
+                    hasAppeared = true
+                    await viewModel.loadWeather()
+                }
             }
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                handleAppBecameActive()
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    handleAppBecameActive()
+                }
             }
-        }
     }
 
     private var homeContent: some View {
         ZStack {
-            WeatherBackgroundView(
-                condition: viewModel.displayedWeather?.condition,
-                symbolName: viewModel.displayedWeather?.weatherSymbolName,
-                isPaused: isAnimationPaused
-            )
+            if !hasSharedSkyBackground {
+                WeatherBackgroundView(
+                    condition: viewModel.displayedWeather?.condition,
+                    symbolName: viewModel.displayedWeather?.weatherSymbolName,
+                    isPaused: isAnimationPaused
+                )
+            }
 
             if let weather = viewModel.displayedWeather {
                 WeatherScrollContent(
@@ -61,6 +59,7 @@ struct HomeView: View {
                     insights: viewModel.homeInsights(for: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit),
                     banner: bannerForState,
                     isCurrentLocation: viewModel.isCurrentLocation,
+                    isAnimationPaused: isAnimationPaused,
                     onNavigateToInsights: onNavigateToInsights,
                     onRetry: {
                         Task {
@@ -123,6 +122,7 @@ struct WeatherScrollContent: View {
     var insights: HomeViewModel.HomeInsights?
     let banner: HomeViewModel.BannerType?
     let isCurrentLocation: Bool
+    var isAnimationPaused: Bool = false
     var onNavigateToInsights: (() -> Void)?
     var onRetry: (() -> Void)?
     var onOpenSettings: (() -> Void)?
@@ -178,7 +178,7 @@ struct WeatherScrollContent: View {
     // MARK: Banner
     @ViewBuilder
     private func bannerView(_ banner: HomeViewModel.BannerType) -> some View {
-        HStack(spacing: AppTheme.spacingSmall) {
+        let content = HStack(spacing: AppTheme.spacingSmall) {
             switch banner {
             case .cached(let time):
                 Image(systemName: "clock.arrow.circlepath")
@@ -218,14 +218,24 @@ struct WeatherScrollContent: View {
             RoundedRectangle(cornerRadius: AppTheme.radiusSmall, style: .continuous)
                 .fill(Color.white.opacity(0.12))
         )
-        .contentShape(Rectangle())
-        .onTapGesture {
-            handleBannerTap(banner)
+
+        if case .locationFallback(_, let action) = banner, action != nil {
+            Button {
+                handleBannerTap(banner)
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, AppTheme.spacingMedium)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("home_banner_action")
+            .accessibilitySortPriority(11)
+        } else {
+            content
+                .padding(.bottom, AppTheme.spacingMedium)
+                .accessibilityElement(children: .combine)
+                .accessibilitySortPriority(11)
         }
-        .padding(.bottom, AppTheme.spacingMedium)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("home_banner_action")
-        .accessibilitySortPriority(11)
     }
 
     private func handleBannerTap(_ banner: HomeViewModel.BannerType) {
@@ -289,6 +299,7 @@ struct WeatherScrollContent: View {
             }
         }
         .padding(.bottom, AppTheme.spacingLarge)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(weather.condition), \(weatherFormatter.tempWithUnit(weather.temperature)), " +
             "Feels like \(weatherFormatter.temp(weather.feelsLike)), " +
@@ -299,7 +310,6 @@ struct WeatherScrollContent: View {
     }
 
     @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     private var heroTextContent: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
@@ -323,12 +333,16 @@ struct WeatherScrollContent: View {
     }
 
     private var heroIllustration: some View {
-        WeatherIllustrationView(
-            condition: weather.condition,
-            symbolName: weather.weatherSymbolName,
-            size: 76,
-            animated: true
-        )
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isAnimationPaused)) { timeline in
+            let t = isAnimationPaused ? 0.0 : timeline.date.timeIntervalSinceReferenceDate
+            WeatherIllustrationView(
+                condition: weather.condition,
+                symbolName: weather.weatherSymbolName,
+                size: 76,
+                animated: true
+            )
+            .environment(\.weatherClockTime, t)
+        }
     }
 
     // MARK: Description
@@ -352,23 +366,24 @@ struct WeatherScrollContent: View {
 // MARK: - Preview
 
 #if DEBUG
-private let _previewVM: HomeViewModel = {
+private func makePreviewHomeViewModel() -> HomeViewModel {
     let repo = MockWeatherRepository()
     let uc = GetWeatherUseCase(repository: repo)
-    return HomeViewModel(getWeatherUseCase: uc)
-}()
+    let suite = UserDefaults(suiteName: "com.vedanshi.upthereapp.preview") ?? .standard
+    return HomeViewModel(getWeatherUseCase: uc, defaults: suite)
+}
 
 #Preview("Home") {
     ZStack {
         AppTheme.backgroundGradient.ignoresSafeArea()
-        HomeView(viewModel: _previewVM)
+        HomeView(viewModel: makePreviewHomeViewModel())
     }
 }
 
 #Preview("Home AX3") {
     ZStack {
         AppTheme.backgroundGradient.ignoresSafeArea()
-        HomeView(viewModel: _previewVM)
+        HomeView(viewModel: makePreviewHomeViewModel())
     }
     .dynamicTypeSize(.accessibility3)
 }

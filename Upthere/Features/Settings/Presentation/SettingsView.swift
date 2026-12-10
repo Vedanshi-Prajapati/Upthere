@@ -24,7 +24,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                WeatherBackgroundView(condition: condition, symbolName: symbolName)
+                WeatherBackgroundView(condition: condition, symbolName: symbolName, isPaused: true)
 
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: AppTheme.spacingXXLarge) {
@@ -319,11 +319,19 @@ struct SettingsView: View {
     }
 }
 
+#if DEBUG
+private func makePreviewSettingsView() -> SettingsView {
+    let suite = UserDefaults(suiteName: "com.vedanshi.upthereapp.preview") ?? .standard
+    let vm = SettingsViewModel(defaults: suite)
+    return SettingsView(viewModel: vm)
+}
+
 #Preview("Settings") {
-    SettingsView()
+    makePreviewSettingsView()
 }
 
 #Preview("Settings AX3") {
-    SettingsView()
+    makePreviewSettingsView()
         .dynamicTypeSize(.accessibility3)
 }
+#endif

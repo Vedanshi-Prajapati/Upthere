@@ -71,7 +71,7 @@ final class WeatherRefreshCoordinator: WeatherRefreshCoordinating {
     }
 }
 
-final class NoOpWidgetSnapshotWriter: WidgetSnapshotWriting {
+nonisolated final class NoOpWidgetSnapshotWriter: WidgetSnapshotWriting {
     init() {}
     func save(_ snapshot: WidgetSnapshot) throws {}
     func reloadAllTimelines() {}

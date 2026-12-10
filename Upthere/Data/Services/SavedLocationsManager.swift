@@ -10,12 +10,14 @@ final class SavedLocationsManager {
 
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.vedanshi.upthereapp", category: "SavedLocations")
     private let store: LocationStore
+    private let defaults: UserDefaults
 
     private(set) var locations: [SavedLocation] = []
     private(set) var selectedLocationId: UUID?
     var saveErrorMessage: String?
 
     init(store: LocationStore? = nil, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         self.store = store ?? FileLocationStore(defaults: defaults)
         load()
     }
@@ -37,13 +39,12 @@ final class SavedLocationsManager {
         }
     }
 
-    // MARK: - Duplicate Detection (within ~5 km based on coordinates)
-    func isDuplicate(_ location: SavedLocation) -> Bool {
+    private func findExistingDuplicate(_ location: SavedLocation) -> SavedLocation? {
         if location.isCurrentLocation {
-            return locations.contains(where: { $0.isCurrentLocation })
+            return locations.first(where: { $0.isCurrentLocation })
         }
         guard let lat = location.latitude, let lon = location.longitude else {
-            return false
+            return nil
         }
         let target = CLLocation(latitude: lat, longitude: lon)
         for existing in locations {
@@ -54,17 +55,25 @@ final class SavedLocationsManager {
             }
             let existingLoc = CLLocation(latitude: exLat, longitude: exLon)
             if target.distance(from: existingLoc) <= 5000.0 { // within ~5 km
-                return true
+                return existing
             }
         }
-        return false
+        return nil
     }
 
-    func addLocation(_ location: SavedLocation) {
-        guard !isDuplicate(location) else { return }
+    func isDuplicate(_ location: SavedLocation) -> Bool {
+        findExistingDuplicate(location) != nil
+    }
+
+    @discardableResult
+    func addLocation(_ location: SavedLocation) -> SavedLocation {
+        if let existing = findExistingDuplicate(location) {
+            return existing
+        }
         locations.append(location)
         ensureCurrentLocationPinned()
         save()
+        return location
     }
 
     func removeLocation(id: UUID) {
@@ -134,6 +143,7 @@ final class SavedLocationsManager {
 
     func updateCurrentLocationHeader(cityName: String, subtitle: String) {
         guard !locations.isEmpty, locations[0].isCurrentLocation else { return }
+        guard locations[0].cityName != cityName || locations[0].regionName != subtitle else { return }
         locations[0] = SavedLocation(
             id: locations[0].id,
             cityName: cityName,
@@ -176,10 +186,9 @@ final class SavedLocationsManager {
             self.selectedLocationId = savedId
         }
 
-        if AppGroup.defaults.object(forKey: AppGroup.spotlightEnabledKey) as? Bool ?? true {
-            Task.detached(priority: .utility) { [locations] in
-                await SpotlightService.shared.indexSavedLocations(locations)
-            }
+        let spotlightDefaults = (defaults == .standard) ? AppGroup.defaults : defaults
+        if spotlightDefaults.object(forKey: AppGroup.spotlightEnabledKey) as? Bool ?? true {
+            SpotlightService.shared.indexSavedLocations(locations)
         }
     }
 
@@ -192,25 +201,25 @@ final class SavedLocationsManager {
             saveErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Unable to save locations changes. Please try again."
         }
         store.saveSelectedLocationId(selectedLocationId)
-        if AppGroup.defaults.object(forKey: AppGroup.spotlightEnabledKey) as? Bool ?? true {
-            Task.detached(priority: .utility) { [locations] in
-                await SpotlightService.shared.indexSavedLocations(locations)
-            }
+        let spotlightDefaults = (defaults == .standard) ? AppGroup.defaults : defaults
+        if spotlightDefaults.object(forKey: AppGroup.spotlightEnabledKey) as? Bool ?? true {
+            SpotlightService.shared.indexSavedLocations(locations)
         }
     }
 
-    static var defaultCurrentLocation: SavedLocation {
+    nonisolated static var defaultCurrentLocation: SavedLocation {
         SavedLocation(cityName: "Current location", regionName: "GPS location", condition: "Live", isCurrentLocation: true)
     }
 
-    static var defaultLocations: [SavedLocation] {
+    nonisolated static var defaultLocations: [SavedLocation] {
         [defaultCurrentLocation]
     }
 }
 
 private extension Array {
     mutating func move(fromOffsets offsets: IndexSet, toOffset destination: Int) {
-        let sortedOffsets = offsets.sorted()
+        let sortedOffsets = offsets.sorted().filter { $0 >= 0 && $0 < count }
+        guard !sortedOffsets.isEmpty else { return }
         let itemsToMove = sortedOffsets.map { self[$0] }
         for index in sortedOffsets.reversed() {
             self.remove(at: index)
