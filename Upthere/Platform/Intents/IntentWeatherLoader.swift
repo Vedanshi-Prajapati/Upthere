@@ -92,8 +92,8 @@ final class IntentWeatherLoader: IntentWeatherLoading {
                 coordinate: (lat: resolved.coordinate.latitude, lon: resolved.coordinate.longitude)
             )
             let cityKey = cache.cacheKey(for: resolved.cityName)
-            let cachedCoord = cache.load(key: coordKey, allowExpired: true)?.weather
-            let cachedCity = cache.load(key: cityKey, allowExpired: true)?.weather
+            let cachedCoord = cache.load(key: coordKey, allowExpired: false)?.weather
+            let cachedCity = cache.load(key: cityKey, allowExpired: false)?.weather
             if let cached = cachedCoord ?? cachedCity {
                 weather = cached
             } else {

@@ -33,17 +33,28 @@ nonisolated struct InsightEngine: Sendable {
         defer { AppSignposts.shared.insightSignposter.endInterval("RainWindowComputation", spState) }
 
         guard !hourly.isEmpty else { return nil }
-        let rainyHours = hourly.filter { $0.precipitationChance >= 0.30 }
-        guard let firstRain = rainyHours.first,
-              let maxRain = rainyHours.max(by: { $0.precipitationChance < $1.precipitationChance }) else {
+        var block: [HourlyWeather] = []
+        for hour in hourly {
+            if hour.precipitationChance >= 0.30 {
+                if let prev = block.last, hour.date.timeIntervalSince(prev.date) > 5400 {
+                    break
+                }
+                block.append(hour)
+            } else if !block.isEmpty {
+                break
+            }
+        }
+        guard let firstRain = block.first,
+              let lastRain = block.last,
+              let maxRain = block.max(by: { $0.precipitationChance < $1.precipitationChance }) else {
             return nil
         }
-        let lastRain = rainyHours.last ?? firstRain
-        let totalAmount = rainyHours.map(\.precipitationAmount).reduce(0.0, +)
+        let endDate = lastRain.date.addingTimeInterval(3600)
+        let totalAmount = block.map(\.precipitationAmount).reduce(0.0, +)
 
         return RainWindowResult(
             startDate: firstRain.date,
-            endDate: lastRain.date,
+            endDate: endDate,
             peakDate: maxRain.date,
             peakProbability: maxRain.precipitationChance,
             totalPrecipitationAmount: totalAmount
@@ -205,6 +216,9 @@ nonisolated struct InsightEngine: Sendable {
         }
 
         let windowSize = min(3, hourly.count)
+        let hasDaylightWindow = (0...max(0, hourly.count - windowSize)).contains { i in
+            hourly[i..<(i + windowSize)].allSatisfy(\.isDaylight)
+        }
         var bestScore = -Double.infinity
         var bestStart = 0
         var bestEnd = max(0, windowSize - 1)
@@ -212,6 +226,9 @@ nonisolated struct InsightEngine: Sendable {
         if hourly.count >= windowSize {
             for i in 0...(hourly.count - windowSize) {
                 let slice = hourly[i..<(i + windowSize)]
+                if hasDaylightWindow && !slice.allSatisfy(\.isDaylight) {
+                    continue
+                }
                 let avg = slice.map { hourScore($0) }.reduce(0.0, +) / Double(windowSize)
                 if avg > bestScore {
                     bestScore = avg

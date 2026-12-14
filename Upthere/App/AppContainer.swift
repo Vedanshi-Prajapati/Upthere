@@ -5,6 +5,8 @@ import UIKit
 
 @MainActor
 final class AppContainer {
+    static let shared = AppContainer()
+
     let unitPreferences: UnitPreferences
     let weatherFormatter: WeatherFormatter
     let locationService: LocationService
@@ -27,10 +29,15 @@ final class AppContainer {
         self.unitPreferences = prefs
         self.weatherFormatter = WeatherFormatter(preferences: prefs)
 
-        let locService = locationService ?? LocationService()
+        let locService = locationService ?? .shared
         self.locationService = locService
 
-        let locManager = locationsManager ?? SavedLocationsManager()
+        let locManager = locationsManager ?? .shared
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-selectCurrentLocation") {
+            locManager.selectLocation(nil)
+        }
+        #endif
         self.locationsManager = locManager
 
         let repository = Self.makeRepository(weatherRepository: weatherRepository, locationService: locService)

@@ -156,4 +156,22 @@ struct CacheTests {
         }
     }
 
+    @Test("WeatherCacheManager rejects entries older than 24 hours when allowExpired is false")
+    func cacheRejectsEntriesOlderThanTwentyFourHours() throws {
+        let (mockDefaults, suiteName) = makeIsolatedDefaults()
+        defer { mockDefaults.removePersistentDomain(forName: suiteName) }
+
+        let cache = WeatherCacheManager(defaults: mockDefaults)
+        let expiredRecord = CachedWeatherRecord(
+            weather: MockWeatherRepository.makeGhaziabadWeather(),
+            savedAt: Date().addingTimeInterval(-86_500)
+        )
+        let key = cache.cacheKey(for: "Ghaziabad")
+        let data = try JSONEncoder().encode(expiredRecord)
+        mockDefaults.set(data, forKey: key)
+
+        #expect(cache.load(key: key, allowExpired: false) == nil)
+        #expect(cache.load(key: key, allowExpired: true) != nil)
+    }
+
 }

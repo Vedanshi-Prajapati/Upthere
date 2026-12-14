@@ -77,37 +77,25 @@ final class HomeViewModel {
             self.refreshCoordinator = nil
         }
 
-        // Consume AsyncStream of location updates
         self.locationTask = Task { [weak self, locService] in
             for await _ in locService.locationUpdates {
-                guard let self = self else { break }
-                if self.selectedLocation == nil {
-                    if self.activeTask != nil || self.isRefreshing {
-                        continue
-                    }
+                guard let self else { break }
+                if self.selectedLocation == nil, self.activeTask == nil, !self.isRefreshing {
                     await self.loadWeather(force: true)
                 }
             }
         }
-
         locService.onCityResolved = { [weak self] newCity in
             self?.updateDisplayedCityName(newCity)
         }
     }
 
     var displayedWeather: Weather? {
-        if let current = currentLoadedWeather {
-            return current
-        }
-        switch state {
-        case .loaded(let weather, _):
-            return weather
-        case .loading, .idle, .error:
-            return nil
-        }
+        if let current = currentLoadedWeather { return current }
+        if case .loaded(let weather, _) = state { return weather }
+        return nil
     }
 
-    // MARK: - Home Insights Value Type
     struct HomeInsights: Equatable, Sendable {
         struct RainWindowInsight: Equatable, Sendable {
             let title: String
@@ -115,7 +103,6 @@ final class HomeViewModel {
             let detail: String
             let isRainWithinTwoHours: Bool
         }
-
         let rainInsight: RainWindowInsight?
         let warmingSummary: String
         let hasPrecipitationInNext24Hours: Bool
@@ -128,58 +115,43 @@ final class HomeViewModel {
             self.computedAt = now
             self.unit = unit
             let hourly = weather.hourlyForecast
-            if let rain = InsightEngine().rainWindow(from: hourly) {
-                let startStr = rain.startDate.formatted(.dateTime.hour())
-                let endStr = rain.endDate.formatted(.dateTime.hour())
-                let timeRange = startStr == endStr ? String(localized: "Around \(startStr)") : "\(startStr) – \(endStr)"
-
-                let peakStr = rain.peakDate.formatted(.dateTime.hour())
-                let peakPercent = Int((rain.peakProbability * 100).rounded())
-                let detail = String(localized: "Peak precipitation around \(peakStr), \(peakPercent)% probability.")
-
-                let title: String
-                if rain.peakProbability >= 0.70 {
-                    title = String(localized: "Heavy rain expected")
-                } else if rain.peakProbability >= 0.50 {
-                    title = String(localized: "Rain expected")
-                } else {
-                    title = String(localized: "Showers likely")
-                }
-
-                let isNear = RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: rain, now: now)
-                self.rainInsight = RainWindowInsight(
-                    title: title,
-                    timeRange: timeRange,
-                    detail: detail,
-                    isRainWithinTwoHours: isNear
-                )
-            } else {
-                self.rainInsight = nil
-            }
-
+            self.rainInsight = Self.buildRainInsight(from: hourly, now: now)
             let maxPrecip = hourly.prefix(24).map(\.precipitationProbability).max() ?? 0
             self.hasPrecipitationInNext24Hours = maxPrecip >= 0.05
+            self.warmingSummary = Self.buildWarmingSummary(from: hourly, unit: unit, fallback: weather.warmingInsight)
+        }
 
-            if let minHour = hourly.min(by: { $0.temperature < $1.temperature }),
-               let maxHour = hourly.max(by: { $0.temperature < $1.temperature }),
-               hourly.count >= 2 {
-                let earlier = minHour.date <= maxHour.date ? minHour : maxHour
-                let later = minHour.date <= maxHour.date ? maxHour : minHour
-                let earlierTemp = unit.convert(earlier.temperature)
-                let laterTemp = unit.convert(later.temperature)
-                let diff = Int(round(laterTemp - earlierTemp))
-                if abs(diff) >= 1 {
-                    let startH = earlier.date.formatted(.dateTime.hour())
-                    let endH = later.date.formatted(.dateTime.hour())
-                    let sign = diff > 0 ? "+" : ""
-                    let changeVal = "\(sign)\(diff)°"
-                    self.warmingSummary = String(localized: "\(changeVal) change from \(startH) to \(endH)")
-                } else {
-                    self.warmingSummary = weather.warmingInsight
-                }
-            } else {
-                self.warmingSummary = weather.warmingInsight
-            }
+        private static func buildRainInsight(from hourly: [HourlyWeather], now: Date) -> RainWindowInsight? {
+            guard let rain = InsightEngine().rainWindow(from: hourly) else { return nil }
+            let startStr = rain.startDate.formatted(.dateTime.hour()), endStr = rain.endDate.formatted(.dateTime.hour())
+            let timeRange = startStr == endStr ? String(localized: "Around \(startStr)") : "\(startStr) – \(endStr)"
+            let peakStr = rain.peakDate.formatted(.dateTime.hour()), peakPercent = Int((rain.peakProbability * 100).rounded())
+            let title = rain.totalPrecipitationAmount >= 7.5 ? String(localized: "Heavy rain expected")
+                : rain.totalPrecipitationAmount >= 2.0 ? String(localized: "Rain expected")
+                : String(localized: "Showers likely")
+            return RainWindowInsight(
+                title: title, timeRange: timeRange,
+                detail: String(localized: "Peak precipitation around \(peakStr), \(peakPercent)% probability."),
+                isRainWithinTwoHours: RainActivityStateCalculator.isRainWithinTwoHours(rainWindow: rain, now: now)
+            )
+        }
+
+        private static func buildWarmingSummary(
+            from hourly: [HourlyWeather],
+            unit: TemperatureUnit,
+            fallback: String
+        ) -> String {
+            guard let minHour = hourly.min(by: { $0.temperature < $1.temperature }),
+                  let maxHour = hourly.max(by: { $0.temperature < $1.temperature }),
+                  hourly.count >= 2 else { return fallback }
+            let earlier = minHour.date <= maxHour.date ? minHour : maxHour
+            let later = minHour.date <= maxHour.date ? maxHour : minHour
+            let diff = Int(round(unit.convert(later.temperature) - unit.convert(earlier.temperature)))
+            guard abs(diff) >= 1 else { return fallback }
+            let startH = earlier.date.formatted(.dateTime.hour())
+            let endH = later.date.formatted(.dateTime.hour())
+            let changeVal = "\(diff > 0 ? "+" : "")\(diff)°"
+            return String(localized: "\(changeVal) change from \(startH) to \(endH)")
         }
     }
 
@@ -195,13 +167,14 @@ final class HomeViewModel {
         return computed
     }
 
-    func invalidateInsights() {
-        self.currentInsights = nil
-    }
+    func invalidateInsights() { self.currentInsights = nil }
 
     func selectLocation(_ location: SavedLocation?) {
         locationsManager.selectLocation(location)
-        self.selectedLocation = locationsManager.selectedLocation
+        let target: SavedLocation? = (location?.isCurrentLocation == false)
+            ? (locationsManager.selectedLocation ?? location)
+            : nil
+        self.selectedLocation = target
         self.currentLoadedWeather = nil
         activeTask?.cancel()
 
@@ -210,7 +183,6 @@ final class HomeViewModel {
         self.isRefreshing = false
         self.state = .loading(isSilent: false)
 
-        let target = locationsManager.selectedLocation
         let task = Task { @MainActor [weak self] in
             guard let self = self else { return }
             await self.performLoad(force: true, requestId: requestId, targetLocation: target)
@@ -255,18 +227,28 @@ final class HomeViewModel {
 
     private func fetchTargetWeather(force: Bool, locationToLoad: SavedLocation?) async throws -> Weather {
         if let selected = locationToLoad,
-           !selected.isCurrentLocation,
-           let lat = selected.latitude,
-           let lon = selected.longitude {
-            let clLocation = CLLocation(latitude: lat, longitude: lon)
-            let subtitle = selected.regionName.isEmpty ? "Selected city" : selected.regionName
-            let fetched = try await getWeatherUseCase.execute(
-                for: clLocation,
-                cityName: selected.cityName,
-                subtitle: subtitle,
-                locationStatus: .savedCity
-            )
-            return fetched.withStatus(.savedCity)
+           !selected.isCurrentLocation {
+            if let lat = selected.latitude, let lon = selected.longitude {
+                let clLocation = CLLocation(latitude: lat, longitude: lon)
+                let subtitle = selected.regionName.isEmpty ? "Selected city" : selected.regionName
+                let fetched = try await getWeatherUseCase.execute(
+                    for: clLocation,
+                    cityName: selected.cityName,
+                    subtitle: subtitle,
+                    locationStatus: .savedCity
+                )
+                return fetched.withStatus(.savedCity)
+            } else if let resolved = await resolveSavedCityCoordinate(for: selected.cityName) {
+                let clLocation = CLLocation(latitude: resolved.latitude, longitude: resolved.longitude)
+                let subtitle = selected.regionName.isEmpty ? "Selected city" : selected.regionName
+                let fetched = try await getWeatherUseCase.execute(
+                    for: clLocation,
+                    cityName: selected.cityName,
+                    subtitle: subtitle,
+                    locationStatus: .savedCity
+                )
+                return fetched.withStatus(.savedCity)
+            }
         }
 
         let userLoc: CLLocation?
@@ -319,7 +301,14 @@ final class HomeViewModel {
             self.isRefreshing = false
             self.state = .loaded(weather: weather, banner: banner)
 
-            if let coordinator = self.refreshCoordinator {
+            let target = targetLocation ?? selectedLocation
+            let hasCustomHome = locationsManager.homeLocation != nil
+            let isHomeCity = hasCustomHome
+                ? (target?.id == locationsManager.homeLocationId)
+                : (target == nil || target?.isCurrentLocation == true)
+            if let coordinator = self.refreshCoordinator,
+               !weather.locationStatus.isFallbackLocation,
+               isHomeCity {
                 await coordinator.handleSuccessfulRefresh(weather)
             }
         } catch {
@@ -368,11 +357,29 @@ final class HomeViewModel {
     }
 
     private func fallbackCachedRecord() -> CachedWeatherRecord? {
-        if let primary = cacheManager.load(key: buildCacheKey(), allowExpired: true) {
+        if let primary = cacheManager.load(key: buildCacheKey(), allowExpired: false) {
             return primary
         }
         guard isCurrentLocation else { return nil }
-        return cacheManager.load(key: buildCacheKey(cityOverride: "Current Location"), allowExpired: true)
+        return cacheManager.load(key: buildCacheKey(cityOverride: "Current Location"), allowExpired: false)
+    }
+
+    private func resolveSavedCityCoordinate(for cityName: String) async -> CLLocationCoordinate2D? {
+        let trimmed = cityName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let preset = LocationService.presetCities.first(where: {
+            $0.name.caseInsensitiveCompare(trimmed) == .orderedSame
+        }) {
+            return CLLocationCoordinate2D(latitude: preset.lat, longitude: preset.lon)
+        }
+        if let saved = locationsManager.savedLocations.first(where: {
+            !$0.isCurrentLocation && $0.cityName.caseInsensitiveCompare(trimmed) == .orderedSame
+        }), let lat = saved.latitude, let lon = saved.longitude {
+            return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        }
+        if let cached = SpotlightService.shared.cachedCoordinate(for: trimmed) {
+            return cached
+        }
+        return await LocationService.forwardGeocodeCity(trimmed)
     }
 
     func updateDisplayedCityName(_ newCity: String, subtitle: String? = nil) {
@@ -386,15 +393,7 @@ final class HomeViewModel {
         }
     }
 
-    func retryLocation() async {
-        await loadWeather(force: true)
-    }
-
-    func openSettings() {
-        openSettingsAction?()
-    }
-
-    private func formatTime(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
-    }
+    func retryLocation() async { await loadWeather(force: true) }
+    func openSettings() { openSettingsAction?() }
+    private func formatTime(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 }

@@ -55,24 +55,19 @@ public nonisolated enum WeatherKitMapper {
         let todayRainChance = max(0, min(100, Int(((todayDaily?.precipitationChance ?? 0) * 100).rounded())))
 
         return Weather(
-            cityName: cityName,
-            locationSubtitle: locationSubtitle,
-            latitude: coordinate?.latitude,
-            longitude: coordinate?.longitude,
-            temperature: currentTemp,
-            condition: conditionDesc,
+            cityName: cityName, locationSubtitle: locationSubtitle,
+            latitude: coordinate?.latitude, longitude: coordinate?.longitude,
+            temperature: currentTemp, condition: conditionDesc,
             highTemperature: max(rawHigh.rounded(), rawLow.rounded()),
             lowTemperature: min(rawHigh.rounded(), rawLow.rounded()),
-            feelsLike: feelsLikeTemp,
-            weatherSymbolName: safeSymbol,
+            feelsLike: feelsLikeTemp, weatherSymbolName: safeSymbol,
             description: summary.description,
             humidity: max(0, min(100, Int((current.humidity * 100).rounded()))),
             dewPoint: current.dewPoint.converted(to: .celsius).value.rounded(),
             windSpeed: max(0, current.wind.speed.converted(to: .kilometersPerHour).value.rounded()),
-            windDirection: "From \(current.wind.compassDirection.description.lowercased())",
+            windDirection: String(localized: "From \(current.wind.compassDirection.description.lowercased())"),
             precipitationChance: todayRainChance,
-            uvIndex: max(0, current.uvIndex.value),
-            uvDescription: current.uvIndex.category.description,
+            uvIndex: max(0, current.uvIndex.value), uvDescription: current.uvIndex.category.description,
             visibility: max(0.0, current.visibility.converted(to: .kilometers).value.rounded()),
             visibilityDescription: visibilityDescription(
                 km: max(0.0, current.visibility.converted(to: .kilometers).value.rounded()),
@@ -80,58 +75,46 @@ public nonisolated enum WeatherKitMapper {
             ),
             pressure: max(800.0, min(1100.0, current.pressure.converted(to: .hectopascals).value.rounded())),
             pressureTrend: pressureTrendLabel(current.pressureTrend),
-            alert: mapAlert(weatherAlerts),
-            hourlyForecast: mappedHourly,
-            dailyForecast: mappedDaily,
-            rainWindow: summary.rainWindow,
-            warmingInsight: "",
-            chanceOfRain: todayRainChance,
+            alert: mapAlert(weatherAlerts), hourlyForecast: mappedHourly, dailyForecast: mappedDaily,
+            rainWindow: summary.rainWindow, warmingInsight: "", chanceOfRain: todayRainChance,
             sunrise: todayDaily?.sun.sunrise.map { $0.formatted(date: .omitted, time: .shortened) } ?? "6:00 AM",
             sunset: todayDaily?.sun.sunset.map { $0.formatted(date: .omitted, time: .shortened) } ?? "6:00 PM",
-            fetchTimestamp: now,
-            isCached: false,
-            locationStatus: locationStatus
+            fetchTimestamp: now, isCached: false, locationStatus: locationStatus
         )
     }
 
     private static func visibilityDescription(km visKm: Double, conditionDescription: String) -> String {
         let condLower = conditionDescription.lowercased()
-        let isRainyCondition = condLower.contains("rain") || condLower.contains("drizzle") ||
+        let isRainy = condLower.contains("rain") || condLower.contains("drizzle") ||
             condLower.contains("shower") || condLower.contains("storm")
-        if isRainyCondition {
-            return "Reduced by precipitation"
-        } else if visKm >= 10 {
-            return "Good"
-        } else if visKm >= 5 {
-            return "Moderate"
-        } else {
-            return "Poor"
-        }
+        if isRainy { return String(localized: "Reduced by precipitation") }
+        if visKm >= 10 { return String(localized: "Good") }
+        return visKm >= 5 ? String(localized: "Moderate") : String(localized: "Poor")
     }
 
     private static func pressureTrendLabel(_ trend: WeatherKit.PressureTrend) -> String {
         switch trend {
-        case .rising: return "Rising"
-        case .falling: return "Falling"
-        case .steady: return "Steady"
-        @unknown default: return "Steady"
+        case .rising: return String(localized: "Rising")
+        case .falling: return String(localized: "Falling")
+        case .steady: return String(localized: "Steady")
+        @unknown default: return String(localized: "Steady")
         }
     }
 
+    public static func shouldIncludeHour(_ hourDate: Date, now: Date) -> Bool {
+        hourDate.addingTimeInterval(3600) > now
+    }
+
     private static func mapHourlyForecast(_ hourlyForecast: Forecast<HourWeather>, now: Date) -> [HourlyWeather] {
-        let filteredHours = hourlyForecast.filter { $0.date >= now.addingTimeInterval(-1800) }
-        return filteredHours.prefix(16).map { hour in
+        hourlyForecast.filter { shouldIncludeHour($0.date, now: now) }.prefix(24).map { hour in
             let windSpeed = max(0.0, hour.wind.speed.converted(to: .kilometersPerHour).value.rounded())
             let windGust = max(windSpeed, hour.wind.gust?.converted(to: .kilometersPerHour).value.rounded() ?? windSpeed)
             return HourlyWeather(
-                date: hour.date,
-                temperature: hour.temperature.converted(to: .celsius).value.rounded(),
+                date: hour.date, temperature: hour.temperature.converted(to: .celsius).value.rounded(),
                 feelsLike: hour.apparentTemperature.converted(to: .celsius).value.rounded(),
                 precipitationChance: max(0.0, min(1.0, hour.precipitationChance)),
                 precipitationAmount: max(0.0, hour.precipitationAmount.converted(to: .millimeters).value),
-                windSpeed: windSpeed,
-                windGust: windGust,
-                uvIndex: max(0, hour.uvIndex.value),
+                windSpeed: windSpeed, windGust: windGust, uvIndex: max(0, hour.uvIndex.value),
                 cloudCover: max(0.0, min(1.0, hour.cloudCover)),
                 symbolName: hour.symbolName.isEmpty ? "cloud.sun.fill" : hour.symbolName,
                 isDaylight: hour.isDaylight
@@ -142,33 +125,27 @@ public nonisolated enum WeatherKitMapper {
     private static func mapDailyForecast(_ dailyForecast: Forecast<DayWeather>, calendar: Calendar) -> [DailyWeather] {
         dailyForecast.prefix(10).map { day in
             let dayName = calendar.isDateInToday(day.date)
-                ? "Today"
+                ? String(localized: "Today")
                 : day.date.formatted(.dateTime.weekday(.abbreviated))
             let low = day.lowTemperature.converted(to: .celsius).value.rounded()
             let high = day.highTemperature.converted(to: .celsius).value.rounded()
             return DailyWeather(
-                dayName: dayName,
-                date: day.date.formatted(.dateTime.day().month(.abbreviated)),
+                dayName: dayName, date: day.date.formatted(.dateTime.day().month(.abbreviated)),
                 symbolName: day.symbolName.isEmpty ? "cloud.sun.fill" : day.symbolName,
                 precipitationProbability: day.precipitationChance,
-                lowTemperature: min(low, high),
-                highTemperature: max(low, high)
+                lowTemperature: min(low, high), highTemperature: max(low, high)
             )
         }
     }
 
     private static func mapAlert(_ weatherAlerts: [WeatherKit.WeatherAlert]?) -> WeatherAlert? {
-        guard let alert = weatherAlerts?.first, alert.metadata.expirationDate > Date() else {
-            return nil
-        }
+        guard let alert = weatherAlerts?.first, alert.metadata.expirationDate > Date() else { return nil }
         let untilStr = alert.metadata.expirationDate.formatted(date: .omitted, time: .shortened)
         return WeatherAlert(
-            source: alert.source,
-            title: alert.summary,
-            validUntil: "Until \(untilStr)",
-            details: alert.summary,
-            severity: String(describing: alert.severity),
-            expirationDate: alert.metadata.expirationDate
+            source: alert.source, title: alert.summary,
+            validUntil: String(localized: "Until \(untilStr)"),
+            details: nil, detailsURL: alert.detailsURL,
+            severity: String(describing: alert.severity), expirationDate: alert.metadata.expirationDate
         )
     }
 
@@ -204,12 +181,13 @@ public nonisolated enum WeatherKitMapper {
             }
         }
 
-        let rainyHours = hourly.filter { $0.precipitationChance >= 0.30 }
-        if let firstRain = rainyHours.first,
-           let maxRain = rainyHours.max(by: { $0.precipitationChance < $1.precipitationChance }) {
-            let lastRain = rainyHours.last ?? firstRain
+        if let block = firstContiguousRainBlock(in: hourly),
+           let firstRain = block.first,
+           let lastRain = block.last,
+           let maxRain = block.max(by: { $0.precipitationChance < $1.precipitationChance }) {
+            let endDate = lastRain.date.addingTimeInterval(3600)
             let sTime = timeFmt(firstRain.date)
-            let eTime = timeFmt(lastRain.date)
+            let eTime = timeFmt(endDate)
             let prob = Int((maxRain.precipitationChance * 100).rounded())
             if sTime == eTime {
                 sentenceParts.append(String(localized: "Rain likely around \(sTime) (\(prob)% chance)."))
@@ -226,17 +204,47 @@ public nonisolated enum WeatherKitMapper {
         if let maxWind = hourly.max(by: { $0.windGust < $1.windGust }),
            maxWind.windGust >= 20 || maxWind.windSpeed >= 20 {
             let windTime = timeFmt(maxWind.date)
-            let gustVal = Int(maxWind.windGust.rounded())
-            sentenceParts.append(String(localized: "Wind gusts up to \(gustVal) km/h around \(windTime)."))
+            let gustStr = formattedWindSpeed(kmh: maxWind.windGust)
+            sentenceParts.append(String(localized: "Wind gusts up to \(gustStr) around \(windTime)."))
         } else if let firstWind = hourly.first, firstWind.windSpeed > 0 {
-            let speedVal = Int(firstWind.windSpeed.rounded())
-            sentenceParts.append(String(localized: "Gentle winds around \(speedVal) km/h."))
+            let speedStr = formattedWindSpeed(kmh: firstWind.windSpeed)
+            sentenceParts.append(String(localized: "Gentle winds around \(speedStr)."))
         }
 
         let desc = sentenceParts.isEmpty
             ? String(localized: "\(conditionDesc) conditions throughout the day.")
             : sentenceParts.joined(separator: " ")
         return (desc, computedRainWindow)
+    }
+
+    private static func firstContiguousRainBlock(in hourly: [HourlyWeather]) -> [HourlyWeather]? {
+        var block: [HourlyWeather] = []
+        for hour in hourly {
+            if hour.precipitationChance >= 0.30 {
+                if let prev = block.last, hour.date.timeIntervalSince(prev.date) > 5400 {
+                    break
+                }
+                block.append(hour)
+            } else if !block.isEmpty {
+                break
+            }
+        }
+        return block.isEmpty ? nil : block
+    }
+
+    private static func formattedWindSpeed(kmh: Double) -> String {
+        let rawUnit = AppGroup.defaults.string(forKey: "settings.windSpeedUnit") ?? "km/h"
+        let clamped = max(0.0, kmh)
+        switch rawUnit {
+        case "mph":
+            return "\(Int(round(clamped * 0.621371))) mph"
+        case "m/s":
+            return "\(Int(round(clamped / 3.6))) m/s"
+        case "kn":
+            return "\(Int(round(clamped * 0.539957))) kn"
+        default:
+            return "\(Int(round(clamped))) km/h"
+        }
     }
 }
 
@@ -369,21 +377,12 @@ public struct WeatherWidgetTimelineProvider: TimelineProvider {
             guard let entryDate = hourItem.date else { continue }
             let remainingHourly = Array(futureHours.dropFirst(index))
             let hourlyEntry = WeatherWidgetEntry(
-                date: entryDate,
-                cityName: snapshot.city,
-                condition: snapshot.condition,
-                temperature: hourItem.temp,
-                feelsLike: hourItem.temp,
-                high: snapshot.high,
-                low: snapshot.low,
-                rainChance: hourItem.rainProb,
-                symbolName: hourItem.symbol,
-                rainInsight: snapshot.rainInsight,
-                hourly: remainingHourly,
-                daily: snapshot.daily,
-                isStale: false,
-                isEmpty: false,
-                updatedAtText: nil
+                date: entryDate, cityName: snapshot.city, condition: snapshot.condition,
+                temperature: hourItem.temp, feelsLike: hourItem.temp,
+                high: snapshot.high, low: snapshot.low, rainChance: hourItem.rainProb,
+                symbolName: hourItem.symbol, rainInsight: snapshot.rainInsight,
+                hourly: remainingHourly, daily: snapshot.daily,
+                isStale: false, isEmpty: false, updatedAtText: nil
             )
             entries.append(hourlyEntry)
         }

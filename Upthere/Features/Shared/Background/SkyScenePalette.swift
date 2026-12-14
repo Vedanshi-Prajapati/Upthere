@@ -22,6 +22,7 @@ public struct SkyScenePalette: Equatable, Sendable {
     public let snowShadowHex: String
     public let snowCapCoverage: Double
     public let topScrimOpacity: Double
+    public let bottomScrimOpacity: Double
 
     public static func forScene(_ scene: SkyScene) -> SkyScenePalette {
         switch scene {
@@ -55,7 +56,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#4AA372", mountainShadowHex: "#337D57",
         snowLitHex: "#F2F0E4", snowShadowHex: "#D5DAD0",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.28
+        snowCapCoverage: 1.0, topScrimOpacity: 0.34, bottomScrimOpacity: 0.38
     )
 
     private static let clearNightPalette = SkyScenePalette(
@@ -67,7 +68,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#1D4657", mountainShadowHex: "#122E3D",
         snowLitHex: "#B8CCE0", snowShadowHex: "#8DA4BE",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.14
+        snowCapCoverage: 1.0, topScrimOpacity: 0.14, bottomScrimOpacity: 0.14
     )
 
     private static let partlyCloudyDayPalette = SkyScenePalette(
@@ -79,7 +80,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#44936E", mountainShadowHex: "#2F7154",
         snowLitHex: "#EAECE6", snowShadowHex: "#C9D2CE",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.28
+        snowCapCoverage: 1.0, topScrimOpacity: 0.32, bottomScrimOpacity: 0.32
     )
 
     private static let partlyCloudyNightPalette = SkyScenePalette(
@@ -91,7 +92,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#1E4253", mountainShadowHex: "#132D3B",
         snowLitHex: "#A1B7CE", snowShadowHex: "#7A93AE",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.16
+        snowCapCoverage: 1.0, topScrimOpacity: 0.16, bottomScrimOpacity: 0.14
     )
 
     private static let cloudyPalette = SkyScenePalette(
@@ -103,7 +104,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#3C706B", mountainShadowHex: "#295251",
         snowLitHex: "#D8E2E6", snowShadowHex: "#B5C3CA",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.26
+        snowCapCoverage: 1.0, topScrimOpacity: 0.28, bottomScrimOpacity: 0.24
     )
 
     private static let fogPalette = SkyScenePalette(
@@ -115,7 +116,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#346468", mountainShadowHex: "#244A4F",
         snowLitHex: "#C7DBDD", snowShadowHex: "#A4BCC0",
-        snowCapCoverage: 0.9, topScrimOpacity: 0.25
+        snowCapCoverage: 0.9, topScrimOpacity: 0.28, bottomScrimOpacity: 0.26
     )
 
     private static let hazePalette = SkyScenePalette(
@@ -127,7 +128,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: false, isSnowPrecipitation: false,
         mountainLitHex: "#466E64", mountainShadowHex: "#31514B",
         snowLitHex: "#E4DEC9", snowShadowHex: "#C5BFAE",
-        snowCapCoverage: 0.95, topScrimOpacity: 0.28
+        snowCapCoverage: 0.95, topScrimOpacity: 0.30, bottomScrimOpacity: 0.28
     )
 
     private static let rainPalette = SkyScenePalette(
@@ -139,7 +140,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: true, isSnowPrecipitation: false,
         mountainLitHex: "#27585E", mountainShadowHex: "#1A3E45",
         snowLitHex: "#BDD0DD", snowShadowHex: "#96AEBF",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.22
+        snowCapCoverage: 1.0, topScrimOpacity: 0.24, bottomScrimOpacity: 0.18
     )
 
     private static let thunderstormPalette = SkyScenePalette(
@@ -151,7 +152,7 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: true, isSnowPrecipitation: false,
         mountainLitHex: "#1E424D", mountainShadowHex: "#122B34",
         snowLitHex: "#94AAB9", snowShadowHex: "#718798",
-        snowCapCoverage: 1.0, topScrimOpacity: 0.18
+        snowCapCoverage: 1.0, topScrimOpacity: 0.20, bottomScrimOpacity: 0.14
     )
 
     private static let snowPalette = SkyScenePalette(
@@ -163,6 +164,6 @@ public struct SkyScenePalette: Equatable, Sendable {
         showsPrecipitationMarks: true, isSnowPrecipitation: true,
         mountainLitHex: "#3A6B82", mountainShadowHex: "#274F63",
         snowLitHex: "#F5FAFD", snowShadowHex: "#D5E5EE",
-        snowCapCoverage: 1.28, topScrimOpacity: 0.28
+        snowCapCoverage: 1.28, topScrimOpacity: 0.30, bottomScrimOpacity: 0.32
     )
 }

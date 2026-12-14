@@ -135,10 +135,10 @@ struct RainActivityStateTests {
 
     // MARK: - 4. Intensity Classification Tests
 
-    @Test("Classifies intensity correctly across precipitation probabilities")
+    @Test("Classifies intensity correctly from precipitation accumulation")
     func testIntensityClassification() {
-        #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.85, totalPrecipitation: 6.0) == "Heavy rain")
-        #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.70, totalPrecipitation: 1.0) == "Heavy rain")
+        #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.85, totalPrecipitation: 8.0) == "Heavy rain")
+        #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.70, totalPrecipitation: 1.0) == "Light rain")
         #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.55, totalPrecipitation: 2.5) == "Moderate rain")
         #expect(RainActivityStateCalculator.determineIntensity(peakProbability: 0.35, totalPrecipitation: 0.5) == "Light rain")
     }
@@ -147,7 +147,12 @@ struct RainActivityStateTests {
 
     @Test("Maps calculation result to Live Activity ContentState accurately")
     func testContentStateMapping() {
-        let (now, window) = makeRainWindow(startOffsetMinutes: 30, durationMinutes: 60, peakProbability: 0.75)
+        let (now, window) = makeRainWindow(
+            startOffsetMinutes: 30,
+            durationMinutes: 60,
+            peakProbability: 0.75,
+            totalPrecipitation: 8.5
+        )
         let result = RainActivityStateCalculator.calculateState(rainWindow: window, now: now)
 
         #expect(result != nil)
@@ -156,5 +161,6 @@ struct RainActivityStateTests {
         #expect(contentState.minutesUntilRain == 30)
         #expect(contentState.intensity == "Heavy rain")
         #expect(contentState.endTime == window.endDate)
+        #expect(contentState.rainStartTime == window.startDate)
     }
 }

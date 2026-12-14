@@ -3,6 +3,7 @@ import SwiftUI
 struct LocationRowView: View {
     let location: SavedLocation
     let isSelected: Bool
+    var isHome: Bool = false
     let weatherSummary: (temperature: Double, symbolName: String)?
     var onSelect: (() -> Void)?
 
@@ -59,6 +60,8 @@ struct LocationRowView: View {
             HStack(spacing: 6) {
                 if location.isCurrentLocation {
                     currentBadge
+                } else if isHome {
+                    homeBadge
                 }
                 Text(subtitleText)
                     .font(AppFont.footnote)
@@ -103,6 +106,8 @@ struct LocationRowView: View {
                         .lineLimit(1)
                     if location.isCurrentLocation {
                         currentBadge
+                    } else if isHome {
+                        homeBadge
                     }
                 }
                 Text(subtitleText)
@@ -147,6 +152,15 @@ struct LocationRowView: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(Capsule().fill(AppTheme.accent.opacity(0.18)))
+    }
+
+    private var homeBadge: some View {
+        Text("Home")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(AppTheme.alertAmber)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(AppTheme.alertAmber.opacity(0.18)))
     }
 
     private var subtitleText: String {

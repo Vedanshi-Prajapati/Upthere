@@ -208,4 +208,23 @@ struct WeatherMappingTests {
         #expect(view.formatter.temp(20.0) == "20°")
     }
 
+    @Test("WindSpeedUnit includes knots conversion and WeatherKitMapper formats knots")
+    func windSpeedUnitKnotsConversion() {
+        let knots = WindSpeedUnit.knots.convert(kmh: 100.0)
+        #expect(abs(knots - 53.9957) < 0.01)
+
+        let formatter = WeatherFormatter(preferences: UnitPreferences())
+        #expect(formatter.wind(100.0, unit: .knots) == "54 kn")
+    }
+
+    @Test("WeatherKitMapper keeps current hour past the top of the hour")
+    func weatherKitMapperKeepsCurrentHour() {
+        let hourStart = Date(timeIntervalSince1970: 1_700_000_000)
+        let nowAtFortyFiveMinutesPast = hourStart.addingTimeInterval(45 * 60)
+        let expiredHour = hourStart.addingTimeInterval(-3600)
+
+        #expect(WeatherKitMapper.shouldIncludeHour(hourStart, now: nowAtFortyFiveMinutesPast) == true)
+        #expect(WeatherKitMapper.shouldIncludeHour(expiredHour, now: nowAtFortyFiveMinutesPast) == false)
+    }
+
 }

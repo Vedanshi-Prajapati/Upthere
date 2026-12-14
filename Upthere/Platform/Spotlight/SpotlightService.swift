@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import CoreSpotlight
 import UniformTypeIdentifiers
 import os
@@ -17,8 +18,13 @@ final class SpotlightService: SpotlightIndexing {
 
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.vedanshi.upthereapp", category: "Spotlight")
     private let index = CSSearchableIndex.default()
+    private var indexedCoordinates: [String: CLLocationCoordinate2D] = [:]
 
     private init() {}
+
+    func cachedCoordinate(for cityName: String) -> CLLocationCoordinate2D? {
+        indexedCoordinates[cityName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()]
+    }
 
     // MARK: - Weather Indexing
 
@@ -60,6 +66,10 @@ final class SpotlightService: SpotlightIndexing {
 
         let latStr = weather.latitude.map { "\($0)" } ?? "nil"
         let lonStr = weather.longitude.map { "\($0)" } ?? "nil"
+        if let lat = weather.latitude, let lon = weather.longitude {
+            let key = weather.cityName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            indexedCoordinates[key] = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        }
 
         index.indexSearchableItems([item]) { [weak self] error in
             let city = weather.cityName
@@ -84,6 +94,10 @@ final class SpotlightService: SpotlightIndexing {
     /// Indexes all saved locations into iOS Spotlight for instant system search
     func indexSavedLocations(_ locations: [SavedLocation]) {
         let items: [CSSearchableItem] = locations.map { loc in
+            if let lat = loc.latitude, let lon = loc.longitude {
+                let key = loc.cityName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                indexedCoordinates[key] = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            }
             let attributeSet = CSSearchableItemAttributeSet(contentType: .content)
             attributeSet.title = "\(loc.cityName) Forecast"
             let subtitle = loc.regionName.isEmpty ? loc.condition : "\(loc.regionName) · \(loc.condition)"

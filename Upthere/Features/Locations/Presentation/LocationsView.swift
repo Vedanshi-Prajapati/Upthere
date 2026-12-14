@@ -85,11 +85,33 @@ struct LocationsView: View {
                         LocationRowView(
                             location: location,
                             isSelected: isLocationSelected(location),
+                            isHome: locationsManager.homeLocationId == location.id,
                             weatherSummary: weatherSummaries[location.id],
                             onSelect: {
                                 onSelectLocation?(location)
                             }
                         )
+                        .contextMenu {
+                            if location.isCurrentLocation {
+                                Button {
+                                    locationsManager.setHomeLocation(nil)
+                                } label: {
+                                    Label("Use Current Location as Home", systemImage: "location.fill")
+                                }
+                            } else if locationsManager.homeLocationId == location.id {
+                                Button {
+                                    locationsManager.setHomeLocation(nil)
+                                } label: {
+                                    Label("Use Current Location as Home", systemImage: "location.fill")
+                                }
+                            } else {
+                                Button {
+                                    locationsManager.setHomeLocation(location)
+                                } label: {
+                                    Label("Set as Home Location", systemImage: "house.fill")
+                                }
+                            }
+                        }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(
@@ -310,44 +332,28 @@ struct LocationsView: View {
         // Step 3: Concurrency pool with at most 3 concurrent requests
         await withTaskGroup(of: (UUID, (Double, String)?).self) { group in
             var iterator = needed.makeIterator()
-
             for _ in 0..<3 {
                 if let next = iterator.next() {
-                    group.addTask {
-                        let res = await self.fetchSingleWeather(for: next)
-                        return (next.id, res)
-                    }
+                    group.addTask { (next.id, await self.fetchSingleWeather(for: next)) }
                 }
             }
-
             for await (id, res) in group {
-                if let res = res {
-                    self.weatherSummaries[id] = res
-                }
+                if let res { self.weatherSummaries[id] = res }
                 if let next = iterator.next() {
-                    group.addTask {
-                        let res = await self.fetchSingleWeather(for: next)
-                        return (next.id, res)
-                    }
+                    group.addTask { (next.id, await self.fetchSingleWeather(for: next)) }
                 }
             }
         }
     }
 
     private func loadCachedSummary(for location: SavedLocation) -> CachedWeatherRecord? {
-        let coord: (lat: Double, lon: Double)? = {
-            if let lat = location.latitude, let lon = location.longitude {
-                return (lat, lon)
-            }
-            if location.isCurrentLocation {
-                let currentCoord = locationService.currentLocation?.coordinate ?? LocationService.fallbackCoordinate.coordinate
-                return (currentCoord.latitude, currentCoord.longitude)
-            }
-            return nil
-        }()
-
-        let key = cacheManager.cacheKey(for: location.cityName, coordinate: coord)
-        return cacheManager.load(key: key, allowExpired: true)
+        let coord: (lat: Double, lon: Double)? = location.latitude.flatMap { lat in
+            location.longitude.map { (lat, $0) }
+        } ?? (location.isCurrentLocation
+            ? (locationService.currentLocation?.coordinate ?? LocationService.fallbackCoordinate.coordinate)
+                .selfTuple
+            : nil)
+        return cacheManager.load(key: cacheManager.cacheKey(for: location.cityName, coordinate: coord), allowExpired: true)
     }
 
     private func fetchSingleWeather(for location: SavedLocation) async -> (Double, String)? {
@@ -356,9 +362,8 @@ struct LocationsView: View {
             if location.isCurrentLocation {
                 weather = try await weatherRepository.fetchCurrentWeather()
             } else if let lat = location.latitude, let lon = location.longitude {
-                let clLoc = CLLocation(latitude: lat, longitude: lon)
                 weather = try await weatherRepository.fetchWeather(
-                    for: clLoc,
+                    for: CLLocation(latitude: lat, longitude: lon),
                     cityName: location.cityName,
                     locationSubtitle: location.regionName
                 )
@@ -373,23 +378,17 @@ struct LocationsView: View {
     }
 }
 
+private extension CLLocationCoordinate2D {
+    var selfTuple: (lat: Double, lon: Double) { (latitude, longitude) }
+}
+
 #if DEBUG
-private func makePreviewLocationsView() -> LocationsView {
+#Preview("Locations") {
     let suite = UserDefaults(suiteName: "com.vedanshi.upthereapp.preview") ?? .standard
-    let manager = SavedLocationsManager(defaults: suite)
-    return LocationsView(
-        locationsManager: manager,
+    LocationsView(
+        locationsManager: SavedLocationsManager(defaults: suite),
         weatherRepository: MockWeatherRepository(),
         cacheManager: WeatherCacheManager(defaults: suite)
     )
-}
-
-#Preview("Locations") {
-    makePreviewLocationsView()
-}
-
-#Preview("Locations AX3") {
-    makePreviewLocationsView()
-        .dynamicTypeSize(.accessibility3)
 }
 #endif

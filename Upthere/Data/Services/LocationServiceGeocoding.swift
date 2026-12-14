@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+@preconcurrency import MapKit
 import os
 
 extension LocationService {
@@ -115,6 +116,21 @@ extension LocationService {
         let prefix = isReducedAccuracy ? "Approximate location" : "Current location"
         let formatted = Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
         return "\(prefix) · \(formatted)"
+    }
+
+    static func forwardGeocodeCity(_ cityName: String) async -> CLLocationCoordinate2D? {
+        let trimmed = cityName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = trimmed
+        do {
+            let response = try await MKLocalSearch(request: request).start()
+            return response.mapItems.first?.location.coordinate
+        } catch {
+            let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "LocationService")
+            logger.error("Forward geocoding failed for \(trimmed): \(error.localizedDescription)")
+            return nil
+        }
     }
 }
 

@@ -54,11 +54,14 @@ extension WeatherScrollContent {
         let wind = weatherFormatter.wind(weather.windSpeed)
         let vis = weatherFormatter.visibility(weather.visibility)
         let press = weatherFormatter.pressure(weather.pressure)
+        let nextHourChance = weather.hourlyForecast.first.map {
+            max(0, min(100, Int(($0.precipitationProbability * 100).rounded())))
+        } ?? weather.precipitationChance
 
         let rows: [(String, String, String, String, String, String)] = [
             ("Humidity", "\(weather.humidity)%", "Dew point \(dew)",
              "Wind", wind, weather.windDirection),
-            ("Precipitation", "\(weather.precipitationChance)%", "Next hour",
+            ("Precipitation", "\(nextHourChance)%", "Next hour",
              "UV index", "\(weather.uvIndex)", weather.uvDescription),
             ("Visibility", vis, weather.visibilityDescription,
              "Pressure", press, weather.pressureTrend)

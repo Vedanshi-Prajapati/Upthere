@@ -281,4 +281,54 @@ struct WeatherRefreshCoordinatorTests {
         #expect(scheduler.handleRefreshCalls.count == 1)
         #expect(metrics.recordFetchCount == 1)
     }
+
+    private func makeFallbackWeather() -> Weather {
+        let b = MockWeatherRepository.makeGhaziabadWeather()
+        return Weather(
+            cityName: b.cityName, locationSubtitle: b.locationSubtitle,
+            temperature: b.temperature, condition: b.condition,
+            highTemperature: b.highTemperature, lowTemperature: b.lowTemperature,
+            feelsLike: b.feelsLike, weatherSymbolName: b.weatherSymbolName,
+            description: b.description, humidity: b.humidity, dewPoint: b.dewPoint,
+            windSpeed: b.windSpeed, windDirection: b.windDirection,
+            precipitationChance: b.precipitationChance, uvIndex: b.uvIndex,
+            uvDescription: b.uvDescription, visibility: b.visibility,
+            visibilityDescription: b.visibilityDescription, pressure: b.pressure,
+            pressureTrend: b.pressureTrend, alert: b.alert,
+            hourlyForecast: b.hourlyForecast, dailyForecast: b.dailyForecast,
+            rainWindow: b.rainWindow, warmingInsight: b.warmingInsight,
+            chanceOfRain: b.chanceOfRain, sunrise: b.sunrise, sunset: b.sunset,
+            fetchTimestamp: b.fetchTimestamp, isCached: b.isCached,
+            locationStatus: .denied
+        )
+    }
+
+    @Test("HomeViewModel skips coordinator side effects for fallback or non-home browsed cities")
+    func homeViewModelSkipsSideEffectsForFallbackAndBrowsedCities() async {
+        let (mockDefaults, suiteName) = makeIsolatedDefaults()
+        defer { mockDefaults.removePersistentDomain(forName: suiteName) }
+
+        let writer = FakeWidgetSnapshotWriter()
+        let indexer = FakeSpotlightIndexer()
+        let rainUpdater = FakeRainActivityUpdater()
+        let scheduler = SpyNotificationScheduler()
+        let metrics = FakeFetchMetrics()
+        let coordinator = WeatherRefreshCoordinator(
+            widgetSnapshotWriter: writer, spotlightIndexer: indexer,
+            rainActivityUpdater: rainUpdater, notificationScheduler: scheduler,
+            fetchMetrics: metrics, defaults: mockDefaults
+        )
+        let repo = MockWeatherRepository(mockWeather: makeFallbackWeather(), delayNanoseconds: 0)
+        let vm = HomeViewModel(
+            getWeatherUseCase: GetWeatherUseCase(repository: repo),
+            refreshCoordinator: coordinator,
+            locationsManager: SavedLocationsManager(defaults: mockDefaults),
+            defaults: mockDefaults
+        )
+
+        await vm.loadWeather(force: true)
+        #expect(writer.savedSnapshots.isEmpty)
+        #expect(scheduler.handleRefreshCalls.isEmpty)
+        #expect(rainUpdater.updateCalls.isEmpty)
+    }
 }

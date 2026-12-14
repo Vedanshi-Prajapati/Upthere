@@ -311,4 +311,40 @@ struct NotificationTests {
         let rainRequests = fakeScheduler.scheduledRequests.filter { $0.id == NotificationScheduler.rainAlertId }
         #expect(rainRequests.count == 1, "HomeViewModel should trigger rain notification scheduling after successful refresh")
     }
+
+    @Test("Repeated refreshes within 15 minutes of rain deduplicate immediate rain alert")
+    func repeatedRefreshesWithinFifteenMinutesDeduplicateRainAlert() async {
+        let fakeScheduler = FakeNotificationScheduler()
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let rainHour = HourlyWeather(
+            date: now.addingTimeInterval(10 * 60),
+            temperature: 19,
+            precipitationChance: 0.85,
+            precipitationAmount: 3.0,
+            symbolName: "cloud.rain.fill"
+        )
+        let weather = makeTestWeather(
+            cityName: "Ghaziabad",
+            condition: "Rain",
+            symbolName: "cloud.rain.fill",
+            chanceOfRain: 85,
+            hourly: [rainHour],
+            now: now
+        )
+
+        await fakeScheduler.handleWeatherRefresh(
+            weather: weather,
+            rainAlertsEnabled: true,
+            severeAlertsEnabled: false,
+            now: now
+        )
+        await fakeScheduler.handleWeatherRefresh(
+            weather: weather,
+            rainAlertsEnabled: true,
+            severeAlertsEnabled: false,
+            now: now.addingTimeInterval(180)
+        )
+
+        #expect(fakeScheduler.scheduledRequests.count == 1, "Immediate rain alert must fire only once per rain window")
+    }
 }

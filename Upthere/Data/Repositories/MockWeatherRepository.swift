@@ -204,6 +204,38 @@ final class MockWeatherRepository: WeatherRepository, @unchecked Sendable {
         .init(
             offset: 15, temp: 26, feels: 27, rain: 0.05, amount: 0.0,
             wind: 8, gust: 11, uv: 0, cloud: 0.30, symbol: "moon.stars.fill", daylight: false
+        ),
+        .init(
+            offset: 16, temp: 25, feels: 26, rain: 0.05, amount: 0.0,
+            wind: 8, gust: 10, uv: 0, cloud: 0.25, symbol: "moon.stars.fill", daylight: false
+        ),
+        .init(
+            offset: 17, temp: 25, feels: 26, rain: 0.05, amount: 0.0,
+            wind: 7, gust: 10, uv: 0, cloud: 0.20, symbol: "moon.stars.fill", daylight: false
+        ),
+        .init(
+            offset: 18, temp: 24, feels: 25, rain: 0.02, amount: 0.0,
+            wind: 7, gust: 9, uv: 0, cloud: 0.18, symbol: "moon.stars.fill", daylight: false
+        ),
+        .init(
+            offset: 19, temp: 24, feels: 25, rain: 0.02, amount: 0.0,
+            wind: 6, gust: 9, uv: 0, cloud: 0.15, symbol: "moon.stars.fill", daylight: false
+        ),
+        .init(
+            offset: 20, temp: 25, feels: 26, rain: 0.05, amount: 0.0,
+            wind: 7, gust: 10, uv: 1, cloud: 0.20, symbol: "sunrise.fill", daylight: true
+        ),
+        .init(
+            offset: 21, temp: 27, feels: 28, rain: 0.05, amount: 0.0,
+            wind: 8, gust: 12, uv: 3, cloud: 0.22, symbol: "sun.max.fill", daylight: true
+        ),
+        .init(
+            offset: 22, temp: 29, feels: 31, rain: 0.05, amount: 0.0,
+            wind: 9, gust: 14, uv: 5, cloud: 0.25, symbol: "sun.max.fill", daylight: true
+        ),
+        .init(
+            offset: 23, temp: 31, feels: 33, rain: 0.05, amount: 0.0,
+            wind: 10, gust: 15, uv: 7, cloud: 0.28, symbol: "cloud.sun.fill", daylight: true
         )
     ]
 
@@ -283,7 +315,9 @@ final class MockWeatherRepository: WeatherRepository, @unchecked Sendable {
             alert: WeatherAlert(
                 source: "IMD",
                 title: "Yellow Alert · Thunderstorm",
-                validUntil: "Until 9:00 PM"
+                validUntil: "Until 9:00 PM",
+                details: "Scattered thunderstorms with gusty winds possible later this afternoon.",
+                detailsURL: URL(string: "https://mausam.imd.gov.in")
             ),
             hourlyForecast: hourly,
             dailyForecast: daily,

@@ -1,11 +1,26 @@
 import SwiftUI
 import CoreSpotlight
+import UIKit
+
+@MainActor
+final class UpthereAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            AppContainer.shared.backgroundRefreshManager.register()
+        }
+        return true
+    }
+}
 
 @main
 struct UpthereApp: App {
+    @UIApplicationDelegateAdaptor(UpthereAppDelegate.self) private var appDelegate
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @State private var container = AppContainer()
+    @State private var container = AppContainer.shared
     @State private var showSplash = true
 
     init() {
@@ -112,7 +127,6 @@ struct UpthereApp: App {
                 .preferredColorScheme(.dark)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: showSplash)
                 .task {
-                    container.backgroundRefreshManager.register()
                     guard showSplash && !disableSplash else { return }
                     if reduceMotion {
                         showSplash = false

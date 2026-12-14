@@ -11,6 +11,7 @@ nonisolated struct RainStateCalculationResult: Equatable, Sendable {
     let minutesUntilRain: Int
     let intensity: String
     let endTime: Date
+    let rainStartTime: Date?
 
     var isEnded: Bool {
         status == .rainEnded
@@ -24,19 +25,22 @@ nonisolated struct RainStateCalculationResult: Equatable, Sendable {
         status: RainStateCalculationStatus,
         minutesUntilRain: Int,
         intensity: String,
-        endTime: Date
+        endTime: Date,
+        rainStartTime: Date? = nil
     ) {
         self.status = status
         self.minutesUntilRain = minutesUntilRain
         self.intensity = intensity
         self.endTime = endTime
+        self.rainStartTime = rainStartTime
     }
 
     var contentState: RainStartActivityAttributes.ContentState {
         RainStartActivityAttributes.ContentState(
             minutesUntilRain: minutesUntilRain,
             intensity: intensity,
-            endTime: endTime
+            endTime: endTime,
+            rainStartTime: rainStartTime
         )
     }
 }
@@ -44,14 +48,14 @@ nonisolated struct RainStateCalculationResult: Equatable, Sendable {
 nonisolated struct RainActivityStateCalculator: Sendable {
     init() {}
 
-    /// Formats intensity string based on peak rain probability and precipitation volume.
-    static func determineIntensity(peakProbability: Double, totalPrecipitation: Double = 0.0) -> String {
-        if peakProbability >= 0.70 || totalPrecipitation >= 5.0 {
-            return "Heavy rain"
-        } else if peakProbability >= 0.45 || totalPrecipitation >= 1.5 {
-            return "Moderate rain"
+    /// Formats intensity string from expected precipitation accumulation rather than probability.
+    static func determineIntensity(peakProbability: Double = 0.0, totalPrecipitation: Double = 0.0) -> String {
+        if totalPrecipitation >= 7.5 {
+            return String(localized: "Heavy rain")
+        } else if totalPrecipitation >= 2.0 {
+            return String(localized: "Moderate rain")
         } else {
-            return "Light rain"
+            return String(localized: "Light rain")
         }
     }
 
@@ -91,7 +95,8 @@ nonisolated struct RainActivityStateCalculator: Sendable {
                 status: .rainEnded,
                 minutesUntilRain: 0,
                 intensity: intensity,
-                endTime: window.endDate
+                endTime: window.endDate,
+                rainStartTime: window.startDate
             )
         }
 
@@ -101,7 +106,8 @@ nonisolated struct RainActivityStateCalculator: Sendable {
                 status: .rainStarted,
                 minutesUntilRain: 0,
                 intensity: intensity,
-                endTime: window.endDate
+                endTime: window.endDate,
+                rainStartTime: window.startDate
             )
         }
 
@@ -112,7 +118,8 @@ nonisolated struct RainActivityStateCalculator: Sendable {
             status: .rainPending(minutesUntilRain: minutes),
             minutesUntilRain: minutes,
             intensity: intensity,
-            endTime: window.endDate
+            endTime: window.endDate,
+            rainStartTime: window.startDate
         )
     }
 }

@@ -99,8 +99,8 @@ final class WeatherKitWeatherRepository: WeatherRepository {
             logger.error("WeatherKit fetch failed for \(cityName): \(error.localizedDescription)")
             let mappedError = mapWeatherKitError(error)
 
-            // If a valid cache exists, return it with isCached = true
-            if let cached = cacheManager.load(key: cacheKey, allowExpired: true) {
+            // If a non-expired cache (< 24 hours) exists, return it with isCached = true
+            if let cached = cacheManager.load(key: cacheKey, allowExpired: false) {
                 return cached.weather.asCached(isCached: true, locationStatus: locationStatus)
             }
 

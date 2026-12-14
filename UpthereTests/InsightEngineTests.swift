@@ -270,4 +270,84 @@ struct InsightEngineTests {
         #expect(engine.peakUV(from: hourly) == nil)
         #expect(engine.cloudChange(from: hourly) == nil)
     }
+
+    // MARK: - Test 7: Single Rain Hour & Contiguous Block Grouping
+    @Test("Single rainy hour has one-hour duration and dry gap isolates first rain block")
+    func rainWindowContiguousBlockAndOneHourDuration() {
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        let singleHour = [
+            HourlyWeather(
+                date: t0,
+                temperature: 22,
+                precipitationChance: 0.65,
+                precipitationAmount: 2.0,
+                symbolName: "cloud.rain.fill"
+            )
+        ]
+        let singleResult = engine.rainWindow(from: singleHour)
+        #expect(singleResult != nil)
+        #expect(singleResult?.startDate == t0)
+        #expect(singleResult?.endDate == t0.addingTimeInterval(3600))
+
+        let twoBlocks: [HourlyWeather] = [
+            HourlyWeather(date: t0, temperature: 22, precipitationChance: 0.7, precipitationAmount: 2.0, symbolName: "cloud.rain.fill"),
+            HourlyWeather(
+                date: t0.addingTimeInterval(3600),
+                temperature: 21,
+                precipitationChance: 0.8,
+                precipitationAmount: 3.0,
+                symbolName: "cloud.rain.fill"
+            ),
+            HourlyWeather(date: t0.addingTimeInterval(7200), temperature: 22, precipitationChance: 0.05, precipitationAmount: 0.0),
+            HourlyWeather(date: t0.addingTimeInterval(10800), temperature: 23, precipitationChance: 0.05, precipitationAmount: 0.0),
+            HourlyWeather(
+                date: t0.addingTimeInterval(14400),
+                temperature: 20,
+                precipitationChance: 0.9,
+                precipitationAmount: 5.0,
+                symbolName: "cloud.heavyrain.fill"
+            )
+        ]
+
+        let blockResult = engine.rainWindow(from: twoBlocks)
+        #expect(blockResult != nil)
+        #expect(blockResult?.startDate == t0)
+        #expect(blockResult?.endDate == t0.addingTimeInterval(7200))
+        #expect(blockResult?.totalPrecipitationAmount == 5.0)
+    }
+
+    // MARK: - Test 8: Best Outdoor Window Prefers Daylight
+    @Test("bestOutdoorWindow prefers comfortable daylight hours over calmer nighttime hours")
+    func bestOutdoorWindowPrefersDaylight() {
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        let nightHours = (0..<3).map { offset in
+            HourlyWeather(
+                date: t0.addingTimeInterval(Double(offset) * 3600),
+                temperature: 21,
+                precipitationChance: 0.0,
+                windSpeed: 2,
+                uvIndex: 0,
+                cloudCover: 0.0,
+                symbolName: "moon.stars.fill",
+                isDaylight: false
+            )
+        }
+        let dayHours = (3..<6).map { offset in
+            HourlyWeather(
+                date: t0.addingTimeInterval(Double(offset) * 3600),
+                temperature: 22,
+                precipitationChance: 0.0,
+                windSpeed: 10,
+                uvIndex: 3,
+                cloudCover: 0.1,
+                symbolName: "sun.max.fill",
+                isDaylight: true
+            )
+        }
+
+        let result = engine.bestOutdoorWindow(from: nightHours + dayHours)
+        #expect(result != nil)
+        #expect(result?.startDate == t0.addingTimeInterval(3 * 3600))
+        #expect(result?.endDate == t0.addingTimeInterval(5 * 3600))
+    }
 }

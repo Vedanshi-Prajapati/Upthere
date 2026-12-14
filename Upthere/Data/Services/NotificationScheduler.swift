@@ -47,27 +47,40 @@ extension NotificationSchedulerProtocol {
         severeAlertsEnabled: Bool,
         now: Date = Date()
     ) async {
-        // 1. Rain alert handling: cancel existing so there are no duplicates
-        await cancel(id: NotificationScheduler.rainAlertId)
-
+        // 1. Rain alert handling: cancel stale scheduled notification unless deduplicating an immediate alert
         if rainAlertsEnabled,
            let rainWindow = InsightEngine().rainWindow(from: weather.hourlyForecast) {
             let timeUntilRain = rainWindow.startDate.timeIntervalSince(now)
             if timeUntilRain > 0 && timeUntilRain <= 2 * 3600 {
                 let fireDate = rainWindow.startDate.addingTimeInterval(-15 * 60)
-                let rainRequest = LocalNotificationRequest(
-                    id: NotificationScheduler.rainAlertId,
-                    title: "Rain Expected Soon",
-                    body: "Rain starting in \(weather.cityName) in about 15 minutes.",
-                    fireDate: fireDate
-                )
-                do {
-                    try await schedule(rainRequest)
-                } catch {
-                    let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "Notifications")
-                    logger.error("Failed to schedule rain notification: \(error.localizedDescription)")
+                let windowBucket = Int(rainWindow.startDate.timeIntervalSince1970 / 1800)
+                let rainDeliveredKey = "\(NotificationScheduler.rainAlertId).\(weather.cityName.lowercased()).\(windowBucket)"
+
+                if fireDate <= now && isAlertDelivered(id: rainDeliveredKey) {
+                    // Already sent the immediate warning for this rain window; avoid duplicate notifications on refresh.
+                } else {
+                    await cancel(id: NotificationScheduler.rainAlertId)
+                    let rainRequest = LocalNotificationRequest(
+                        id: NotificationScheduler.rainAlertId,
+                        title: String(localized: "Rain Expected Soon"),
+                        body: String(localized: "Rain starting in \(weather.cityName) in about 15 minutes."),
+                        fireDate: fireDate
+                    )
+                    do {
+                        try await schedule(rainRequest)
+                        if fireDate <= now {
+                            markAlertDelivered(id: rainDeliveredKey)
+                        }
+                    } catch {
+                        let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "Notifications")
+                        logger.error("Failed to schedule rain notification: \(error.localizedDescription)")
+                    }
                 }
+            } else {
+                await cancel(id: NotificationScheduler.rainAlertId)
             }
+        } else {
+            await cancel(id: NotificationScheduler.rainAlertId)
         }
 
         // 2. Severe alert handling: immediate notification once per alert id

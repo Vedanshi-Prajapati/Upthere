@@ -20,6 +20,7 @@ public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiab
     public let title: String
     public let validUntil: String
     public let details: String?
+    public let detailsURL: URL?
     public let severity: String?
     public let expirationDate: Date?
 
@@ -29,6 +30,7 @@ public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiab
         title: String,
         validUntil: String,
         details: String? = nil,
+        detailsURL: URL? = nil,
         severity: String? = nil,
         expirationDate: Date? = nil
     ) {
@@ -37,6 +39,7 @@ public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiab
         self.title = title
         self.validUntil = validUntil
         self.details = details
+        self.detailsURL = detailsURL
         self.severity = severity
         self.expirationDate = expirationDate
     }
@@ -49,7 +52,7 @@ public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiab
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, source, title, validUntil, details, severity, expirationDate
+        case id, source, title, validUntil, details, detailsURL, severity, expirationDate
     }
 
     public init(from decoder: Decoder) throws {
@@ -62,6 +65,7 @@ public nonisolated struct WeatherAlert: Equatable, Sendable, Codable, Identifiab
         self.title = title
         self.validUntil = validUntil
         self.details = try container.decodeIfPresent(String.self, forKey: .details)
+        self.detailsURL = try container.decodeIfPresent(URL.self, forKey: .detailsURL)
         self.severity = try container.decodeIfPresent(String.self, forKey: .severity)
         self.expirationDate = try container.decodeIfPresent(Date.self, forKey: .expirationDate)
     }
@@ -275,6 +279,15 @@ public nonisolated enum LocationStatus: String, Equatable, Codable, Sendable {
     case timedOut
     case unavailable
     case savedCity
+
+    public var isFallbackLocation: Bool {
+        switch self {
+        case .live, .savedCity:
+            return false
+        case .denied, .restricted, .servicesDisabled, .timedOut, .unavailable:
+            return true
+        }
+    }
 
     public var bannerCopy: String? {
         switch self {

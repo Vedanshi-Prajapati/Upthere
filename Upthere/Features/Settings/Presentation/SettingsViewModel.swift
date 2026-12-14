@@ -105,11 +105,8 @@ final class SettingsViewModel {
     var currentLocationName: String {
         if locationService.isAuthorized {
             return locationService.currentCityName
-        } else if locationService.authorizationStatus == .notDetermined {
-            return "Not Determined"
-        } else {
-            return "Permission Denied"
         }
+        return String(localized: "\(LocationService.fallbackCityName) (Default)")
     }
     var locationPermission: String {
         switch locationService.authorizationStatus {

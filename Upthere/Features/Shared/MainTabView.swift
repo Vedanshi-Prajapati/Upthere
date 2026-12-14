@@ -122,6 +122,10 @@ struct MainTabView: View {
                 hasAppliedInitialTab = true
                 selectedTab = initialTab
             }
+            syncSelectedLocationFromManager()
+        }
+        .onChange(of: locationsManager.selectedLocationId) { _, _ in
+            syncSelectedLocationFromManager()
         }
         .task {
             let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
@@ -143,6 +147,13 @@ struct MainTabView: View {
                     showPermission = false
                 }
             )
+        }
+    }
+    private func syncSelectedLocationFromManager() {
+        let desired = locationsManager.selectedLocation ?? locationsManager.activeTransientLocation
+        if desired?.id != homeViewModel.selectedLocation?.id {
+            homeViewModel.selectLocation(desired)
+            selectedTab = .home
         }
     }
 }

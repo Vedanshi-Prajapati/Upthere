@@ -13,15 +13,20 @@ enum AppTheme {
     // MARK: - Color Tokens (WCAG AA Certified)
     static let cardMaterial: Material = .ultraThinMaterial
     static let cardGlass: Material = .ultraThinMaterial
-    static let cardGlassTint = Color(red: 0.05, green: 0.13, blue: 0.24).opacity(0.42)
+    static let cardGlassTintOpacity: Double = 0.48
+    static let cardGlassTint = Color(red: 0.05, green: 0.13, blue: 0.24).opacity(cardGlassTintOpacity)
     static let cardSolid = Color(red: 0.08, green: 0.16, blue: 0.32)
     static let cardBorder = Color.white.opacity(0.22)
     static let cardBorderLight = Color.white.opacity(0.14)
     static let cardBorderHighContrast = Color.white.opacity(0.70)
 
+    static let textSecondaryOpacity: Double = 0.86
+    static let textTertiaryOpacity: Double = 0.72
+    static let chartGridOpacity: Double = 0.44
+
     static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.86)
-    static let textTertiary = Color.white.opacity(0.72)
+    static let textSecondary = Color.white.opacity(textSecondaryOpacity)
+    static let textTertiary = Color.white.opacity(textTertiaryOpacity)
     static let separator = Color.white.opacity(0.22)
     static let iconTint = Color.white.opacity(0.92)
 
@@ -32,7 +37,7 @@ enum AppTheme {
 
     // MARK: - Chart Contrast Tokens (>= 3.0:1 against cards)
     static let chartLine = Color.white
-    static let chartGrid = Color.white.opacity(0.44)
+    static let chartGrid = Color.white.opacity(chartGridOpacity)
     static let chartGridLow = Color.white.opacity(0.38)
     static let chartAxisLabel = Color.white.opacity(0.86)
     static let chartSelectedPoint = Color.white

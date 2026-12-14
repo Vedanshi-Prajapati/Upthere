@@ -48,6 +48,7 @@ final class BackgroundWeatherRefreshManager {
     private let locationsManager: SavedLocationsManager
     private let scheduler: any BackgroundTaskScheduling
     private let minimumInterval: TimeInterval
+    private var hasRegistered = false
     private let logger = Logger(subsystem: "com.vedanshi.upthereapp", category: "BackgroundRefresh")
 
     init(
@@ -65,6 +66,8 @@ final class BackgroundWeatherRefreshManager {
     }
 
     func register() {
+        guard !hasRegistered else { return }
+        hasRegistered = true
         scheduler.register(identifier: Self.taskIdentifier) { [weak self] task in
             Task { @MainActor [weak self] in
                 guard let self else {
@@ -109,7 +112,8 @@ final class BackgroundWeatherRefreshManager {
     func performRefresh() async -> Bool {
         do {
             let weather: Weather
-            if let saved = locationsManager.selectedLocation,
+            let targetSaved = locationsManager.homeLocation ?? locationsManager.selectedLocation
+            if let saved = targetSaved,
                !saved.isCurrentLocation,
                let latitude = saved.latitude,
                let longitude = saved.longitude {
@@ -125,7 +129,9 @@ final class BackgroundWeatherRefreshManager {
             }
 
             guard !Task.isCancelled else { return false }
-            await refreshCoordinator.handleSuccessfulRefresh(weather)
+            if !weather.locationStatus.isFallbackLocation {
+                await refreshCoordinator.handleSuccessfulRefresh(weather)
+            }
             return true
         } catch is CancellationError {
             logger.info("Background weather refresh was cancelled.")

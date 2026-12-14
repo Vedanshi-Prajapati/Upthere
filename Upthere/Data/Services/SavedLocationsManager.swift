@@ -11,14 +11,20 @@ final class SavedLocationsManager {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.vedanshi.upthereapp", category: "SavedLocations")
     private let store: LocationStore
     private let defaults: UserDefaults
+    private static let homeLocationIdKey = "upthere.home_location_id"
 
     private(set) var locations: [SavedLocation] = []
     private(set) var selectedLocationId: UUID?
+    private(set) var homeLocationId: UUID?
+    private(set) var activeTransientLocation: SavedLocation?
     var saveErrorMessage: String?
 
     init(store: LocationStore? = nil, defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.store = store ?? FileLocationStore(defaults: defaults)
+        if let rawHome = defaults.string(forKey: Self.homeLocationIdKey) {
+            self.homeLocationId = UUID(uuidString: rawHome)
+        }
         load()
     }
 
@@ -29,12 +35,30 @@ final class SavedLocationsManager {
         return locations.first { $0.id == id && !$0.isCurrentLocation }
     }
 
+    var homeLocation: SavedLocation? {
+        guard let id = homeLocationId else { return nil }
+        return locations.first { $0.id == id && !$0.isCurrentLocation }
+    }
+
+    func setHomeLocation(_ location: SavedLocation?) {
+        if let location, !location.isCurrentLocation {
+            homeLocationId = location.id
+            defaults.set(location.id.uuidString, forKey: Self.homeLocationIdKey)
+        } else {
+            homeLocationId = nil
+            defaults.removeObject(forKey: Self.homeLocationIdKey)
+        }
+    }
+
     func selectLocation(_ location: SavedLocation?) {
         if let location = location, !location.isCurrentLocation {
             self.selectedLocationId = location.id
-            store.saveSelectedLocationId(location.id)
+            let isSaved = locations.contains { $0.id == location.id }
+            self.activeTransientLocation = isSaved ? nil : location
+            store.saveSelectedLocationId(isSaved ? location.id : nil)
         } else {
             self.selectedLocationId = nil
+            self.activeTransientLocation = nil
             store.saveSelectedLocationId(nil)
         }
     }
@@ -86,6 +110,11 @@ final class SavedLocationsManager {
             selectedLocationId = nil
             store.saveSelectedLocationId(nil)
         }
+        if homeLocationId == id {
+            setHomeLocation(nil)
+        }
+        SpotlightService.shared.removeLocationIndex(for: target.cityName)
+        SpotlightService.shared.removeWeatherIndex(for: target.cityName)
         ensureCurrentLocationPinned()
         save()
     }

@@ -26,6 +26,7 @@ enum WindSpeedUnit: String, CaseIterable, Identifiable, Sendable {
     case kmh = "km/h"
     case mph = "mph"
     case ms = "m/s"
+    case knots = "kn"
 
     var id: String { rawValue }
 
@@ -34,6 +35,7 @@ enum WindSpeedUnit: String, CaseIterable, Identifiable, Sendable {
         case .kmh: return kmh
         case .mph: return kmh * 0.621371
         case .ms: return kmh / 3.6
+        case .knots: return kmh * 0.539957
         }
     }
 }

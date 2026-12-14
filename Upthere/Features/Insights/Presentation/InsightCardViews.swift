@@ -25,17 +25,16 @@ extension InsightsView {
                     .foregroundStyle(AppTheme.textSecondary)
                     .lineSpacing(2)
 
-                // Now indicator
+                // Now vs peak scale labels
                 HStack(spacing: 4) {
-                    Text("Now")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(AppTheme.textTertiary)
                     let precipProb = Int(((hourly.first?.precipitationChance ?? 0.0) * 100).rounded())
-                    Text(verbatim: (Double(precipProb) / 100.0).formatted(.percent))
-                        .font(.subheadline.weight(.semibold))
+                    let nowPct = (Double(precipProb) / 100.0).formatted(.percent)
+                    Text("Now: \(nowPct)")
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.textPrimary)
                     Spacer()
-                    Text(verbatim: (1.0).formatted(.percent))
+                    let maxPct = (1.0).formatted(.percent)
+                    Text("Scale max \(maxPct)")
                         .font(.caption)
                         .foregroundStyle(AppTheme.textTertiary)
                 }

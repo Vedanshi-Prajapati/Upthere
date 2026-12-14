@@ -190,9 +190,8 @@ private struct SkyVectorSceneView: View {
         LinearGradient(
             stops: [
                 .init(color: Color.black.opacity(palette.topScrimOpacity), location: 0.0),
-                .init(color: Color.black.opacity(palette.topScrimOpacity * 0.38), location: 0.26),
-                .init(color: Color.clear, location: 0.46),
-                .init(color: Color.black.opacity(0.14), location: 1.0)
+                .init(color: Color.black.opacity(palette.topScrimOpacity * 0.85), location: 0.36),
+                .init(color: Color.black.opacity(palette.bottomScrimOpacity), location: 1.0)
             ],
             startPoint: .top,
             endPoint: .bottom

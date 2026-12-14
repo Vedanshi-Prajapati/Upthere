@@ -151,7 +151,9 @@ struct InsightsView: View {
                     .foregroundStyle(AppTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
 
-                if let details = alert.details, !details.isEmpty {
+                if let details = alert.details,
+                   !details.isEmpty,
+                   details.caseInsensitiveCompare(alert.title) != .orderedSame {
                     Text(details)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.textSecondary)
@@ -164,14 +166,14 @@ struct InsightsView: View {
                     .foregroundStyle(AppTheme.textTertiary)
                     .lineSpacing(2)
 
-                if let legalURL = WeatherAttributionService.shared.legalPageURL {
+                if let targetURL = alert.detailsURL ?? WeatherAttributionService.shared.legalPageURL {
                     Rectangle()
                         .fill(Color.white.opacity(0.10))
                         .frame(height: 1)
 
-                    Link(destination: legalURL) {
+                    Link(destination: targetURL) {
                         HStack {
-                            Text("Read official attribution")
+                            Text(alert.detailsURL != nil ? "View official alert" : "Read official attribution")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.textPrimary)
                             Spacer()

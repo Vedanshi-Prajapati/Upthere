@@ -242,14 +242,27 @@ struct WeatherScrollContent: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     if isCurrentLocation {
-                        Image(systemName: "location.fill")
+                        let isLiveLocation = !weather.locationStatus.isFallbackLocation
+                        Image(systemName: isLiveLocation ? "location.fill" : "location.slash")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.textPrimary)
+                            .foregroundStyle(isLiveLocation ? AppTheme.textPrimary : AppTheme.alertAmber)
                     }
                     Text(weather.cityName)
                         .font(.title3.weight(.bold))
                         .foregroundStyle(AppTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
+                    if isCurrentLocation && weather.locationStatus.isFallbackLocation {
+                        Button("Turn on location") {
+                            let action = weather.locationStatus.bannerAction ?? .openSettings
+                            handleBannerTap(.locationFallback(message: "", action: action))
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.white.opacity(0.18)))
+                        .buttonStyle(.plain)
+                    }
                 }
                 Text(weather.locationSubtitle)
                     .font(.subheadline)

@@ -1,8 +1,8 @@
 import Foundation
 import AppIntents
 
-/// AppIntent allowing users and Siri to start tracking rain in a Live Activity
-struct TrackRainIntent: AppIntent {
+/// LiveActivityIntent allowing users and Siri to start tracking rain in a Live Activity
+struct TrackRainIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Track Rain"
     static let description = IntentDescription("Start a Live Activity to track upcoming or current rain in UpThere.")
     static let openAppWhenRun: Bool = false

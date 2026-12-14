@@ -91,14 +91,14 @@ final class CommutePlannerViewModel {
                 departure: departureDate,
                 count: 4
             )
-            let hourly = await resolveHourlyForecast(
+            let hourlyBySample = await resolveHourlyForecastsAlongRoute(
+                samples: samples,
                 destination: destination,
-                destCoordinate: destCoord,
                 fallbackWeather: originWeather
             )
             guard !Task.isCancelled, self.planGeneration == generation else { return }
 
-            guard let summary = CommuteWeatherEvaluator.evaluate(samples: samples, hourlyForecast: hourly) else {
+            guard let summary = CommuteWeatherEvaluator.evaluate(samples: samples, hourlyForecastsBySample: hourlyBySample) else {
                 errorMessage = "Hourly forecast data is unavailable for this route."
                 planResult = nil
                 isLoading = false
@@ -124,24 +124,49 @@ final class CommutePlannerViewModel {
         }
     }
 
-    private func resolveHourlyForecast(
+    private func resolveHourlyForecastsAlongRoute(
+        samples: [CommuteSample],
         destination: SavedLocation,
-        destCoordinate: CLLocationCoordinate2D,
         fallbackWeather: Weather?
-    ) async -> [HourlyWeather] {
-        do {
-            let destWeather = try await getWeatherUseCase.execute(
-                for: CLLocation(latitude: destCoordinate.latitude, longitude: destCoordinate.longitude),
-                cityName: destination.cityName,
-                subtitle: destination.regionName,
-                locationStatus: .savedCity
-            )
-            if !destWeather.hourlyForecast.isEmpty {
-                return destWeather.hourlyForecast
+    ) async -> [[HourlyWeather]] {
+        let originHourly = fallbackWeather?.hourlyForecast ?? []
+        var fetchedByIndex: [Int: [HourlyWeather]] = [:]
+
+        await withTaskGroup(of: (Int, [HourlyWeather]).self) { group in
+            for (index, sample) in samples.enumerated() {
+                if index == 0, !originHourly.isEmpty {
+                    fetchedByIndex[0] = originHourly
+                    continue
+                }
+                let cityLabel = index == samples.count - 1
+                    ? destination.cityName
+                    : "\(destination.cityName) Route"
+                let coord = CLLocation(latitude: sample.coordinate.latitude, longitude: sample.coordinate.longitude)
+                group.addTask { [getWeatherUseCase] in
+                    do {
+                        let weather = try await getWeatherUseCase.execute(
+                            for: coord,
+                            cityName: cityLabel,
+                            subtitle: destination.regionName,
+                            locationStatus: .savedCity
+                        )
+                        return (index, weather.hourlyForecast)
+                    } catch {
+                        return (index, [])
+                    }
+                }
             }
-        } catch {
-            logger.debug("Using origin forecast fallback for commute destination: \(error.localizedDescription)")
+            for await (index, hourly) in group where !hourly.isEmpty {
+                fetchedByIndex[index] = hourly
+            }
         }
-        return fallbackWeather?.hourlyForecast ?? []
+
+        let destinationFallback = fetchedByIndex[samples.count - 1] ?? originHourly
+        return samples.indices.map { index in
+            if let direct = fetchedByIndex[index], !direct.isEmpty {
+                return direct
+            }
+            return destinationFallback
+        }
     }
 }

@@ -37,17 +37,31 @@ struct CommuteWeatherSummary: Equatable, Sendable {
 }
 
 enum CommuteWeatherEvaluator {
-    /// Matches each sampled commute point's ETA to the closest hourly forecast entry.
+    /// Matches each sampled commute point's ETA to the closest hourly forecast entry using a shared forecast array.
     static func evaluate(
         samples: [CommuteSample],
         hourlyForecast: [HourlyWeather]
     ) -> CommuteWeatherSummary? {
-        guard !samples.isEmpty, !hourlyForecast.isEmpty else { return nil }
+        evaluate(
+            samples: samples,
+            hourlyForecastsBySample: Array(repeating: hourlyForecast, count: samples.count)
+        )
+    }
 
-        let legs: [CommuteLegWeather] = samples.enumerated().map { index, sample in
-            let closest = hourlyForecast.min { lhs, rhs in
+    /// Matches each sampled commute point's ETA to the closest hourly forecast entry from that waypoint's forecast.
+    static func evaluate(
+        samples: [CommuteSample],
+        hourlyForecastsBySample: [[HourlyWeather]]
+    ) -> CommuteWeatherSummary? {
+        guard !samples.isEmpty else { return nil }
+
+        let legs: [CommuteLegWeather] = samples.enumerated().compactMap { index, sample in
+            let sampleHourly = index < hourlyForecastsBySample.count ? hourlyForecastsBySample[index] : []
+            guard !sampleHourly.isEmpty else { return nil }
+
+            let closest = sampleHourly.min { lhs, rhs in
                 abs(lhs.date.timeIntervalSince(sample.eta)) < abs(rhs.date.timeIntervalSince(sample.eta))
-            } ?? hourlyForecast[0]
+            } ?? sampleHourly[0]
 
             return CommuteLegWeather(
                 id: index,
@@ -59,6 +73,7 @@ enum CommuteWeatherEvaluator {
                 symbolName: closest.symbolName
             )
         }
+        guard legs.count == samples.count else { return nil }
 
         let peakPrecip = legs.map(\.precipitationChance).max() ?? 0
         let minTemp = legs.map(\.temperature).min() ?? 0

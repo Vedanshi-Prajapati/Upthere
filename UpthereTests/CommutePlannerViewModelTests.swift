@@ -134,5 +134,37 @@ struct CommutePlannerViewModelTests {
         #expect(vm.planResult == nil)
         #expect(vm.errorMessage == nil)
     }
+
+    @Test("Evaluator merges per-waypoint hourly forecasts along the commute route")
+    func evaluatorUsesPerWaypointForecasts() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let samples = [
+            CommuteSample(coordinate: CLLocationCoordinate2D(latitude: 28.6, longitude: 77.4), eta: start, fraction: 0.0),
+            CommuteSample(
+                coordinate: CLLocationCoordinate2D(latitude: 28.55, longitude: 77.35),
+                eta: start.addingTimeInterval(900),
+                fraction: 0.5
+            ),
+            CommuteSample(
+                coordinate: CLLocationCoordinate2D(latitude: 28.5, longitude: 77.3),
+                eta: start.addingTimeInterval(1800),
+                fraction: 1.0
+            )
+        ]
+        let originDry = [makeHourly(date: start, temp: 25, rainChance: 0.05, wind: 8)]
+        let midStorm = [makeHourly(date: start.addingTimeInterval(900), temp: 20, rainChance: 0.85, wind: 22)]
+        let destDry = [makeHourly(date: start.addingTimeInterval(1800), temp: 24, rainChance: 0.1, wind: 10)]
+
+        let summary = CommuteWeatherEvaluator.evaluate(
+            samples: samples,
+            hourlyForecastsBySample: [originDry, midStorm, destDry]
+        )
+
+        #expect(summary?.verdict == .wetRoute)
+        #expect(summary?.peakPrecipitationChance == 0.85)
+        #expect(summary?.legs[0].precipitationChance == 0.05)
+        #expect(summary?.legs[1].precipitationChance == 0.85)
+        #expect(summary?.legs[2].precipitationChance == 0.1)
+    }
 }
 

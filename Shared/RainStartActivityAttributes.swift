@@ -6,11 +6,25 @@ public nonisolated struct RainStartActivityAttributes: ActivityAttributes, Senda
         public var minutesUntilRain: Int
         public var intensity: String
         public var endTime: Date
+        public var rainStartTime: Date?
 
-        public init(minutesUntilRain: Int, intensity: String, endTime: Date) {
+        public init(
+            minutesUntilRain: Int,
+            intensity: String,
+            endTime: Date,
+            rainStartTime: Date? = nil
+        ) {
             self.minutesUntilRain = minutesUntilRain
             self.intensity = intensity
             self.endTime = endTime
+            self.rainStartTime = rainStartTime
+        }
+
+        public var isPendingRain: Bool {
+            if let rainStartTime {
+                return rainStartTime > Date()
+            }
+            return minutesUntilRain > 0
         }
     }
 

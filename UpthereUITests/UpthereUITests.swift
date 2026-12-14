@@ -113,7 +113,7 @@ nonisolated final class UpthereUITests: XCTestCase {
 
         let app = XCUIApplication()
         app.launchEnvironment["WIDGET_SNAPSHOT_PATH"] = tempSnapshotURL.path
-        app.launchArguments = ["-useMockRepository", "-disableSplash", "-disablePermission"]
+        app.launchArguments = ["-useMockRepository", "-disableSplash", "-disablePermission", "-selectCurrentLocation"]
         app.launch()
 
         // Wait for app to finish launching and load mock weather

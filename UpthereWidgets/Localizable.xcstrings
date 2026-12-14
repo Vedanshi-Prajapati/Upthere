@@ -2064,6 +2064,38 @@
           }
         }
       }
+    },
+    "until rain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "until rain"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बारिश होने में"
+          }
+        }
+      }
+    },
+    "Rain starts in %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain starts in %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ में बारिश शुरू"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

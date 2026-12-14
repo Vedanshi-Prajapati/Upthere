@@ -40,7 +40,17 @@ public struct RainStartActivityWidget: Widget {
 
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        if context.state.minutesUntilRain > 0 {
+                        if let startTime = context.state.rainStartTime, startTime > Date() {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(timerInterval: Date.now...startTime, countsDown: true)
+                                    .monospacedDigit()
+                                    .font(.system(.title2, design: .rounded).weight(.bold))
+                                    .foregroundStyle(Color(red: 0.35, green: 0.75, blue: 1.0))
+                                Text("until rain")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AppTheme.textPrimary)
+                            }
+                        } else if context.state.rainStartTime == nil && context.state.minutesUntilRain > 0 {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text("\(context.state.minutesUntilRain)")
                                     .font(.system(.title, design: .rounded).weight(.bold))
@@ -87,7 +97,12 @@ public struct RainStartActivityWidget: Widget {
                 HStack(spacing: 4) {
                     Image(systemName: "cloud.rain.fill")
                         .foregroundStyle(Color(red: 0.35, green: 0.75, blue: 1.0))
-                    if context.state.minutesUntilRain > 0 {
+                    if let startTime = context.state.rainStartTime, startTime > Date() {
+                        Text(timerInterval: Date.now...startTime, countsDown: true)
+                            .monospacedDigit()
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color(red: 0.35, green: 0.75, blue: 1.0))
+                    } else if context.state.rainStartTime == nil && context.state.minutesUntilRain > 0 {
                         Text("\(context.state.minutesUntilRain)m")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Color(red: 0.35, green: 0.75, blue: 1.0))
@@ -95,7 +110,7 @@ public struct RainStartActivityWidget: Widget {
                 }
             } compactTrailing: {
                 // Compact trailing layout
-                if context.state.minutesUntilRain > 0 {
+                if context.state.isPendingRain {
                     Text(context.state.endTime, style: .time)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(AppTheme.textSecondary)
@@ -146,7 +161,13 @@ private struct RainActivityLockScreenView: View {
             // Main timing message
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
-                    if context.state.minutesUntilRain > 0 {
+                    if let startTime = context.state.rainStartTime, startTime > Date() {
+                        let countdown = Text(timerInterval: Date.now...startTime, countsDown: true)
+                            .monospacedDigit()
+                        Text("Rain starts in \(countdown)")
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                    } else if context.state.rainStartTime == nil && context.state.minutesUntilRain > 0 {
                         Text("Rain starts in \(context.state.minutesUntilRain) min")
                             .font(.title2.weight(.bold))
                             .foregroundStyle(AppTheme.textPrimary)
@@ -177,7 +198,7 @@ private struct RainActivityLockScreenView: View {
                     Circle()
                         .fill(Color.cyan.opacity(0.15))
                         .frame(width: 44, height: 44)
-                    Image(systemName: context.state.minutesUntilRain > 0 ? "timer" : "drop.fill")
+                    Image(systemName: context.state.isPendingRain ? "timer" : "drop.fill")
                         .font(.title3)
                         .foregroundStyle(Color(red: 0.35, green: 0.75, blue: 1.0))
                 }
