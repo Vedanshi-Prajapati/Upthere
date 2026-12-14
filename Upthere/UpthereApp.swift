@@ -10,6 +10,34 @@ struct UpthereApp: App {
 
     init() {
         AppGroup.migrateSettingsIfNeeded()
+        Self.configureTabBarAppearance()
+    }
+
+    private static func configureTabBarAppearance() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        appearance.backgroundColor = UIColor(red: 0.05, green: 0.13, blue: 0.24, alpha: 0.56)
+        appearance.shadowColor = UIColor.white.withAlphaComponent(0.18)
+
+        let selectedColor = UIColor.white
+        let normalColor = UIColor.white.withAlphaComponent(0.60)
+        let layouts = [
+            appearance.stackedLayoutAppearance,
+            appearance.inlineLayoutAppearance,
+            appearance.compactInlineLayoutAppearance
+        ]
+        for layout in layouts {
+            layout.normal.iconColor = normalColor
+            layout.normal.titleTextAttributes = [.foregroundColor: normalColor]
+            layout.selected.iconColor = selectedColor
+            layout.selected.titleTextAttributes = [.foregroundColor: selectedColor]
+        }
+
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+        UITabBar.appearance().tintColor = selectedColor
+        UITabBar.appearance().unselectedItemTintColor = normalColor
     }
 
     private var isTesting: Bool {

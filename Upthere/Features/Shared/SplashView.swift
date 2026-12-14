@@ -7,9 +7,9 @@ struct SplashView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.backgroundGradient.ignoresSafeArea()
+            SkyBackgroundView(scene: .clearDay)
 
-            VStack(spacing: 16) {
+            VStack(spacing: AppTheme.spacingMedium) {
                 // App icon
                 Image("AppLogo")
                     .resizable()
@@ -18,10 +18,10 @@ struct SplashView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                            .stroke(Color.white.opacity(0.24), lineWidth: 1)
                     )
-                    .shadow(color: .black.opacity(0.35), radius: 18, x: 0, y: 8)
-                    .padding(.bottom, 8)
+                    .shadow(color: .black.opacity(0.28), radius: 16, x: 0, y: 8)
+                    .padding(.bottom, 6)
 
                 Text("UpThere")
                     .font(.largeTitle.weight(.bold))
@@ -29,9 +29,10 @@ struct SplashView: View {
                     .accessibilityAddTraits(.isHeader)
 
                 Text("Weather, understood.")
-                    .font(.subheadline)
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.textSecondary)
             }
+            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
         }
     }
 }

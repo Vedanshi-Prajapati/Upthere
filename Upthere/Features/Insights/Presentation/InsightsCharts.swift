@@ -73,10 +73,18 @@ extension InsightsView {
                 HStack(alignment: .bottom, spacing: 3) {
                     ForEach(hourly) { hour in
                         let normalized = (hour.temperature - minT) / range
-                        let height = max(4, geo.size.height * normalized)
+                        let height = max(6, geo.size.height * normalized)
                         let isNow = hour.id == hourly.first?.id
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(isNow ? AppTheme.accent : Color.white.opacity(0.35))
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: isNow
+                                        ? [Color.white, AppTheme.accent]
+                                        : [Color.white.opacity(0.62), AppTheme.accent.opacity(0.45)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
                             .frame(width: barWidth, height: height)
                     }
                 }

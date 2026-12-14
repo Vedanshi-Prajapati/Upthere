@@ -6,41 +6,54 @@ struct HourlyCard: View {
     let hourly: HourlyWeather
 
     var isCurrentHour: Bool = false
+    var isSelected: Bool = false
     @Environment(\.weatherFormatter) private var weatherFormatter
     var isNow: Bool { isCurrentHour || hourly.time == "Now" }
 
     var body: some View {
+        let highlighted = isSelected || (isNow && !isSelected)
         WeatherCard(
             cornerRadius: AppTheme.radiusCard,
-            padding: EdgeInsets(top: 11, leading: 8, bottom: 11, trailing: 8),
-            borderColor: isNow ? Color.white.opacity(0.3) : .clear
+            padding: EdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8),
+            borderColor: isSelected
+                ? AppTheme.accent.opacity(0.95)
+                : (isNow ? Color.white.opacity(0.35) : AppTheme.cardBorderLight)
         ) {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 Text(hourly.time)
-                    .font(AppFont.footnoteMedium)
-                    .foregroundStyle(isNow ? AppTheme.textPrimary : AppTheme.textSecondary)
+                    .font(isSelected || isNow ? AppFont.footnoteSemibold : AppFont.footnoteMedium)
+                    .foregroundStyle(highlighted ? AppTheme.textPrimary : AppTheme.textSecondary)
+                    .lineLimit(1)
 
                 Image(systemName: hourly.symbolName)
                     .symbolRenderingMode(.multicolor)
                     .symbolVariant(.fill)
                     .foregroundStyle(AppTheme.textPrimary)
-                    .font(AppFont.title2)
-                    .padding(.vertical, 1)
+                    .font(.title3)
+                    .frame(height: 24)
 
                 Text(weatherFormatter.temp(hourly.temperature))
                     .font(AppFont.headline)
+                    .monospacedDigit()
                     .foregroundStyle(AppTheme.textPrimary)
 
                 Text(verbatim: hourly.precipitationProbability.formatted(.percent.precision(.fractionLength(0))))
-                    .font(AppFont.caption)
+                    .font(.caption2.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundStyle(hourly.precipitationProbability >= 0.3
                         ? AppTheme.rainBlueLight
                         : AppTheme.textTertiary)
             }
         }
-        .frame(minWidth: 70)
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.radiusCard, style: .continuous)
+                .fill(isSelected ? AppTheme.accent.opacity(0.16) : Color.clear)
+                .allowsHitTesting(false)
+        )
+        .frame(width: 74)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
         .accessibilityLabel(
             "\(hourly.time), \(weatherFormatter.temp(hourly.temperature)), "
                 + "\(Int(round(hourly.precipitationProbability * 100)))% chance of rain"
@@ -97,42 +110,48 @@ struct DailyWeatherRow: View {
                         Text(daily.dayName)
                             .font(AppFont.headline)
                             .foregroundStyle(AppTheme.textPrimary)
+                            .lineLimit(1)
                         Text(daily.date)
                             .font(AppFont.footnote)
                             .foregroundStyle(AppTheme.textSecondary)
+                            .lineLimit(1)
                     }
-                    .frame(minWidth: 50, maxWidth: 64, alignment: .leading)
+                    .frame(width: 68, alignment: .leading)
 
-                    VStack(spacing: 2) {
+                    HStack(spacing: 5) {
                         Image(systemName: daily.symbolName)
                             .symbolRenderingMode(.multicolor)
                             .symbolVariant(.fill)
                             .foregroundStyle(AppTheme.textPrimary)
-                            .font(AppFont.title3)
-                        if daily.precipitationProbability > 0 {
+                            .font(.body)
+                            .frame(width: 24)
+                        if daily.precipitationProbability >= 0.1 {
                             Text(verbatim: daily.precipitationProbability.formatted(.percent.precision(.fractionLength(0))))
-                                .font(AppFont.caption2Semibold)
+                                .font(.caption2.weight(.semibold))
+                                .monospacedDigit()
                                 .foregroundStyle(AppTheme.rainBlueLight)
                         }
                     }
-                    .frame(minWidth: 32)
+                    .frame(width: 56, alignment: .leading)
 
                     Text(weatherFormatter.temp(daily.lowTemperature))
                         .font(AppFont.body)
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.textSecondary)
-                        .frame(minWidth: 32, alignment: .trailing)
+                        .frame(width: 38, alignment: .trailing)
 
                     tempBar
 
                     Text(weatherFormatter.temp(daily.highTemperature))
                         .font(AppFont.bodySemibold)
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.textPrimary)
-                        .frame(minWidth: 32, alignment: .trailing)
+                        .frame(width: 38, alignment: .trailing)
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, AppTheme.spacingCardPadding)
+        .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
     }
 
@@ -140,25 +159,25 @@ struct DailyWeatherRow: View {
         GeometryReader { geo in
             let totalRange = max(1.0, overallMax - overallMin)
             let startPos = max(0.0, min(1.0, (daily.lowTemperature - overallMin) / totalRange))
-            let widthPercent = max(0.05, min(1.0, (daily.highTemperature - daily.lowTemperature) / totalRange))
+            let widthPercent = max(0.06, min(1.0, (daily.highTemperature - daily.lowTemperature) / totalRange))
 
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.white.opacity(0.1))
+                    .fill(Color.white.opacity(0.14))
 
                 Capsule()
                     .fill(
                         LinearGradient(
-                            colors: [Color(red: 0.4, green: 0.7, blue: 1.0), Color.yellow],
+                            colors: [AppTheme.rainBlueLight, Color(red: 1.0, green: 0.80, blue: 0.28)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
                     )
-                    .frame(width: max(4, widthPercent * geo.size.width))
+                    .frame(width: max(6, widthPercent * geo.size.width))
                     .offset(x: max(0, startPos * geo.size.width))
             }
         }
-        .frame(height: 4)
+        .frame(height: 5)
     }
 }
 

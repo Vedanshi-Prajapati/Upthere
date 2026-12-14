@@ -91,8 +91,13 @@ struct LocationsView: View {
                             }
                         )
                         .listRowBackground(Color.clear)
-                        .listRowSeparatorTint(Color.white.opacity(0.12))
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(
+                            top: 6,
+                            leading: AppTheme.screenHorizontalMargin,
+                            bottom: 6,
+                            trailing: AppTheme.screenHorizontalMargin
+                        ))
                         .moveDisabled(location.isCurrentLocation)
                         .deleteDisabled(location.isCurrentLocation)
                     }
@@ -112,47 +117,47 @@ struct LocationsView: View {
                     // Empty state when only Current location exists and not searching
                     if !locationsManager.locations.contains(where: { !$0.isCurrentLocation }) && searchText.isEmpty {
                         Section {
-                            VStack(spacing: 12) {
-                                Image(systemName: "building.2.crop.circle")
-                                    .font(.system(size: 38))
-                                    .foregroundStyle(AppTheme.textSecondary)
+                            WeatherCard(cornerRadius: AppTheme.radiusCard, padding: AppTheme.spacingLarge) {
+                                VStack(spacing: AppTheme.cardInnerGap) {
+                                    Image(systemName: "building.2.crop.circle")
+                                        .font(.system(size: 38))
+                                        .foregroundStyle(AppTheme.textSecondary)
 
-                                Text("Add your first city")
-                                    .font(AppFont.headline)
-                                    .foregroundStyle(AppTheme.textPrimary)
+                                    Text("Add your first city")
+                                        .font(AppFont.headline)
+                                        .foregroundStyle(AppTheme.textPrimary)
 
-                                Text("Search and save cities to track their weather and quickly switch between them.")
-                                    .font(AppFont.subheadline)
-                                    .foregroundStyle(AppTheme.textSecondary)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 16)
+                                    Text("Search and save cities to track their weather and quickly switch between them.")
+                                        .font(AppFont.subheadline)
+                                        .foregroundStyle(AppTheme.textSecondary)
+                                        .multilineTextAlignment(.center)
 
-                                Button {
-                                    showCitySearch = true
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "plus")
-                                        Text("Add City")
+                                    Button {
+                                        showCitySearch = true
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Image(systemName: "plus")
+                                            Text("Add City")
+                                        }
+                                        .font(AppFont.subheadlineSemibold)
+                                        .foregroundStyle(AppTheme.textPrimary)
+                                        .padding(.horizontal, 20)
+                                        .padding(.vertical, 10)
+                                        .background(Capsule().fill(Color(red: 0.11, green: 0.44, blue: 0.74)))
                                     }
-                                    .font(AppFont.subheadlineSemibold)
-                                    .foregroundStyle(Color.black)
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 10)
-                                    .background(Capsule().fill(Color.white))
+                                    .accessibilityIdentifier("empty_add_city_button")
+                                    .padding(.top, 4)
                                 }
-                                .accessibilityIdentifier("empty_add_city_button")
-                                .padding(.top, 4)
+                                .frame(maxWidth: .infinity)
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 24)
-                            .padding(.horizontal, 16)
-                            .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(Color.white.opacity(0.06))
-                            )
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                            .listRowInsets(EdgeInsets(
+                                top: 10,
+                                leading: AppTheme.screenHorizontalMargin,
+                                bottom: 10,
+                                trailing: AppTheme.screenHorizontalMargin
+                            ))
                         }
                     }
 

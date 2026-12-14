@@ -6,7 +6,7 @@ struct PrecipitationSection: View {
     let weather: Weather
     var tab: ForecastView.ForecastTab = .daily
 
-    private let rainBlue = Color(red: 0.35, green: 0.65, blue: 1.0)
+    private let rainBlue = AppTheme.rainBlueLight
 
     private var activeRainWindow: RainWindow? {
         if let rain = weather.rainWindow {

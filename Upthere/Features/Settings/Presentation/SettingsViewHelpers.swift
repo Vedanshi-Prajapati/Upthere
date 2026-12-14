@@ -31,17 +31,20 @@ extension SettingsView {
                     Spacer()
                 }
 
-                divider
+                insetDivider
 
-                HStack(alignment: .center, spacing: AppTheme.spacingMedium) {
+                HStack(alignment: .center, spacing: AppTheme.cardInnerGap) {
                     iconBadge(icon: "cloud.sun.fill", color: Color(red: 50 / 255, green: 155 / 255, blue: 245 / 255))
                     Text("Weather data provider")
+                        .font(.body)
+                        .foregroundStyle(AppTheme.textPrimary)
                     Spacer(minLength: 8)
                     Text(viewModel.weatherDataProvider)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.trailing)
                 }
+                .frame(minHeight: 36)
 
                 divider
 
@@ -58,21 +61,46 @@ extension SettingsView {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(AppTheme.textSecondary)
             .padding(.leading, AppTheme.spacingXXSmall)
+            .shadow(color: .black.opacity(0.15), radius: 3, x: 0, y: 1)
             .accessibilityAddTraits(.isHeader)
     }
 
     func groupedCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         WeatherCard(padding: AppTheme.spacingCardPadding) {
-            VStack(spacing: AppTheme.spacingMedium) {
+            VStack(spacing: AppTheme.cardInnerGap) {
                 content()
             }
         }
+    }
+
+    func settingsNavigationRow(icon: String, color: Color, title: LocalizedStringKey, value: String) -> some View {
+        HStack(spacing: AppTheme.cardInnerGap) {
+            iconBadge(icon: icon, color: color)
+            Text(title)
+                .font(.body)
+                .foregroundStyle(AppTheme.textPrimary)
+            Spacer()
+            Text(value)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.textSecondary)
+            chevron
+        }
+        .frame(minHeight: 36)
+        .contentShape(Rectangle())
     }
 
     var divider: some View {
         Rectangle()
             .fill(AppTheme.separator)
             .frame(height: 0.8)
+            .padding(.vertical, 2)
+    }
+
+    var insetDivider: some View {
+        Rectangle()
+            .fill(AppTheme.separator)
+            .frame(height: 0.8)
+            .padding(.leading, 40)
             .padding(.vertical, 2)
     }
 

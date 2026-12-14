@@ -3,8 +3,8 @@ import SwiftUI
 enum AppTheme {
     static let backgroundGradient = LinearGradient(
         colors: [
-            Color(red: 0.18, green: 0.42, blue: 0.82),
-            Color(red: 0.05, green: 0.19, blue: 0.50)
+            Color(red: 0.22, green: 0.54, blue: 0.77),
+            Color(red: 0.38, green: 0.69, blue: 0.89)
         ],
         startPoint: .top,
         endPoint: .bottom
@@ -13,8 +13,9 @@ enum AppTheme {
     // MARK: - Color Tokens (WCAG AA Certified)
     static let cardMaterial: Material = .ultraThinMaterial
     static let cardGlass: Material = .ultraThinMaterial
+    static let cardGlassTint = Color(red: 0.05, green: 0.13, blue: 0.24).opacity(0.42)
     static let cardSolid = Color(red: 0.08, green: 0.16, blue: 0.32)
-    static let cardBorder = Color.white.opacity(0.24)
+    static let cardBorder = Color.white.opacity(0.22)
     static let cardBorderLight = Color.white.opacity(0.14)
     static let cardBorderHighContrast = Color.white.opacity(0.70)
 
@@ -57,7 +58,7 @@ enum AppTheme {
     static let cardInnerGap: CGFloat = 12
     static let screenHorizontalMargin: CGFloat = 20
     static let spacingCardPadding: CGFloat = 16
-    static let tabBarClearance: CGFloat = 88.0
+    static let tabBarClearance: CGFloat = 96.0
 
     // MARK: - Corner Radius Tokens
     static let radiusSmall: CGFloat = 8
@@ -150,7 +151,7 @@ extension View {
 // MARK: - Scaled Metric Tokens & View Wrappers
 
 enum AppMetrics {
-    static let baseHeroTemperatureSize: CGFloat = 88
+    static let baseHeroTemperatureSize: CGFloat = 96
     static let baseWeatherIconSize: CGFloat = 28
     static let baseCityRowIconSize: CGFloat = 22
 }
@@ -242,7 +243,11 @@ struct WeatherCard<Content: View>: View {
                             .fill(AppTheme.cardSolid)
                     } else {
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .fill(AppTheme.cardGlass)
+                            .fill(AppTheme.cardGlassTint)
+                            .background(
+                                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                                    .fill(AppTheme.cardGlass)
+                            )
                     }
                 }
             )

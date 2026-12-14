@@ -164,9 +164,7 @@ public enum SkyScene: Equatable, Hashable, Sendable {
         return nil
     }
 
-    // MARK: - Gradients (Vertical Stop RGBs & Colors)
-
-    // MARK: - Hex Converter Helper
+    // MARK: - Palette & Gradients
 
     public static func hexToRGB(_ hex: String) -> (r: Double, g: Double, b: Double) {
         let clean = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
@@ -178,25 +176,18 @@ public enum SkyScene: Equatable, Hashable, Sendable {
         return (r, g, b)
     }
 
-    // MARK: - Gradient Hex Stops
+    public static func color(fromHex hex: String, opacity: Double = 1.0) -> Color {
+        let rgb = hexToRGB(hex)
+        return Color(red: rgb.r, green: rgb.g, blue: rgb.b, opacity: opacity)
+    }
+
+    public var palette: SkyScenePalette {
+        SkyScenePalette.forScene(self)
+    }
 
     public var gradientHex: (top: String, bottom: String) {
-        switch self {
-        case .clearDay:
-            return ("#1F4F78", "#3E7396")
-        case .clearNight:
-            return ("#080F25", "#182641")
-        case .partlyCloudy(let isDay):
-            return isDay ? ("#3D5366", "#667784") : ("#080F25", "#182641")
-        case .cloudy:
-            return ("#3D5366", "#667784")
-        case .fog, .haze:
-            return ("#405E61", "#647676")
-        case .rain, .thunderstorm:
-            return ("#243748", "#465D70")
-        case .snow:
-            return ("#40576D", "#637788")
-        }
+        let p = palette
+        return (p.skyTopHex, p.skyBottomHex)
     }
 
     public var gradientStops: (top: (r: Double, g: Double, b: Double), bottom: (r: Double, g: Double, b: Double)) {
@@ -210,27 +201,6 @@ public enum SkyScene: Equatable, Hashable, Sendable {
             Color(red: top.r, green: top.g, blue: top.b),
             Color(red: bottom.r, green: bottom.g, blue: bottom.b)
         ]
-    }
-
-    // MARK: - Expected Particle Counts
-
-    public var expectedParticleCount: Int {
-        switch self {
-        case .clearNight:
-            return 40 // 40 stars
-        case .clearDay:
-            return 2  // 2 rays
-        case .partlyCloudy:
-            return 3  // 3 clouds
-        case .cloudy:
-            return 5  // 5 clouds
-        case .fog, .haze:
-            return 3  // 3 bands
-        case .rain, .thunderstorm:
-            return 60 // 60 streaks
-        case .snow:
-            return 50 // 50 dots
-        }
     }
 }
 

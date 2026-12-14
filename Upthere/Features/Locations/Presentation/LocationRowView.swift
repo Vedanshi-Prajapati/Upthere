@@ -11,18 +11,23 @@ struct LocationRowView: View {
 
     var body: some View {
         Button(action: { onSelect?() }) {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    accessibilityContent
-                } else {
-                    regularContent
+            WeatherCard(
+                cornerRadius: AppTheme.radiusCard,
+                padding: EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16),
+                borderColor: isSelected ? AppTheme.accent.opacity(0.9) : AppTheme.cardBorder
+            ) {
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        accessibilityContent
+                    } else {
+                        regularContent
+                    }
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isSelected ? Color.white.opacity(0.12) : Color.clear)
+            .overlay(
+                RoundedRectangle(cornerRadius: AppTheme.radiusCard, style: .continuous)
+                    .fill(isSelected ? AppTheme.accent.opacity(0.12) : Color.clear)
+                    .allowsHitTesting(false)
             )
             .contentShape(Rectangle())
         }
@@ -33,7 +38,7 @@ struct LocationRowView: View {
     }
 
     private var accessibilityContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if location.isCurrentLocation {
                     Image(systemName: "location.fill")
@@ -45,20 +50,26 @@ struct LocationRowView: View {
                     .foregroundStyle(AppTheme.textPrimary)
                 Spacer()
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark.circle.fill")
                         .font(AppFont.bodySemibold)
                         .foregroundStyle(AppTheme.accent)
                 }
             }
 
-            Text(subtitleText)
-                .font(AppFont.footnote)
-                .foregroundStyle(AppTheme.textSecondary)
+            HStack(spacing: 6) {
+                if location.isCurrentLocation {
+                    currentBadge
+                }
+                Text(subtitleText)
+                    .font(AppFont.footnote)
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
 
             if let summary = weatherSummary {
                 HStack(spacing: 8) {
                     Text(weatherFormatter.temp(summary.temperature))
                         .font(AppFont.headline)
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.textPrimary)
 
                     Image(systemName: summary.symbolName)
@@ -72,19 +83,28 @@ struct LocationRowView: View {
     }
 
     private var regularContent: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppTheme.cardInnerGap) {
             if location.isCurrentLocation {
-                Image(systemName: "location.fill")
-                    .font(AppFont.subheadlineSemibold)
-                    .foregroundStyle(AppTheme.accent)
-                    .frame(width: 18)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(AppTheme.accent.opacity(0.22))
+                        .frame(width: 32, height: 32)
+                    Image(systemName: "location.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                }
             }
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(location.cityName)
-                    .font(AppFont.headline)
-                    .foregroundStyle(AppTheme.textPrimary)
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(location.cityName)
+                        .font(AppFont.headline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .lineLimit(1)
+                    if location.isCurrentLocation {
+                        currentBadge
+                    }
+                }
                 Text(subtitleText)
                     .font(AppFont.footnote)
                     .foregroundStyle(AppTheme.textSecondary)
@@ -92,28 +112,41 @@ struct LocationRowView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let summary = weatherSummary {
-                HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                if let summary = weatherSummary {
                     Text(weatherFormatter.temp(summary.temperature))
-                        .font(AppFont.headline)
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.textPrimary)
 
                     Image(systemName: summary.symbolName)
                         .symbolRenderingMode(.multicolor)
                         .symbolVariant(.fill)
                         .foregroundStyle(AppTheme.textPrimary)
-                        .font(AppFont.title2)
+                        .font(.title3)
                         .frame(width: 26, height: 26)
+                } else {
+                    Text("--")
+                        .font(.title3.weight(.medium))
+                        .foregroundStyle(AppTheme.textTertiary)
                 }
             }
 
             if isSelected {
-                Image(systemName: "checkmark")
-                    .font(AppFont.bodySemibold)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(AppTheme.accent)
-                    .frame(width: 20)
             }
         }
+    }
+
+    private var currentBadge: some View {
+        Text(location.regionName.localizedCaseInsensitiveContains("GPS") ? "GPS" : "Default")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(AppTheme.accent)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(AppTheme.accent.opacity(0.18)))
     }
 
     private var subtitleText: String {

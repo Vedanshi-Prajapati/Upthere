@@ -72,25 +72,26 @@ struct InsightsView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("Insights")
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(AppTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text("What the forecast actually means.")
-                .font(.subheadline)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 24)
+        .padding(.horizontal, AppTheme.screenHorizontalMargin)
+        .padding(.top, AppTheme.spacingSmall)
+        .padding(.bottom, AppTheme.sectionGap)
+        .shadow(color: .black.opacity(0.18), radius: 6, x: 0, y: 2)
     }
 
     // MARK: - Weather Alerts
 
     private func alertSection(weather: Weather) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppTheme.cardInnerGap) {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Weather alerts")
@@ -98,22 +99,25 @@ struct InsightsView: View {
                         .foregroundStyle(AppTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text("Official source")
-                        .font(AppFont.subheadlineMedium)
+                        .font(AppFont.captionMedium)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppTheme.screenHorizontalMargin)
             } else {
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     Text("Weather alerts")
                         .font(AppFont.title3Bold)
                         .foregroundStyle(AppTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Text("Official source")
-                        .font(AppFont.subheadlineMedium)
+                        .font(AppFont.captionMedium)
                         .foregroundStyle(AppTheme.textSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.white.opacity(0.12)))
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppTheme.screenHorizontalMargin)
             }
 
             if let alert = weather.alert, !alert.isExpired {
@@ -122,7 +126,7 @@ struct InsightsView: View {
                 noActiveAlertsCard
             }
         }
-        .padding(.bottom, 28)
+        .padding(.bottom, AppTheme.sectionGap)
     }
 
     private func activeAlertCard(_ alert: WeatherAlert) -> some View {
@@ -264,12 +268,12 @@ struct InsightsView: View {
     }
 
     private func commuteSection(weather: Weather) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppTheme.cardInnerGap) {
             Text("Route & commute")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppTheme.screenHorizontalMargin)
 
             CommutePlannerCard(
                 viewModel: commuteViewModel,
@@ -277,7 +281,7 @@ struct InsightsView: View {
                 savedCities: viewModel.locationsManager.savedLocations
             )
         }
-        .padding(.top, 20)
+        .padding(.top, AppTheme.sectionGap)
     }
 
     // MARK: - Footer

@@ -71,8 +71,8 @@ struct PrecipitationBarChart: View {
                 HStack(alignment: .bottom, spacing: 3) {
                     ForEach(hourly) { item in
                         let isHighlight = item.precipitationProbability >= 0.50
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(isHighlight ? Color.white.opacity(0.85) : Color.white.opacity(0.30))
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(isHighlight ? AppTheme.rainBlueLight : AppTheme.rainBlue.opacity(0.45))
                             .frame(
                                 width: barWidth,
                                 height: max(4, geo.size.height * item.precipitationProbability)

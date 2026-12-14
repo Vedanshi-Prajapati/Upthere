@@ -130,16 +130,8 @@ extension InsightsView {
         let gustWindStr = weatherFormatter.wind(wind.peakGust)
         let peakTime = formatHour(wind.peakDate)
 
-        let windDetail: String = {
-            if wind.peakGust > wind.currentWindSpeed {
-                return "Expected sustained wind: \(currentWindStr)\nPeak gusts: up to \(gustWindStr) around \(peakTime)"
-            } else {
-                return "Expected sustained wind: \(currentWindStr)\nPeak gusts: up to \(gustWindStr)"
-            }
-        }()
-
         InsightCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppTheme.cardInnerGap) {
                 InsightBadge(icon: "wind", label: "Wind conditions")
 
                 Text("Current & Gusts")
@@ -147,23 +139,30 @@ extension InsightsView {
                     .foregroundStyle(AppTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
 
-                Text(windDetail)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.textSecondary)
-                    .lineSpacing(2)
+                HStack(alignment: .firstTextBaseline, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sustained")
+                            .font(AppFont.captionMedium)
+                            .foregroundStyle(AppTheme.textTertiary)
+                        Text(currentWindStr)
+                            .font(AppFont.title3)
+                            .monospacedDigit()
+                            .foregroundStyle(AppTheme.textPrimary)
+                    }
 
-                HStack(spacing: 4) {
-                    Text("Now")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(AppTheme.textTertiary)
-                    Text(currentWindStr)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(wind.peakGust > wind.currentWindSpeed ? "Peak gust · \(peakTime)" : "Peak gust")
+                            .font(AppFont.captionMedium)
+                            .foregroundStyle(AppTheme.textTertiary)
+                        Text(gustWindStr)
+                            .font(AppFont.title3)
+                            .monospacedDigit()
+                            .foregroundStyle(AppTheme.textSecondary)
+                    }
                 }
-                .padding(.top, 4)
 
                 WindLineChart(hourly: hourly)
-                    .frame(height: 80)
+                    .frame(height: 84)
 
                 HourlyTimeLabels(hourly: hourly)
             }

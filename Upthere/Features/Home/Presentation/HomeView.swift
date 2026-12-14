@@ -5,9 +5,6 @@ import SwiftUI
 struct HomeView: View {
     private let viewModel: HomeViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.isHomeTabSelected) private var isHomeTabSelected
-    @Environment(\.hasSharedSkyBackground) private var hasSharedSkyBackground
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.weatherFormatter) private var weatherFormatter
     @State private var hasAppeared = false
     var onNavigateToInsights: (() -> Void)?
@@ -17,19 +14,8 @@ struct HomeView: View {
         self.onNavigateToInsights = onNavigateToInsights
     }
 
-    private var animationManager = WeatherAnimationManager.shared
-
-    private var isAnimationPaused: Bool {
-        animationManager.shouldPause(
-            scenePhase: scenePhase,
-            isHomeTab: isHomeTabSelected,
-            reduceMotion: reduceMotion
-        )
-    }
-
     var body: some View {
         homeContent
-            .environment(\.isWeatherAnimationPaused, isAnimationPaused)
             .task {
                 if !hasAppeared {
                     hasAppeared = true
@@ -45,13 +31,10 @@ struct HomeView: View {
 
     private var homeContent: some View {
         ZStack {
-            if !hasSharedSkyBackground {
-                WeatherBackgroundView(
-                    condition: viewModel.displayedWeather?.condition,
-                    symbolName: viewModel.displayedWeather?.weatherSymbolName,
-                    isPaused: isAnimationPaused
-                )
-            }
+            WeatherBackgroundView(
+                condition: viewModel.displayedWeather?.condition,
+                symbolName: viewModel.displayedWeather?.weatherSymbolName
+            )
 
             if let weather = viewModel.displayedWeather {
                 WeatherScrollContent(
@@ -59,7 +42,6 @@ struct HomeView: View {
                     insights: viewModel.homeInsights(for: weather, now: Date(), unit: weatherFormatter.preferences.temperatureUnit),
                     banner: bannerForState,
                     isCurrentLocation: viewModel.isCurrentLocation,
-                    isAnimationPaused: isAnimationPaused,
                     onNavigateToInsights: onNavigateToInsights,
                     onRetry: {
                         Task {
@@ -122,7 +104,6 @@ struct WeatherScrollContent: View {
     var insights: HomeViewModel.HomeInsights?
     let banner: HomeViewModel.BannerType?
     let isCurrentLocation: Bool
-    var isAnimationPaused: Bool = false
     var onNavigateToInsights: (() -> Void)?
     var onRetry: (() -> Void)?
     var onOpenSettings: (() -> Void)?
@@ -167,7 +148,7 @@ struct WeatherScrollContent: View {
                     .padding(.top, AppTheme.spacingLarge)
                     .accessibilitySortPriority(2)
             }
-            .padding(.horizontal, AppTheme.spacingXLarge)
+            .padding(.horizontal, AppTheme.screenHorizontalMargin)
             .padding(.top, AppTheme.spacingSmall)
         }
         .scrollEdgeEffectStyle(.soft, for: .top)
@@ -258,20 +239,20 @@ struct WeatherScrollContent: View {
     // MARK: Header
     private var headerSection: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
                     if isCurrentLocation {
                         Image(systemName: "location.fill")
-                            .font(.footnote.weight(.semibold))
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(AppTheme.textPrimary)
                     }
                     Text(weather.cityName)
-                        .font(.headline)
+                        .font(.title3.weight(.bold))
                         .foregroundStyle(AppTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                 }
                 Text(weather.locationSubtitle)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
@@ -282,23 +263,13 @@ struct WeatherScrollContent: View {
         .accessibilityLabel("\(weather.cityName), \(weather.locationSubtitle)")
     }
 
-    // MARK: Hero Weather Display (Temperature & Prominent Illustration Graphic)
+    // MARK: Hero Weather Display
     private var temperatureSection: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: AppTheme.spacingMedium) {
-                    heroTextContent
-                    heroIllustration
-                }
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    heroTextContent
-                    Spacer(minLength: 8)
-                    heroIllustration
-                }
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            heroTextContent
         }
-        .padding(.bottom, AppTheme.spacingLarge)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, AppTheme.spacingMedium)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(weather.condition), \(weatherFormatter.tempWithUnit(weather.temperature)), " +
@@ -312,46 +283,36 @@ struct WeatherScrollContent: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) var differentiateWithoutColor
 
     private var heroTextContent: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingXXSmall) {
+        VStack(alignment: .leading, spacing: 6) {
             ScaledHeroTemperature(weather.temperature)
                 .accessibilityIdentifier("hero_temperature")
 
             Text(weather.condition)
-                .font(AppFont.title2Bold)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.textPrimary)
 
             let feelsLike = weatherFormatter.temp(weather.feelsLike)
             let high = weatherFormatter.temp(weather.highTemperature)
             let low = weatherFormatter.temp(weather.lowTemperature)
-            Text("Feels like \(feelsLike) · Today H/L \(high) \(low)")
-                .font(AppFont.subheadline)
-                .foregroundStyle(AppTheme.textSecondary)
+            HStack(spacing: 8) {
+                Text("Feels like \(feelsLike)")
+                Text("·")
+                Text("H \(high)  L \(low)")
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(AppTheme.textSecondary)
         }
         .accessibilityIdentifier("hero_text_content")
-        // Soft shadow for legibility — no rectangular box, no opaque fill
-        .shadow(color: .black.opacity(0.22), radius: 10, x: 0, y: 2)
-    }
-
-    private var heroIllustration: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isAnimationPaused)) { timeline in
-            let t = isAnimationPaused ? 0.0 : timeline.date.timeIntervalSinceReferenceDate
-            WeatherIllustrationView(
-                condition: weather.condition,
-                symbolName: weather.weatherSymbolName,
-                size: 76,
-                animated: true
-            )
-            .environment(\.weatherClockTime, t)
-        }
+        .shadow(color: .black.opacity(0.24), radius: 10, x: 0, y: 2)
     }
 
     // MARK: Description
     private var descriptionSection: some View {
         Text(weather.description)
-            .font(.subheadline)
+            .font(.callout)
             .foregroundStyle(AppTheme.textSecondary)
             .lineSpacing(4)
-            .padding(.bottom, AppTheme.spacingXLarge)
+            .padding(.bottom, AppTheme.sectionGap)
     }
 
     // MARK: Divider
@@ -359,7 +320,7 @@ struct WeatherScrollContent: View {
         Rectangle()
             .fill(AppTheme.separator)
             .frame(height: 1)
-            .padding(.bottom, AppTheme.spacingXLarge)
+            .padding(.bottom, AppTheme.sectionGap)
     }
 }
 

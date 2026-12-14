@@ -14,7 +14,7 @@
   <a href="https://developer.apple.com/ios/"><img src="https://img.shields.io/badge/iOS-26.0%2B-blue?logo=apple&logoColor=white" alt="iOS 26.0+"></a>
   <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://img.shields.io/badge/SwiftUI-Liquid%20Glass-purple?logo=swift&logoColor=white" alt="SwiftUI"></a>
   <img src="https://img.shields.io/badge/Localization-EN%20%7C%20HI-teal" alt="English and Hindi">
-  <img src="https://img.shields.io/badge/Tests-146%20Unit%20%C2%B7%2010%20UI-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-145%20Unit%20%C2%B7%2010%20UI-brightgreen" alt="Tests">
   <img src="https://img.shields.io/badge/SwiftLint-0%20Violations-brightgreen" alt="SwiftLint">
 </p>
 
@@ -24,7 +24,7 @@
 
 Most weather apps show raw numbers—pressures, percentages, and hourly tables—and leave you to figure out what they mean for your day. **UpThere** turns hourly telemetry into plain-language, deterministic insights: pinpointing when rain starts and stops, scoring the best window to go outside, flagging UV peaks, and tracking temperature swings.
 
-Built natively for **iOS 26+** with **Swift 6** strict concurrency (`SWIFT_STRICT_CONCURRENCY = complete`), UpThere pairs on-device forecast algorithms with a dynamic atmospheric sky canvas, custom SwiftUI vector weather illustrations, bilingual localization (English & Hindi), and deep system integration across Widgets, Live Activities, Control Center, Siri Shortcuts, and Spotlight.
+Built natively for **iOS 26+** with **Swift 6** strict concurrency (`SWIFT_STRICT_CONCURRENCY = complete`), UpThere pairs on-device forecast algorithms with flat geometric SwiftUI vector sky landscapes, typography-first hierarchy, bilingual localization (English & Hindi), and deep system integration across Widgets, Live Activities, Control Center, Siri Shortcuts, and Spotlight.
 
 > [!NOTE]
 > **Why iOS 26.0+ Only?**
@@ -53,10 +53,10 @@ UpThere uses a unified dark atmospheric appearance (`.preferredColorScheme(.dark
 ## Key Features
 
 ### Weather Experience & Accessibility
-- **Atmospheric Sky Engine**: Multi-layer `SkyBackgroundView` canvas with diurnal lighting and particle motion for clear skies, clouds, fog, haze, rain, thunderstorms, and snow (`SkyScene`, `SkyParticleGenerator`).
-- **Vector Weather Illustrations**: Pure SwiftUI path-based illustrations (`WeatherIllustrationView`) for crisp scaling at any size without raster assets.
+- **Geometric Vector Sky Landscapes**: Pure SwiftUI vector scenes (`SkyBackgroundView`, `SkyVectorShapes`, `SkyScene`, `SkyScenePalette`) rendering layered sky gradients, soft flat-bottomed clouds, concentric glow rings, celestial discs, and faceted snow-capped mountain silhouettes adapted across all 10 weather scenes.
+- **Typography-First Hero & Interactive Forecasts**: Clean temperature-led hero (`ScaledHeroTemperature`), interactive `HourlyCard` selection and alignment in `ForecastView`, and standardized range bars across 10-day forecasts.
 - **Interactive Temperature Curve**: Monotonic cubic-smoothed `TemperatureLineChart` with touch scrubbing to inspect exact hourly temperatures.
-- **Translucent Materials & Liquid Glass**: Combines `.ultraThinMaterial` cards (`AppTheme`) with native `.glass` / `.glassProminent` controls (`TrackRainButton`), respecting Reduce Motion and Reduce Transparency.
+- **Dark-Frosted Cards & Liquid Glass**: Combines tinted `.ultraThinMaterial` cards (`WeatherCard` in `AppTheme`) with native `.glass` / `.glassProminent` controls (`TrackRainButton`) and a dark-tinted floating tab bar, respecting Reduce Motion, Reduce Transparency, and WCAG AA contrast.
 
 ### Deterministic Forecast Intelligence (`InsightEngine`)
 All insights are computed deterministically on-device from `[HourlyWeather]` slices—no cloud inference or ML black boxes:
@@ -149,7 +149,7 @@ Upthere/
 │   └── Platform/            # App Intents, Shortcuts, SpotlightService, Signposts
 ├── Shared/                  # AppGroup, WeatherModels, WeatherDomainMapping, WeatherKitMapping, Upthere-Info.plist, WidgetSnapshotStore, Live Activity attributes
 ├── UpthereWidgets/          # Home/Lock widgets, Control Center controls, Rain Live Activity UI
-├── UpthereTests/            # 22 Swift Testing suites (146 unit tests) + Support test doubles
+├── UpthereTests/            # 22 Swift Testing suites (145 unit tests) + Support test doubles
 ├── UpthereUITests/          # 10 XCTest UI, accessibility, Dynamic Type, and performance tests
 ├── scripts/                 # Contrast auditing and simulator screenshot helpers
 └── .github/                 # CI workflow (ci.yml) and simulator selector script
@@ -166,7 +166,7 @@ Upthere/
 
 ### Verified Test Coverage
 
-All **146 unit tests across 22 suites** pass using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 UI/performance/accessibility tests** in `UpthereUITests` and **0 SwiftLint violations** across 126 Swift files.
+All **145 unit tests across 22 suites** pass using Apple's Swift Testing framework (`@Suite`, `@Test`, `#expect`), alongside **10 UI/performance/accessibility tests** in `UpthereUITests` and **0 SwiftLint violations** across 120 Swift files.
 
 | Suite | Tests | Key Areas Covered |
 | :--- | :---: | :--- |
@@ -186,13 +186,13 @@ All **146 unit tests across 22 suites** pass using Apple's Swift Testing framewo
 | **City Search Tests** | **5** | Input debouncing, in-flight cancellation, and regional duplicate filtering. |
 | **LocationService Tests** | **5** | 4-second timeout enforcement, reverse-geocoding immutability, request generation counters, and coordinate validation. |
 | **LocationStatus Tests** | **5** | Banner copy and actions for `.denied`, `.timedOut`, `.savedCity`, and `.live`. |
-| **Sky Background Tests** | **5** | Dynamic sky scene classification and diurnal particle generation. |
-| **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast checks across dynamic sky canvases. |
+| **Sky Background Tests** | **4** | `SkyScene` mapping, flat vector palette hex stops, three-peak geometry, and WCAG AA contrast across all 10 scenes. |
+| **WCAG AA Contrast Verification** | **5** | Algorithmic luminance and WCAG AA / AAA contrast checks across sky backgrounds and card tokens. |
 | **BackgroundRefresh Tests** | **4** | `BGAppRefreshTask` scheduling/registration, selected vs. current location fetching, coordinator refresh, and retry rescheduling on failure. |
 | **CommutePlannerViewModel Tests** | **4** | Multi-leg `CommuteWeatherEvaluator` verdicts, destination route evaluation, route errors, and selection clearing. |
 | **Location Store Tests** | **3** | `FileLocationStore` schema versioning, persistence round-trip, and legacy `UserDefaults` migration. |
 | **Spotlight Tests** | **2** | `SpotlightService` identifier resolution and `LocationEntityQuery` fetching. |
-| **Total Unit Tests** | **146** | **22 Suites — 100% Passing** |
+| **Total Unit Tests** | **145** | **22 Suites — 100% Passing** |
 
 **UI Tests (`UpthereUITests` — 10 tests):** Cold launch performance (`XCTApplicationLaunchMetric`), 5-tab navigation, widget snapshot disk output, hero frame layout, idle Clear & Rain CPU benchmarks (`XCTCPUMetric`), Dynamic Type XXXL rendering, VoiceOver label coverage, and sky background presence across all tabs.
 
@@ -239,7 +239,7 @@ xcodebuild build \
   -scheme Upthere \
   -destination 'generic/platform=iOS Simulator'
 
-# Run all 146 unit tests on the booted simulator
+# Run all 145 unit tests on the booted simulator
 xcodebuild test \
   -scheme Upthere \
   -destination "platform=iOS Simulator,id=booted" \

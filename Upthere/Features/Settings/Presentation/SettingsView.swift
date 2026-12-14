@@ -27,7 +27,7 @@ struct SettingsView: View {
                 WeatherBackgroundView(condition: condition, symbolName: symbolName, isPaused: true)
 
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingXXLarge) {
+                    VStack(alignment: .leading, spacing: AppTheme.sectionGap) {
                         // Header
                         header
 
@@ -43,10 +43,11 @@ struct SettingsView: View {
                         // 4. Location
                         locationSection
 
-                        // 4. About
+                        // 5. About
                         aboutSection
                     }
-                    .padding(.horizontal, AppTheme.spacingXLarge)
+                    .padding(.horizontal, AppTheme.screenHorizontalMargin)
+                    .padding(.top, AppTheme.spacingSmall)
                 }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .scrollEdgeEffectStyle(.soft, for: .bottom)
@@ -73,14 +74,17 @@ struct SettingsView: View {
 
     // MARK: - Header
     private var header: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingXSmall) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("Settings")
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(AppTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+            Text("Units, alerts, and location preferences.")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, AppTheme.spacingSmall)
+        .shadow(color: .black.opacity(0.18), radius: 6, x: 0, y: 2)
     }
 
     // MARK: - 1. Weather Units
@@ -102,22 +106,17 @@ struct SettingsView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: AppTheme.spacingMedium) {
-                        iconBadge(icon: "thermometer.medium", color: .orange)
-                        Text("Temperature unit")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.textPrimary)
-                        Spacer()
-                        Text(viewModel.temperatureUnit.shortLabel)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.textSecondary)
-                        chevron
-                    }
+                    settingsNavigationRow(
+                        icon: "thermometer.medium",
+                        color: .orange,
+                        title: "Temperature unit",
+                        value: viewModel.temperatureUnit.shortLabel
+                    )
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings_temp_unit_row")
 
-                divider
+                insetDivider
 
                 NavigationLink {
                     UnitPickerView(
@@ -132,22 +131,17 @@ struct SettingsView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: AppTheme.spacingMedium) {
-                        iconBadge(icon: "wind", color: Color(red: 45/255, green: 175/255, blue: 195/255))
-                        Text("Wind speed unit")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.textPrimary)
-                        Spacer()
-                        Text(viewModel.windSpeedUnit.rawValue)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.textSecondary)
-                        chevron
-                    }
+                    settingsNavigationRow(
+                        icon: "wind",
+                        color: Color(red: 45/255, green: 175/255, blue: 195/255),
+                        title: "Wind speed unit",
+                        value: viewModel.windSpeedUnit.rawValue
+                    )
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings_wind_unit_row")
 
-                divider
+                insetDivider
 
                 NavigationLink {
                     UnitPickerView(
@@ -162,17 +156,12 @@ struct SettingsView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: AppTheme.spacingMedium) {
-                        iconBadge(icon: "drop.fill", color: Color(red: 0/255, green: 122/255, blue: 255/255))
-                        Text("Precipitation unit")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.textPrimary)
-                        Spacer()
-                        Text(viewModel.precipitationUnit.rawValue)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.textSecondary)
-                        chevron
-                    }
+                    settingsNavigationRow(
+                        icon: "drop.fill",
+                        color: Color(red: 0/255, green: 122/255, blue: 255/255),
+                        title: "Precipitation unit",
+                        value: viewModel.precipitationUnit.rawValue
+                    )
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings_precip_unit_row")
@@ -194,17 +183,18 @@ struct SettingsView: View {
                         }
                     }
                 )) {
-                    HStack(spacing: AppTheme.spacingMedium) {
+                    HStack(spacing: AppTheme.cardInnerGap) {
                         iconBadge(icon: "umbrella.fill", color: Color(red: 88/255, green: 86/255, blue: 214/255))
                         Text("Rain alerts")
                             .font(.body)
                             .foregroundStyle(AppTheme.textPrimary)
                     }
                 }
+                .frame(minHeight: 36)
                 .tint(AppTheme.accent)
                 .accessibilityIdentifier("settings_rain_alerts_toggle")
 
-                divider
+                insetDivider
 
                 Toggle(isOn: Binding(
                     get: { viewModel.severeAlertsEnabled },
@@ -214,41 +204,45 @@ struct SettingsView: View {
                         }
                     }
                 )) {
-                    HStack(spacing: AppTheme.spacingMedium) {
+                    HStack(spacing: AppTheme.cardInnerGap) {
                         iconBadge(icon: "exclamationmark.triangle.fill", color: Color(red: 255/255, green: 59/255, blue: 48/255))
                         Text("Severe weather alerts")
                             .font(.body)
                             .foregroundStyle(AppTheme.textPrimary)
                     }
                 }
+                .frame(minHeight: 36)
                 .tint(AppTheme.accent)
                 .accessibilityIdentifier("settings_severe_alerts_toggle")
             }
 
             if viewModel.notificationsDenied {
-                VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                    HStack(spacing: AppTheme.spacingMedium) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Text("Notifications are off in iOS Settings")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.textPrimary)
-                    }
-
-                    Button("Open Settings") {
-                        if let url = URL(string: UIApplication.openSettingsURLString),
-                           UIApplication.shared.canOpenURL(url) {
-                            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                WeatherCard(
+                    cornerRadius: AppTheme.radiusMedium,
+                    padding: AppTheme.cardInnerGap,
+                    borderColor: AppTheme.alertAmber.opacity(0.45)
+                ) {
+                    VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
+                        HStack(spacing: AppTheme.cardInnerGap) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(AppTheme.alertAmber)
+                            Text("Notifications are off in iOS Settings")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.textPrimary)
                         }
+
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString),
+                               UIApplication.shared.canOpenURL(url) {
+                                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                        .accessibilityIdentifier("settings_open_notifications_settings_button")
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.accent)
-                    .accessibilityIdentifier("settings_open_notifications_settings_button")
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(AppTheme.spacingMedium)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.secondarySystemGroupedBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
     }
@@ -260,13 +254,14 @@ struct SettingsView: View {
 
             groupedCard {
                 Toggle(isOn: $viewModel.spotlightEnabled) {
-                    HStack(spacing: AppTheme.spacingMedium) {
+                    HStack(spacing: AppTheme.cardInnerGap) {
                         iconBadge(icon: "magnifyingglass", color: Color(red: 255/255, green: 149/255, blue: 0/255))
                         Text("Show weather in Spotlight")
                             .font(.body)
                             .foregroundStyle(AppTheme.textPrimary)
                     }
                 }
+                .frame(minHeight: 36)
                 .tint(AppTheme.accent)
                 .accessibilityIdentifier("settings_spotlight_toggle")
             }
@@ -279,7 +274,7 @@ struct SettingsView: View {
             sectionHeader("Location")
 
             groupedCard {
-                HStack(spacing: AppTheme.spacingMedium) {
+                HStack(spacing: AppTheme.cardInnerGap) {
                     iconBadge(icon: "location.fill", color: Color(red: 0/255, green: 122/255, blue: 255/255))
                     Text("Current location")
                         .font(.body)
@@ -289,8 +284,9 @@ struct SettingsView: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
+                .frame(minHeight: 36)
 
-                divider
+                insetDivider
 
                 Button {
                     if locationService.authorizationStatus == .notDetermined {
@@ -300,17 +296,22 @@ struct SettingsView: View {
                         UIApplication.shared.open(url, options: [:], completionHandler: nil)
                     }
                 } label: {
-                    HStack(spacing: AppTheme.spacingMedium) {
+                    HStack(spacing: AppTheme.cardInnerGap) {
                         iconBadge(icon: "hand.raised.fill", color: Color(red: 52/255, green: 199/255, blue: 89/255))
                         Text("Location permissions")
                             .font(.body)
                             .foregroundStyle(AppTheme.textPrimary)
-                        Spacer()
+                        Spacer(minLength: 8)
                         Text(viewModel.locationPermission)
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(Color.white.opacity(0.14)))
                         chevron
                     }
+                    .frame(minHeight: 36)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings_location_permissions_button")

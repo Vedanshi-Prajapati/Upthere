@@ -4,7 +4,9 @@ import CoreLocation
 struct MainTabView: View {
     @State private var selectedTab: AppTab
     @State private var showPermission: Bool
+    @State private var hasAppliedInitialTab = false
 
+    private let initialTab: AppTab
     private let homeViewModel: HomeViewModel
     private let settingsViewModel: SettingsViewModel
     private let commuteViewModel: CommutePlannerViewModel
@@ -28,6 +30,7 @@ struct MainTabView: View {
             getWeatherUseCase: homeViewModel.weatherUseCase,
             locationService: loc
         )
+        self.initialTab = initialTab
         let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         let initialPermission = isTesting ? false : (showPermission ?? (loc.authorizationStatus == .notDetermined))
         self._showPermission = State(initialValue: initialPermission)
@@ -36,18 +39,6 @@ struct MainTabView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-
-    private var isLowPowerMode: Bool {
-        WeatherAnimationManager.shared.isLowPowerModeEnabled
-    }
-
-    private var shouldPauseAnimation: Bool {
-        if reduceMotion { return true }
-        if isLowPowerMode { return true }
-        if scenePhase != .active { return true }
-        if selectedTab != .home { return true }
-        return false
-    }
 
     private var currentSkyScene: SkyScene {
         #if DEBUG
@@ -66,13 +57,10 @@ struct MainTabView: View {
             // PHASE 2: Sky lives in a ZStack behind the TabView so it shows through
             // every tab. Placing it in .background{} caused the system TabView
             // content layer to paint over it with an opaque material.
-            SkyBackgroundView(
-                scene: currentSkyScene,
-                isPaused: shouldPauseAnimation
-            )
-            .ignoresSafeArea()
-            .accessibilityIdentifier("sky-background")
-            .accessibilityHidden(true)
+            SkyBackgroundView(scene: currentSkyScene)
+                .ignoresSafeArea()
+                .accessibilityIdentifier("sky-background")
+                .accessibilityHidden(true)
 
             TabView(selection: $selectedTab) {
                 Tab("Home", systemImage: "house", value: .home) {
@@ -125,8 +113,16 @@ struct MainTabView: View {
         }
         .environment(\.isHomeTabSelected, selectedTab == .home)
         .environment(\.hasSharedSkyBackground, true)
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .environment(\.colorScheme, .dark)
+        .tint(Color.white)
+        .tabBarMinimizeBehavior(.never)
         .dynamicTypeSize(.xSmall ... .accessibility5)
+        .onAppear {
+            if !hasAppliedInitialTab {
+                hasAppliedInitialTab = true
+                selectedTab = initialTab
+            }
+        }
         .task {
             let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
             if !isTesting && homeViewModel.displayedWeather == nil {

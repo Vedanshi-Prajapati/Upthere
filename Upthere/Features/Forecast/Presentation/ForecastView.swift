@@ -3,6 +3,7 @@ import SwiftUI
 struct ForecastView: View {
     private let viewModel: HomeViewModel
     @State private var selectedTab: ForecastTab = .daily
+    @State private var selectedHourIndex: Int = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.weatherFormatter) private var weatherFormatter
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -43,86 +44,94 @@ struct ForecastView: View {
     }
 
     private func forecastContent(weather: Weather) -> some View {
-        VStack(spacing: 0) {
+        VStack(spacing: AppTheme.spacingLarge) {
             header(weather: weather)
             picker
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 24) {
+                VStack(spacing: AppTheme.sectionGap) {
                     if selectedTab == .daily {
                         dailyView(weather: weather)
                         PrecipitationSection(weather: weather, tab: .daily)
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, AppTheme.screenHorizontalMargin)
                     } else {
                         hourlyView(weather: weather)
                         PrecipitationSection(weather: weather, tab: .hourly)
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, AppTheme.screenHorizontalMargin)
                     }
 
                     AttributionView()
-                        .padding(.top, 8)
+                        .padding(.top, AppTheme.spacingSmall)
                 }
+                .padding(.top, AppTheme.spacingXSmall)
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .contentMargins(.bottom, AppTheme.tabBarClearance, for: .scrollContent)
-            .padding(.top, AppTheme.spacingSmall)
         }
     }
 
     private func header(weather: Weather) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("Forecast")
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(AppTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(weather.cityName)
-                .font(.subheadline)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
+        .padding(.horizontal, AppTheme.screenHorizontalMargin)
+        .padding(.top, AppTheme.spacingSmall)
+        .shadow(color: .black.opacity(0.18), radius: 6, x: 0, y: 2)
     }
 
     private var picker: some View {
-        Group {
-            if reduceTransparency {
-                HStack(spacing: 2) {
-                    pickerButton(title: "Hourly", tab: .hourly)
-                    pickerButton(title: "Daily", tab: .daily)
-                }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 2)
-                .background(Color(white: 0.18), in: Capsule())
-            } else {
-                GlassEffectContainer(spacing: 2) {
-                    HStack(spacing: 2) {
-                        pickerButton(title: "Hourly", tab: .hourly)
-                        pickerButton(title: "Daily", tab: .daily)
-                    }
-                }
-            }
+        HStack(spacing: 4) {
+            pickerButton(title: "Hourly", tab: .hourly)
+            pickerButton(title: "Daily", tab: .daily)
         }
-        .padding(.horizontal, 20)
+        .padding(4)
+        .background(
+            Capsule(style: .continuous)
+                .fill(reduceTransparency ? AppTheme.cardSolid : AppTheme.cardGlassTint)
+                .background(
+                    Group {
+                        if !reduceTransparency {
+                            Capsule(style: .continuous).fill(AppTheme.cardGlass)
+                        }
+                    }
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(AppTheme.cardBorder, lineWidth: 0.8)
+                )
+        )
+        .padding(.horizontal, AppTheme.screenHorizontalMargin)
     }
 
     private func pickerButton(title: String, tab: ForecastTab) -> some View {
-        Button {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
+        let isSelected = selectedTab == tab
+        return Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
                 selectedTab = tab
             }
         } label: {
             Text(LocalizedStringKey(title))
-                .font(.subheadline.weight(selectedTab == tab ? .semibold : .medium))
-                .foregroundStyle(selectedTab == tab ? Color.white : AppTheme.textSecondary)
+                .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                .foregroundStyle(isSelected ? AppTheme.textPrimary : AppTheme.textSecondary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 7)
+                .padding(.vertical, 8)
                 .background(
                     Group {
-                        if selectedTab == tab {
-                            Capsule().fill(Color.white.opacity(0.18))
+                        if isSelected {
+                            Capsule(style: .continuous)
+                                .fill(Color.white.opacity(0.22))
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(Color.white.opacity(0.28), lineWidth: 0.8)
+                                )
                         } else {
                             Color.clear
                         }
@@ -132,7 +141,7 @@ struct ForecastView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("forecast_\(title.lowercased())_button")
         .accessibilityLabel("\(title) forecast")
-        .accessibilityAddTraits(selectedTab == tab ? [.isSelected, .isButton] : [.isButton])
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : [.isButton])
     }
 
     private func dailyView(weather: Weather) -> some View {
@@ -162,67 +171,89 @@ struct ForecastView: View {
     }
 
     private func hourlyView(weather: Weather) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: AppTheme.sectionGap) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     ForEach(Array(weather.hourlyForecast.enumerated()), id: \.element.id) { index, hourly in
-                        HourlyCard(hourly: hourly, isCurrentHour: index == 0)
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text("Now")
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(AppTheme.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Text(weather.condition)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.textSecondary)
-                }
-                .padding(.horizontal, 20)
-
-                let currentT = weatherFormatter.temp(weather.temperature)
-                let feelsT = weatherFormatter.temp(weather.feelsLike)
-                let currentPrecipAmount = weather.hourlyForecast.first?.precipitationAmount ?? 0.0
-                let precipVal = weatherFormatter.precipitation(currentPrecipAmount)
-
-                let rows: [(String, String, String, String, String, String)] = [
-                    ("Temperature", currentT, "Feels like \(feelsT)",
-                     "Precipitation", "\(weather.precipitationChance)%", precipVal),
-                    ("Wind", weatherFormatter.wind(weather.windSpeed), weather.windDirection,
-                     "UV Index", "\(weather.uvIndex)", weather.uvDescription),
-                    ("Humidity", "\(weather.humidity)%", "Dew point \(weatherFormatter.temp(weather.dewPoint))",
-                     "Visibility", weatherFormatter.visibility(weather.visibility), weather.visibilityDescription),
-                ]
-
-                WeatherCard(padding: EdgeInsets()) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                            if dynamicTypeSize.isAccessibilitySize {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    forecastMetricCell(title: row.0, value: row.1, subtitle: row.2)
-                                    Rectangle().fill(AppTheme.separator).frame(height: 0.8)
-                                    forecastMetricCell(title: row.3, value: row.4, subtitle: row.5)
-                                }
-                            } else {
-                                HStack(alignment: .top, spacing: 0) {
-                                    forecastMetricCell(title: row.0, value: row.1, subtitle: row.2)
-                                    Rectangle().fill(AppTheme.separator).frame(width: 0.8)
-                                    forecastMetricCell(title: row.3, value: row.4, subtitle: row.5)
-                                }
-                            }
-                            if rows.firstIndex(where: { $0.0 == row.0 }) != rows.count - 1 {
-                                Rectangle().fill(AppTheme.separator).frame(height: 0.8)
+                        HourlyCard(
+                            hourly: hourly,
+                            isCurrentHour: index == 0,
+                            isSelected: selectedHourIndex == index
+                        )
+                        .onTapGesture {
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                                selectedHourIndex = index
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppTheme.screenHorizontalMargin)
+                .padding(.vertical, 2)
             }
+
+            let focusedHour = weather.hourlyForecast.indices.contains(selectedHourIndex)
+                ? weather.hourlyForecast[selectedHourIndex]
+                : nil
+
+            hourlyConditionsGrid(weather: weather, focusedHour: focusedHour)
+        }
+    }
+
+    private func hourlyConditionsGrid(weather: Weather, focusedHour: HourlyWeather?) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.cardInnerGap) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(selectedHourIndex == 0 ? "Now" : (focusedHour?.time ?? "Now"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AppTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(weather.condition)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+            .padding(.horizontal, AppTheme.screenHorizontalMargin)
+
+            let displayTemp = selectedHourIndex == 0
+                ? weather.temperature
+                : (focusedHour?.temperature ?? weather.temperature)
+            let currentT = weatherFormatter.temp(displayTemp)
+            let feelsT = weatherFormatter.temp(weather.feelsLike)
+            let hourPrecipChance = focusedHour.map { Int(round($0.precipitationProbability * 100)) } ?? weather.precipitationChance
+            let currentPrecipAmount = focusedHour?.precipitationAmount ?? weather.hourlyForecast.first?.precipitationAmount ?? 0.0
+            let precipVal = weatherFormatter.precipitation(currentPrecipAmount)
+
+            let rows: [(String, String, String, String, String, String)] = [
+                ("Temperature", currentT, "Feels like \(feelsT)",
+                 "Precipitation", "\(hourPrecipChance)%", precipVal),
+                ("Wind", weatherFormatter.wind(weather.windSpeed), weather.windDirection,
+                 "UV Index", "\(weather.uvIndex)", weather.uvDescription),
+                ("Humidity", "\(weather.humidity)%", "Dew point \(weatherFormatter.temp(weather.dewPoint))",
+                 "Visibility", weatherFormatter.visibility(weather.visibility), weather.visibilityDescription),
+            ]
+
+            WeatherCard(padding: EdgeInsets()) {
+                VStack(spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 0) {
+                                forecastMetricCell(title: row.0, value: row.1, subtitle: row.2)
+                                Rectangle().fill(AppTheme.separator).frame(height: 0.8)
+                                forecastMetricCell(title: row.3, value: row.4, subtitle: row.5)
+                            }
+                        } else {
+                            HStack(alignment: .top, spacing: 0) {
+                                forecastMetricCell(title: row.0, value: row.1, subtitle: row.2)
+                                Rectangle().fill(AppTheme.separator).frame(width: 0.8)
+                                forecastMetricCell(title: row.3, value: row.4, subtitle: row.5)
+                            }
+                        }
+                        if index < rows.count - 1 {
+                            Rectangle().fill(AppTheme.separator).frame(height: 0.8)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, AppTheme.screenHorizontalMargin)
         }
     }
 

@@ -14,8 +14,8 @@ struct TemperatureLineChart: View {
     private var maxT: Double { (temps.max() ?? high) + 1 }
     private var tempRange: Double { max(1.0, maxT - minT) }
 
-    private let plotTopPadding: CGFloat = 20
-    private let plotBottomPadding: CGFloat = 8
+    private let plotTopPadding: CGFloat = 24
+    private let plotBottomPadding: CGFloat = 10
 
     private func xPos(_ index: Int, in width: CGFloat) -> CGFloat {
         guard hourly.count > 1 else { return width / 2 }
@@ -283,7 +283,10 @@ struct TemperatureLineChart: View {
 
     private func temperatureLine(w: CGFloat, h: CGFloat) -> some View {
         smoothPath(in: w, height: h, isClosed: false)
-            .stroke(AppTheme.chartLine, lineWidth: 2.75)
+            .stroke(
+                AppTheme.chartLine,
+                style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+            )
     }
 
     private func peakDotAndLabel(w: CGFloat, h: CGFloat) -> some View {
@@ -291,10 +294,15 @@ struct TemperatureLineChart: View {
             if let peakIdx = hourly.indices.max(by: { hourly[$0].temperature < hourly[$1].temperature }) {
                 let px = xPos(peakIdx, in: w)
                 let py = yPos(hourly[peakIdx].temperature, in: h)
-                let highX = min(max(px, 30), w - 30)
-                let nowX: CGFloat = 34
+                let highX = min(max(px, 34), w - 34)
+                let nowX: CGFloat = 38
 
-                let isColliding = peakIdx == 0 || abs(highX - nowX) < 48
+                let isColliding = peakIdx == 0 || abs(highX - nowX) < 56
+
+                Circle()
+                    .fill(AppTheme.chartSelectedPoint.opacity(0.28))
+                    .frame(width: 14, height: 14)
+                    .position(x: px, y: py)
 
                 Circle()
                     .fill(AppTheme.chartSelectedPoint)
@@ -307,7 +315,7 @@ struct TemperatureLineChart: View {
                         .foregroundStyle(AppTheme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                        .position(x: highX, y: dynamicTypeSize.isAccessibilitySize ? 12 : 8)
+                        .position(x: highX, y: dynamicTypeSize.isAccessibilitySize ? 12 : 9)
                 }
             }
         }
@@ -321,6 +329,11 @@ struct TemperatureLineChart: View {
                 let px = xPos(0, in: w)
 
                 Circle()
+                    .fill(AppTheme.chartSelectedPoint.opacity(0.28))
+                    .frame(width: 14, height: 14)
+                    .position(x: px, y: py)
+
+                Circle()
                     .fill(AppTheme.chartSelectedPoint)
                     .frame(width: 7, height: 7)
                     .position(x: px, y: py)
@@ -330,20 +343,26 @@ struct TemperatureLineChart: View {
                     .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                    .position(x: 34, y: dynamicTypeSize.isAccessibilitySize ? 12 : 8)
+                    .position(x: 38, y: dynamicTypeSize.isAccessibilitySize ? 12 : 9)
             }
         }
     }
 
     private var xAxisLabels: some View {
-        HStack {
-            ForEach(sampledLabels, id: \.self) { label in
+        HStack(spacing: 4) {
+            ForEach(Array(sampledLabels.enumerated()), id: \.offset) { index, label in
                 Text(label)
-                    .font(.caption)
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(AppTheme.chartAxisLabel)
-                    .frame(maxWidth: .infinity)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: index == 0 ? .leading : (index == sampledLabels.count - 1 ? .trailing : .center)
+                    )
             }
         }
+        .padding(.top, 2)
     }
 
     private var sampledLabels: [String] {
@@ -354,43 +373,5 @@ struct TemperatureLineChart: View {
         let count = hourly.count
         let indices = [0, count / 4, count / 2, 3 * count / 4, count - 1]
         return indices.map { hourly[$0].time }
-    }
-}
-
-// MARK: - Audio Graph Accessibility Descriptor
-
-struct HourlyTemperatureChartDescriptor: AXChartDescriptorRepresentable {
-    let hourly: [HourlyWeather]
-    let summary: String
-    var unit: TemperatureUnit = .celsius
-
-    func makeChartDescriptor() -> AXChartDescriptor {
-        guard !hourly.isEmpty else {
-            return AXChartDescriptor(
-                title: "Hourly Temperature Forecast", summary: summary,
-                xAxis: AXCategoricalDataAxisDescriptor(title: "Time", categoryOrder: []),
-                yAxis: AXNumericDataAxisDescriptor(title: "Temperature", range: 0...1, gridlinePositions: []) { _ in "" },
-                additionalAxes: [], series: []
-            )
-        }
-        let xAxis = AXCategoricalDataAxisDescriptor(title: "Time", categoryOrder: hourly.map(\.time))
-        let temps = hourly.map { unit.convert($0.temperature) }
-        let minTemp = temps.min() ?? 0
-        let maxTemp = temps.max() ?? 40
-
-        let yAxis = AXNumericDataAxisDescriptor(
-            title: "Temperature", range: minTemp...max(minTemp + 1, maxTemp), gridlinePositions: []
-        ) { value in "\(Int(round(value)))°" }
-
-        let dataPoints = hourly.map { item in
-            let converted = unit.convert(item.temperature)
-            return AXDataPoint(x: item.time, y: converted, additionalValues: [], label: "\(item.time): \(Int(round(converted)))°")
-        }
-        let series = AXDataSeriesDescriptor(name: "Hourly Temperature", isContinuous: true, dataPoints: dataPoints)
-
-        return AXChartDescriptor(
-            title: "Hourly Temperature Forecast", summary: summary,
-            xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series]
-        )
     }
 }

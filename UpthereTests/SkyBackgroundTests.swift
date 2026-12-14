@@ -12,7 +12,6 @@ struct SkyBackgroundTests {
 
     @Test("SkyScene.from maps conditions accurately for day and night")
     func testSkySceneMapping() {
-        // Clear / Sunny conditions
         #expect(SkyScene.from(condition: "Clear", isDaylight: true) == .clearDay)
         #expect(SkyScene.from(condition: "Clear", isDaylight: false) == .clearNight)
         #expect(SkyScene.from(condition: "Sunny", isDaylight: true) == .clearDay)
@@ -24,42 +23,35 @@ struct SkyBackgroundTests {
         #expect(SkyScene.from(condition: nil, isDaylight: true) == .clearDay)
         #expect(SkyScene.from(condition: nil, isDaylight: false) == .clearNight)
 
-        // Partly cloudy
         #expect(SkyScene.from(condition: "Partly Cloudy", isDaylight: true) == .partlyCloudy(isDaylight: true))
         #expect(SkyScene.from(condition: "Partly Cloudy", isDaylight: false) == .partlyCloudy(isDaylight: false))
         #expect(SkyScene.from(condition: "Mostly Cloudy", isDaylight: true) == .partlyCloudy(isDaylight: true))
         #expect(SkyScene.from(condition: "Breezy", isDaylight: true) == .partlyCloudy(isDaylight: true))
         #expect(SkyScene.from(condition: "Windy", isDaylight: false) == .partlyCloudy(isDaylight: false))
 
-        // Cloudy / Overcast
         #expect(SkyScene.from(condition: "Cloudy", isDaylight: true) == .cloudy)
         #expect(SkyScene.from(condition: "Cloudy", isDaylight: false) == .cloudy)
         #expect(SkyScene.from(condition: "Overcast", isDaylight: true) == .cloudy)
 
-        // Fog / Mist
         #expect(SkyScene.from(condition: "Fog", isDaylight: true) == .fog)
         #expect(SkyScene.from(condition: "Foggy", isDaylight: false) == .fog)
         #expect(SkyScene.from(condition: "Mist", isDaylight: true) == .fog)
 
-        // Haze / Smoke / Dust
         #expect(SkyScene.from(condition: "Haze", isDaylight: true) == .haze)
         #expect(SkyScene.from(condition: "Hazy", isDaylight: false) == .haze)
         #expect(SkyScene.from(condition: "Smoky", isDaylight: true) == .haze)
         #expect(SkyScene.from(condition: "Blowing Dust", isDaylight: true) == .haze)
 
-        // Rain / Drizzle / Showers
         #expect(SkyScene.from(condition: "Rain", isDaylight: true) == .rain)
         #expect(SkyScene.from(condition: "Drizzle", isDaylight: false) == .rain)
         #expect(SkyScene.from(condition: "Heavy Rain", isDaylight: true) == .rain)
         #expect(SkyScene.from(condition: "Rain Showers", isDaylight: false) == .rain)
 
-        // Thunderstorm / Storms
         #expect(SkyScene.from(condition: "Thunderstorm", isDaylight: true) == .thunderstorm)
         #expect(SkyScene.from(condition: "Severe Thunderstorm", isDaylight: false) == .thunderstorm)
         #expect(SkyScene.from(condition: "Isolated Thunderstorms", isDaylight: true) == .thunderstorm)
         #expect(SkyScene.from(condition: "Tropical Storm", isDaylight: true) == .thunderstorm)
 
-        // Snow / Sleet / Blizzard
         #expect(SkyScene.from(condition: "Snow", isDaylight: true) == .snow)
         #expect(SkyScene.from(condition: "Blizzard", isDaylight: false) == .snow)
         #expect(SkyScene.from(condition: "Flurries", isDaylight: true) == .snow)
@@ -68,18 +60,21 @@ struct SkyBackgroundTests {
         #expect(SkyScene.from(condition: "Wintry Mix", isDaylight: true) == .snow)
     }
 
-    // MARK: - 1. Gradient Stops Match Hex Values Test
+    // MARK: - 1. Gradient Stops Match Spec Hex Values
 
-    @Test("Each scene's gradient stops match the exact spec hex values")
+    @Test("Each scene's gradient stops match the flat vector sky palette")
     func testGradientStopsMatchHex() {
         let expectedHexes: [(scene: SkyScene, top: String, bottom: String)] = [
-            (.clearDay, "#1F4F78", "#3E7396"),
-            (.clearNight, "#080F25", "#182641"),
-            (.cloudy, "#3D5366", "#667784"),
-            (.fog, "#405E61", "#647676"),
-            (.rain, "#243748", "#465D70"),
-            (.snow, "#40576D", "#637788"),
-            (.partlyCloudy(isDaylight: true), "#3D5366", "#667784")
+            (.clearDay, "#3889C4", "#62B1E3"),
+            (.clearNight, "#0C1B36", "#1A3760"),
+            (.partlyCloudy(isDaylight: true), "#357BAE", "#5CA1CF"),
+            (.partlyCloudy(isDaylight: false), "#112440", "#23436E"),
+            (.cloudy, "#395D7D", "#5D85A6"),
+            (.fog, "#335E6B", "#5D8B94"),
+            (.haze, "#3F647B", "#6D8DA1"),
+            (.rain, "#224363", "#3E6B91"),
+            (.thunderstorm, "#172C47", "#2E4D73"),
+            (.snow, "#356691", "#6297BF")
         ]
 
         for item in expectedHexes {
@@ -100,85 +95,33 @@ struct SkyBackgroundTests {
         }
     }
 
-    // MARK: - 2. Opacity Ranges Match Spec Test
+    // MARK: - 2. Vector Landscape Peak & Palette Consistency
 
-    @Test("Opacity ranges match the spec across multiple seeds")
-    func testOpacityRangesMatchSpec() {
-        for seed in [42, 100, 2024, 99999] as [UInt64] {
-            // Clear night: 40 stars, twinkle opacity range 0.62 to 0.88
-            let stars = SkyParticleGenerator.generate(for: .clearNight, seed: seed)
-            for s in stars {
-                #expect(s.opacity >= 0.62 && s.opacity <= 0.88, "Star opacity \(s.opacity) outside 0.62...0.88")
-            }
+    @Test("All scenes define consistent three-peak vector geometry and non-zero ring scales")
+    func testVectorGeometryAndPalettes() {
+        let peaks = GeometricPeak.standardRange()
+        #expect(peaks.count == 3, "Mountain range must contain 3 geometric peaks")
 
-            // Cloudy: 5 clouds, opacity range 0.10 to 0.18
-            let clouds = SkyParticleGenerator.generate(for: .cloudy, seed: seed)
-            for c in clouds {
-                #expect(c.opacity >= 0.10 && c.opacity <= 0.18, "Cloud opacity \(c.opacity) outside 0.10...0.18")
-            }
-
-            // Fog: 3 bands, opacity range 0.10 to 0.16
-            let fogBands = SkyParticleGenerator.generate(for: .fog, seed: seed)
-            for f in fogBands {
-                #expect(f.opacity >= 0.10 && f.opacity <= 0.16, "Fog band opacity \(f.opacity) outside 0.10...0.16")
-            }
-
-            // Rain: 60 streaks, opacity range 0.34 to 0.58
-            let rainStreaks = SkyParticleGenerator.generate(for: .rain, seed: seed)
-            for r in rainStreaks {
-                #expect(r.opacity >= 0.34 && r.opacity <= 0.58, "Rain streak opacity \(r.opacity) outside 0.34...0.58")
-            }
-
-            // Snow: 50 dots, opacity range 0.38 to 0.78
-            let snowDots = SkyParticleGenerator.generate(for: .snow, seed: seed)
-            for sn in snowDots {
-                #expect(sn.opacity >= 0.38 && sn.opacity <= 0.78, "Snow dot opacity \(sn.opacity) outside 0.38...0.78")
-            }
-
-            // Clear day: 2 rays, opacity 0.10
-            let rays = SkyParticleGenerator.generate(for: .clearDay, seed: seed)
-            for ray in rays {
-                #expect(abs(ray.opacity - 0.10) < 0.001, "Ray opacity \(ray.opacity) must be 0.10")
-            }
+        for scene in SkyScene.allCases {
+            let palette = scene.palette
+            #expect(palette.ringOpacityScale > 0.0 && palette.ringOpacityScale <= 1.0)
+            #expect(palette.discOpacity > 0.0 && palette.discOpacity <= 1.0)
+            #expect(palette.cloudOpacity > 0.0 && palette.cloudOpacity <= 0.35)
         }
     }
 
-    // MARK: - 3. Particle Counts Test
+    // MARK: - 3. Composited Contrast Gate Test for All 10 Scenes
 
-    @Test("Particle counts match the exact spec (clear night 40, cloudy 5, fog 3, rain 60, snow 50)")
-    func testParticleCountsMatchSpec() {
-        #expect(SkyParticleGenerator.generate(for: .clearNight).count == 40, "Clear night must have 40 stars")
-        #expect(SkyParticleGenerator.generate(for: .cloudy).count == 5, "Cloudy must have 5 clouds")
-        #expect(SkyParticleGenerator.generate(for: .fog).count == 3, "Fog must have 3 bands")
-        #expect(SkyParticleGenerator.generate(for: .rain).count == 60, "Rain must have 60 streaks")
-        #expect(SkyParticleGenerator.generate(for: .snow).count == 50, "Snow must have 50 dots")
-        #expect(SkyParticleGenerator.generate(for: .clearDay).count == 2, "Clear day must have 2 rays")
-        #expect(SkyParticleGenerator.generate(for: .partlyCloudy(isDaylight: true)).count == 3, "Partly cloudy must have 3 clouds")
-    }
-
-    // MARK: - 4. Composited Contrast Gate Test for All Scenes
-
-    @Test("Composited contrast test for all six scenes meets 4.5:1 body and 3:1 large text")
+    @Test("Composited contrast test for all scenes meets 4.5:1 body and 3:1 large text")
     func testCompositedContrastGate() {
-        let scenesToTest: [SkyScene] = [
-            .clearDay,
-            .clearNight,
-            .cloudy,
-            .fog,
-            .rain,
-            .snow
-        ]
-
         var summaryOutputs: [String] = []
 
-        for scene in scenesToTest {
+        for scene in SkyScene.allCases {
             let measurement = CompositedSceneRenderer.renderAndMeasure(
                 scene: scene,
-                size: CGSize(width: 390, height: 844),
-                capOpacityInTextArea: true
+                size: CGSize(width: 390, height: 844)
             )
 
-            // White text meets WCAG 4.5:1 (body) and 3:1 (large)
             #expect(
                 measurement.contrastRatio >= 4.5,
                 "\(scene.displayName) contrast \(String(format: "%.2f", measurement.contrastRatio)):1 failed 4.5:1 body text requirement"
@@ -188,9 +131,8 @@ struct SkyBackgroundTests {
                 "\(scene.displayName) contrast \(String(format: "%.2f", measurement.contrastRatio)):1 failed 3.0:1 large text requirement"
             )
 
-            let capNote = measurement.opacityCapped ? " (opacity capped in text area)" : ""
             summaryOutputs.append(
-                "\(scene.displayName): \(String(format: "%.2f", measurement.contrastRatio)):1\(capNote)"
+                "\(scene.displayName): \(String(format: "%.2f", measurement.contrastRatio)):1"
             )
         }
 

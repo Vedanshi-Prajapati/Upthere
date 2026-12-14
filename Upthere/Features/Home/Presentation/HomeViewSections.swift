@@ -165,17 +165,32 @@ extension WeatherScrollContent {
     var precipitationChart: some View {
         Group {
             if !weather.hourlyForecast.isEmpty {
+                let peakChance = Int(round((weather.hourlyForecast.map(\.precipitationProbability).max() ?? 0) * 100))
                 WeatherCard(padding: AppTheme.spacingLarge) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-                        Text("Precipitation probability")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: AppTheme.cardInnerGap) {
+                        HStack(alignment: .center) {
+                            Text("Precipitation probability")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.textPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer()
+                            if effectiveInsights.hasPrecipitationInNext24Hours {
+                                Text("Peak \(peakChance)%")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(AppTheme.rainBlueLight)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(
+                                        Capsule()
+                                            .fill(AppTheme.rainBlue.opacity(0.18))
+                                    )
+                            }
+                        }
 
                         if !effectiveInsights.hasPrecipitationInNext24Hours {
                             HStack(spacing: AppTheme.spacingSmall) {
-                                Image(systemName: "sun.max.fill")
-                                    .foregroundStyle(AppTheme.alertAmber)
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(AppTheme.accent)
                                 Text("No rain expected in the next 24 hours")
                                     .font(.footnote)
                                     .foregroundStyle(AppTheme.textSecondary)
@@ -184,7 +199,7 @@ extension WeatherScrollContent {
                             .frame(height: 44)
                         } else {
                             PrecipitationBarChart(hourly: weather.hourlyForecast)
-                                .frame(height: 64)
+                                .frame(height: 76)
                                 .accessibilityIdentifier("home_precipitation_chart")
                         }
                     }

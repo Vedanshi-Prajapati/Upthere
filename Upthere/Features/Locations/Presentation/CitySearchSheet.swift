@@ -96,11 +96,15 @@ struct CitySearchSheet: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.12))
+                RoundedRectangle(cornerRadius: AppTheme.radiusMedium, style: .continuous)
+                    .fill(AppTheme.cardGlassTint)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppTheme.radiusMedium, style: .continuous)
+                            .stroke(AppTheme.cardBorder, lineWidth: 0.8)
+                    )
             )
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.horizontal, AppTheme.screenHorizontalMargin)
+            .padding(.bottom, AppTheme.spacingLarge)
 
             // Content: Empty prompt, loading, no results, or results list
             let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)

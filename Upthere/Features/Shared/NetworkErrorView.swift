@@ -10,16 +10,7 @@ struct NetworkErrorView: View {
 
     var body: some View {
         ZStack {
-            // Darker, desaturated gradient for error state
-            LinearGradient(
-                colors: [
-                    Color(red: 0.22, green: 0.30, blue: 0.44),
-                    Color(red: 0.12, green: 0.17, blue: 0.30)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            SkyBackgroundView(scene: .cloudy)
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 20) {
